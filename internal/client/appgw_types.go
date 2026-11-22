@@ -166,6 +166,7 @@ type AppGWTargetGroup struct {
 	AppGWID              string  `json:"appgw_id"`
 	Name                 string  `json:"name"`
 	Algorithm            string  `json:"algorithm"`
+	HCEnabled            *bool   `json:"hc_enabled"`
 	HCProtocol           string  `json:"hc_protocol"`
 	HCMethod             string  `json:"hc_method"`
 	HCPath               string  `json:"hc_path"`
@@ -196,6 +197,7 @@ type AppGWTargetGroupCreateRequest struct {
 	BucketID             *string `json:"bucket_id,omitempty"`
 	BucketPrefix         *string `json:"bucket_prefix,omitempty"`
 	Algorithm            *string `json:"algorithm,omitempty"`
+	HCEnabled            *bool   `json:"hc_enabled,omitempty"`
 	HCProtocol           *string `json:"hc_protocol,omitempty"`
 	HCMethod             *string `json:"hc_method,omitempty"`
 	HCPath               *string `json:"hc_path,omitempty"`
@@ -213,6 +215,7 @@ type AppGWTargetGroupUpdateRequest struct {
 	BucketID             *string `json:"bucket_id,omitempty"`
 	BucketPrefix         *string `json:"bucket_prefix,omitempty"`
 	Algorithm            *string `json:"algorithm,omitempty"`
+	HCEnabled            *bool   `json:"hc_enabled,omitempty"`
 	HCProtocol           *string `json:"hc_protocol,omitempty"`
 	HCMethod             *string `json:"hc_method,omitempty"`
 	HCPath               *string `json:"hc_path,omitempty"`

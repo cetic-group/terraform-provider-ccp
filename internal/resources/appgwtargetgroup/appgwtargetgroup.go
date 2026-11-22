@@ -51,6 +51,7 @@ type tgResourceModel struct {
 	AppGWID              types.String `tfsdk:"appgw_id"`
 	Name                 types.String `tfsdk:"name"`
 	Algorithm            types.String `tfsdk:"algorithm"`
+	HCEnabled            types.Bool   `tfsdk:"hc_enabled"`
 	HCProtocol           types.String `tfsdk:"hc_protocol"`
 	HCMethod             types.String `tfsdk:"hc_method"`
 	HCPath               types.String `tfsdk:"hc_path"`
@@ -150,6 +151,14 @@ func (r *tgResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 				Default:    stringdefault.StaticString("roundrobin"),
 				Validators: []validator.String{stringvalidator.OneOf(appgwvalidators.Algorithms...)},
 			},
+			"hc_enabled": schema.BoolAttribute{
+				MarkdownDescription: "Enable the health check (default `true` for an `upstream` target group). Set `false` to " +
+					"leave members unmonitored. A `bucket` target group has no health check: leave this argument out, the " +
+					"provider records `false`. Requires an API version that returns `hc_enabled` before disabling it.",
+				Optional:      true,
+				Computed:      true,
+				PlanModifiers: []planmodifier.Bool{hcEnabledDefault{}},
+			},
 			"hc_protocol": schema.StringAttribute{
 				MarkdownDescription: "Health-check protocol: `http` (default), `https` or `tcp`.",
 				Optional:            true,
@@ -239,6 +248,14 @@ func applyToModel(tg *client.AppGWTargetGroup, m *tgResourceModel) {
 	m.AppGWID = types.StringValue(tg.AppGWID)
 	m.Name = types.StringValue(tg.Name)
 	m.Algorithm = types.StringValue(tg.Algorithm)
+	// Older APIs omit hc_enabled and always run the health check. Preserve
+	// their behavior on import/refresh; an explicit false must be confirmed.
+	// A bucket target never has a health check.
+	if tg.HCEnabled == nil {
+		m.HCEnabled = types.BoolValue(tg.Kind != kindBucket)
+	} else {
+		m.HCEnabled = types.BoolValue(*tg.HCEnabled)
+	}
 	m.HCProtocol = types.StringValue(tg.HCProtocol)
 	m.HCMethod = types.StringValue(tg.HCMethod)
 	m.HCPath = types.StringValue(tg.HCPath)
@@ -270,7 +287,7 @@ func (m *tgResourceModel) isBucket() bool { return m.Kind.ValueString() == kindB
 
 // serverFieldAttrs are the arguments that only make sense for a pool of servers.
 var serverFieldAttrs = []string{
-	"algorithm", "hc_protocol", "hc_method", "hc_path", "hc_expect_status",
+	"algorithm", "hc_enabled", "hc_protocol", "hc_method", "hc_path", "hc_expect_status",
 	"hc_interval_sec", "hc_timeout_sec", "hc_healthy_threshold",
 	"hc_unhealthy_threshold", "sticky_enabled", "sticky_cookie_name",
 }
@@ -297,7 +314,7 @@ func (r *tgResource) ValidateConfig(ctx context.Context, req resource.ValidateCo
 				var n types.Int64
 				resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root(name), &n)...)
 				v = n
-			case "sticky_enabled":
+			case "sticky_enabled", "hc_enabled":
 				var b types.Bool
 				resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root(name), &b)...)
 				v = b
@@ -322,6 +339,15 @@ func (r *tgResource) ValidateConfig(ctx context.Context, req resource.ValidateCo
 				"A bucket folder can only be set on a target group of kind \"bucket\".")
 		}
 	}
+}
+
+// A missing field is acceptable only for the historical enabled default.
+// An explicit change must always be echoed by the API, including false.
+func healthCheckConfirmed(actual *bool, expected bool, allowLegacyDefault bool) bool {
+	if actual == nil {
+		return allowLegacyDefault && expected
+	}
+	return *actual == expected
 }
 
 func (r *tgResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -351,6 +377,11 @@ func (r *tgResource) Create(ctx context.Context, req resource.CreateRequest, res
 	if !plan.Algorithm.IsNull() && !plan.Algorithm.IsUnknown() {
 		v := plan.Algorithm.ValueString()
 		createReq.Algorithm = &v
+	}
+	// Omit the historical default to keep existing request bodies compatible.
+	if !plan.HCEnabled.IsNull() && !plan.HCEnabled.IsUnknown() && !plan.HCEnabled.ValueBool() {
+		v := false
+		createReq.HCEnabled = &v
 	}
 	if !plan.HCProtocol.IsNull() && !plan.HCProtocol.IsUnknown() {
 		v := plan.HCProtocol.ValueString()
@@ -402,6 +433,12 @@ func (r *tgResource) finishCreate(ctx context.Context, plan *tgResourceModel, cr
 		resp.Diagnostics.AddError("Failed to create AppGW target group", err.Error())
 		return
 	}
+	if !plan.isBucket() && !healthCheckConfirmed(created.HCEnabled, plan.HCEnabled.ValueBool(), true) {
+		resp.Diagnostics.AddError("Health check state not confirmed",
+			fmt.Sprintf("The API created target group %s but did not confirm hc_enabled=%t. Verify the group before retrying or import it using %s/%s.",
+				created.ID, plan.HCEnabled.ValueBool(), plan.AppGWID.ValueString(), created.ID))
+		return
+	}
 	applyToModel(created, plan)
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 }
@@ -419,6 +456,11 @@ func (r *tgResource) Read(ctx context.Context, req resource.ReadRequest, resp *r
 			return
 		}
 		resp.Diagnostics.AddError("Failed to read AppGW target group", err.Error())
+		return
+	}
+	if got.HCEnabled == nil && state.HCEnabled.Equal(types.BoolValue(false)) {
+		resp.Diagnostics.AddError("Health check state unavailable",
+			"The API omitted hc_enabled for a target group previously recorded as unmonitored. Upgrade the API before refreshing this resource.")
 		return
 	}
 	applyToModel(got, &state)
@@ -459,6 +501,10 @@ func (r *tgResource) Update(ctx context.Context, req resource.UpdateRequest, res
 	if !plan.Algorithm.Equal(state.Algorithm) {
 		v := plan.Algorithm.ValueString()
 		upd.Algorithm = &v
+	}
+	if !plan.HCEnabled.Equal(state.HCEnabled) {
+		v := plan.HCEnabled.ValueBool()
+		upd.HCEnabled = &v
 	}
 	if !plan.HCProtocol.Equal(state.HCProtocol) {
 		v := plan.HCProtocol.ValueString()
@@ -514,6 +560,12 @@ func (r *tgResource) Update(ctx context.Context, req resource.UpdateRequest, res
 	}
 	if err != nil {
 		resp.Diagnostics.AddError("Failed to update AppGW target group", err.Error())
+		return
+	}
+	if upd.HCEnabled != nil && !healthCheckConfirmed(got.HCEnabled, *upd.HCEnabled, false) {
+		resp.Diagnostics.AddError("Health check state not confirmed",
+			fmt.Sprintf("The API did not confirm hc_enabled=%t for target group %s. Verify the group before retrying.",
+				*upd.HCEnabled, state.ID.ValueString()))
 		return
 	}
 	applyToModel(got, &plan)

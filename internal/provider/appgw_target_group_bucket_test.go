@@ -166,7 +166,7 @@ func existingBucketState() map[string]tftypes.Value {
 		"algorithm": tfs("roundrobin"), "hc_protocol": tfs("http"), "hc_method": tfs("GET"), "hc_path": tfs("/"),
 		"hc_expect_status": tfn(200), "hc_interval_sec": tfn(5), "hc_timeout_sec": tfn(3),
 		"hc_healthy_threshold": tfn(2), "hc_unhealthy_threshold": tfn(3), "sticky_enabled": tfb(false),
-		"kind": tfs("bucket"), "bucket_id": tfs(tgBucketUUID), "bucket_prefix": tfs("site"),
+		"hc_enabled": tfb(false), "kind": tfs("bucket"), "bucket_id": tfs(tgBucketUUID), "bucket_prefix": tfs("site"),
 		"origin_status": tfs("ok"),
 	}
 }
@@ -237,6 +237,9 @@ func TestLegacyUpstreamStateProducesNoDiff(t *testing.T) {
 	for _, k := range []string{"kind", "bucket_id", "bucket_prefix", "origin_status", "origin_error"} {
 		delete(legacy, k)
 	}
+	// A server target group always has hc_enabled in state: Read writes it
+	// from the API (true when an older API omits it) at the first refresh.
+	legacy["hc_enabled"] = tfb(true)
 	legacyObj := h.obj(legacy)
 	cfgs := map[string]map[string]tftypes.Value{
 		"kind omitted":  {"appgw_id": tfs("gw"), "name": tfs("assets")},

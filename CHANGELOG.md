@@ -13,6 +13,12 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   for a historical domain with no explicit choice). Terraform does not write
   it yet: configure the domain cache in the console.
 
+- `ccp_appgw_target_group`: new `hc_enabled` argument (default `true`). Set
+  `false` to leave the members of a pool unmonitored. The provider checks that
+  the API confirms the new value, and an API that omits the field keeps the
+  historical enabled health check. A `bucket` target group has no health
+  check: the argument is rejected there and the provider records `false`.
+
 ### Documentation
 
 - `ccp_appgw_listener`: changing `appgw_id`, `hostname`, `acme_challenge`,

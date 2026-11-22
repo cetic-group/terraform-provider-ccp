@@ -89,6 +89,7 @@ Then create **one DNS record** at your DNS host pointing `assets.example.com` to
 The following arguments describe a pool of servers and are **rejected at plan time with `kind = "bucket"`, even when set to their default value** (a wrapper module must leave them out rather than forward a variable): `algorithm`, `hc_*`, `sticky_enabled`, `sticky_cookie_name`. This check is skipped while `kind` is not yet known (for example when it comes from another resource); the platform then refuses an invalid combination at apply time. A bucket target has no members either: do not attach any `ccp_appgw_target_group_member` to it.
 
 - `algorithm` - (Optional, default `roundrobin`) Load-balancing algorithm. One of: `roundrobin`, `leastconn`, `source` (client IP hash), `random`.
+- `hc_enabled` - (Optional, default `true`) Enable the health check. Set `false` to leave members unmonitored. Requires the CCP API from [#2055](https://github.com/cetic-group/cetic-cloud-platform/pull/2055) before disabling; the provider verifies the API response. Existing configurations keep the historical enabled default. Not allowed with `kind = "bucket"`: a bucket target has no health check, and the provider records `false`.
 - `hc_protocol` - (Optional, default `http`) Health-check protocol. One of: `http`, `https`, `tcp`.
 - `hc_method` - (Optional, default `GET`) HTTP method used for health checks. Ignored when `hc_protocol = tcp`.
 - `hc_path` - (Optional, default `/`) Health-check URL path. Ignored when `hc_protocol = tcp`.

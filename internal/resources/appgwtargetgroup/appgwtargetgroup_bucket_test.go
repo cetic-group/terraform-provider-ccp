@@ -105,7 +105,7 @@ func TestCreateUpstreamPayloadUnchanged(t *testing.T) {
 	sch := schemaOf(t, r)
 	plan := tgResourceModel{
 		ID: types.StringUnknown(), AppGWID: types.StringValue("gw"), Name: types.StringValue("pool"),
-		Algorithm: types.StringValue("leastconn"), HCProtocol: types.StringValue("http"), HCMethod: types.StringValue("GET"),
+		Algorithm: types.StringValue("leastconn"), HCEnabled: types.BoolValue(true), HCProtocol: types.StringValue("http"), HCMethod: types.StringValue("GET"),
 		HCPath: types.StringValue("/"), HCExpectStatus: types.Int64Value(200), HCIntervalSec: types.Int64Value(5),
 		HCTimeoutSec: types.Int64Value(3), HCHealthyThreshold: types.Int64Value(2), HCUnhealthyThreshold: types.Int64Value(3),
 		StickyEnabled: types.BoolValue(false), StickyCookieName: types.StringUnknown(),
