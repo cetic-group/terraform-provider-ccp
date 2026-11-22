@@ -13,6 +13,15 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   for a historical domain with no explicit choice). Terraform does not write
   it yet: configure the domain cache in the console.
 
+### Documentation
+
+- `ccp_appgw_listener`: changing `hostname`, `acme_challenge`,
+  `acme_dns_provider` or `acme_dns_credentials` still replaces the listener.
+  The docs now say so up front, mention the staged validation change of the
+  API that this provider does not use yet, and explain what to check on an
+  imported listener before changing its ACME settings. A plan test keeps
+  these replacements in place until the provider supports the staged change.
+
 ## v7.11.1 (2026-12-14)
 
 ### Fixed
