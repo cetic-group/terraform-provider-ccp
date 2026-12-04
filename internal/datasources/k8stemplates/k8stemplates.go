@@ -57,7 +57,7 @@ func (d *k8sTemplatesDataSource) Schema(_ context.Context, _ datasource.SchemaRe
 							Computed:    true,
 						},
 						"os": schema.StringAttribute{
-							Description: "Node OS family slug for this template. One of `flatcar`, `ubuntu`, `rocky9`.",
+							Description: "Node OS family slug for this template. One of `flatcar`, `ubuntu`, `rocky10`.",
 							Computed:    true,
 						},
 						"display_name": schema.StringAttribute{

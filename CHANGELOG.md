@@ -16,6 +16,211 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Setting a different value forces replacement of the bucket, which deletes it
   and all its files; copy them first. Existing buckets read as `none`
   without any difference in the plan (cetic-cloud-platform#1995).
+- `ccp_k8s_cluster`: `os_image = "rocky10"` (Rocky Linux 10,
+  cetic-cloud-platform#2145). Needs the platform API of #2145.
+- `ccp_k8s_cluster`: `custom_dns` — domains resolved by your own DNS servers
+  in the cluster's CoreDNS (at most 5, 1 or 2 servers in a subnet of the VPC,
+  cetic-cloud-platform#2181). Authoritative like `oidc`: removing it removes
+  the custom DNS. Sent with the creation request (an invalid line fails before
+  anything is provisioned), then only when the list changes once normalised
+  like the platform does, after waiting for an active cluster. No restart.
+  **Upgrading**: on a cluster whose custom DNS was set outside Terraform
+  (console, CLI), a configuration without `custom_dns` plans its removal —
+  add the list to the configuration before applying. Needs the platform API
+  of #2181.
+- `ccp_k8s_cluster` resource and data source: computed `private_dns` — state
+  of the private DNS (VPC zones and custom DNS, per zone and per domain,
+  `pending_reason`, error). The data source also exposes `custom_dns`.
+
+### Changed
+
+- `ccp_k8s_cluster`: `os_image` is the **default OS of new node pools** and
+  is changed **in place** (PATCH) instead of replacing the cluster
+  (cetic-cloud-platform#2155): the platform first pins the pools that
+  inherited it on their current OS, so no node changes. The provider waits
+  for an active cluster first. Needs the platform API of #2155.
+
+### Removed
+
+- `ccp_k8s_cluster`: `os_image = "rocky9"` (Rocky Linux 9 withdrawn,
+  cetic-cloud-platform#2155) is refused in a configuration. A state that
+  still holds it is read without error; leave `os_image` unset to keep it.
+
+### Documentation
+
+- `ccp_k8s_cluster`: the SSO section covers the kubeconfig `mode=sso-private`
+  (private endpoint of the VNet, no public IP needed) and the PKCE `S256` both
+  SSO modes impose (cetic-cloud-platform#2167).
+
+### Fixed (cetic-cloud-platform#2004)
+
+- `ccp_vpc`: changing `name` or `tags` no longer **recreates the VPC** (and
+  destroys its content): they are updated in place by `PATCH /v1/vpcs/{id}`.
+- `ccp_org_member` and `ccp_quota_request` read the resource from the list
+  (the API has no `GET` by id: every refresh failed); `ccp_org_member` reads
+  the creation response (`memberships`).
+- `ccp_support_ticket`: creation reads `{ticket: …}` (the id was empty),
+  categories are those of the API (`technical`, `billing`, `abuse`,
+  `feature_request`, `other`), destroy closes the ticket, and a subject with
+  surrounding whitespace (heredoc) no longer replaces the ticket on refresh.
+- `ccp_service_account`: `expires_at` is stable after apply (the API counts
+  days) and changing it replaces the account.
+- `ccp_registry`: `name` forces replacement (the API cannot change it);
+  `image_tag` is applied at creation only.
+- `ccp_container_scale_set`: `name` forces replacement; `tags` are updated by
+  `PUT /v1/tags` (the PATCH ignored both), without a PATCH when only the tags
+  change (it restarted a scaling cycle); an in-place update keeps
+  `root_password` and the planned `status` (inconsistent result after apply).
+- `ccp_vpc_peering`: `tags` are read-only (the API cannot tag a peering).
+- `ccp_vnet_firewall_rule`: `comment` and `enabled` force replacement (the
+  API has no PATCH for a rule; updates failed); `position` is applied at
+  creation only, and a replacement that would change the rule order is
+  announced by a plan warning.
+- `ccp_commit`: `two_years` and `three_years` accepted; `auto_renew` cannot be
+  changed after creation (no API update).
+- `ccp_registry_user`: destroy deletes by UUID (the username got a 422).
+- `ccp_registry_acl`: action `all` instead of `*` (refused by the API).
+- Documentation aligned with the API: firewall values, registry, statuses,
+  VPN peer model, built-in roles, node pool `min_size`.
+
+### Changed
+
+- Attributes that now force replacement (they were silently ignored by the
+  API): `ccp_registry.name`, `ccp_container_scale_set.name`,
+  `ccp_service_account.expires_at` (beyond a one-day tolerance, 25 h; use
+  `time_static`/`time_offset` rather than `timestamp()`, which replaces the
+  account at every apply),
+  `ccp_vnet_firewall_rule.comment|enabled`. `ccp_vpc_peering.tags` can no
+  longer be set.
+- Applied at creation only, a later difference is a plan warning (never a
+  replacement): `ccp_registry.image_tag`, `ccp_vnet_firewall_rule.position`.
+- `ccp_container_scale_set.tags` must be normalized (lowercase, no
+  surrounding spaces, Unicode included, no duplicates); `ccp_commit.auto_renew`
+  changes are refused at plan time, unless `commit_type` changes too (a new
+  commitment is created); `ccp_support_ticket` warns when the support plan
+  caps the priority; `ccp_org_member` keeps the configured e-mail case, and a
+  case-only difference (after `terraform import`) is an in-place update, not a
+  new invitation.
+
+## v7.6.0 (2026-11-24)
+
+A minor version for the CCKS plans and upgrades of cetic-cloud-platform#2143.
+The new attributes need the platform API of #2143; configurations written for
+earlier versions plan no change (checked against a state written by v7.5.1).
+
+### Added
+
+- `ccp_k8s_cluster`: `plan` — `starter`, `standard` or `pro` — the plan of
+  the control plane. `standard` ↔ `pro` is changed in place, `starter` ↔ a
+  paid plan forces a replacement (the platform refuses it in place). Without
+  `plan`, it follows `tier` (`dev` → `starter`, `prod` → `standard`, or the
+  current `pro`) or keeps the current plan.
+- `ccp_k8s_cluster`: computed `etcd_volume_gb`, `node_ip_block_size` and
+  `current_k8s_version` (the version the control plane actually runs).
+- `ccp_k8s_cluster`: `maintenance` — automatic updates (`auto_patch`,
+  `auto_mineure`, `auto_majeure`), maintenance window (`fenetre`) and freeze
+  periods (`dates_gel`). Optional and computed: without it the platform
+  settings are read back and left alone; with it only the written fields are
+  managed, and sent only when they change.
+- `ccp_k8s_cluster`: `oidc` — SSO OIDC of the apiserver (`issuer_url`,
+  `client_id`, claims, prefixes, `extra_scopes`, `ca_pem`). Removing it
+  removes the SSO. A change restarts the apiserver, so it is only sent when
+  the configuration actually changes once normalised like the platform does.
+- `ccp_k8s_node_pool`: computed `current_k8s_version`.
+- `ccp_k8s_cluster` and `ccp_k8s_node_pool`: optional `timeouts` (`create`,
+  `update`, `delete` for the cluster, `update` for the pool), with the
+  waits used so far as defaults.
+- `current_k8s_version` (cluster and pool) is the platform's
+  `k8s_version_effective` when it reports it (cetic-cloud-platform#2146): the
+  version that really runs, updated at the end of an upgrade. Before that,
+  the version last requested (the target during and after an upgrade).
+- `ccp_k8s_cluster` data source: `plan`, `etcd_volume_gb`,
+  `node_ip_block_size`, `os_image`, `patch_disponible`, `upgrade_en_cours`,
+  `oidc_issuer_url`.
+
+### Changed
+
+- `ccp_k8s_cluster`: raising `k8s_version` upgrades the **control plane
+  only** (platform change of #2143) and the provider now waits for the end of
+  the upgrade operation (a failed one is an error). Node pools no longer
+  follow: they are upgraded through `initial_pool.k8s_version` and
+  `ccp_k8s_node_pool.k8s_version`, which now call the platform's pool upgrade
+  (one node at a time) instead of the PATCH, and wait for its end. An upgrade
+  already running is waited for; one paused until the next maintenance
+  window is reported. The provider waits for a running upgrade FIRST and
+  compares afterwards: nothing is sent when an automatic patch already
+  reached the target.
+- A failed upgrade (control plane or pool) is an error of the apply with the
+  platform's message, and is never recorded as done: the platform keeps the
+  target, the next plan still proposes it and the next apply relaunches it
+  with the same version (cetic-cloud-platform#2146), reported as a warning.
+  With #2146 a failed upgrade is not rolled back: the cluster or pool stays
+  `active` with `error_message` and `k8s_version_effective` below
+  `k8s_version`; the provider takes "effective below requested, no upgrade
+  running" as the failure (an unrelated `error_message` is not one). The
+  `error` status of older platforms is handled the same way. A
+  platform that does not relaunch yet answers with an error saying so.
+- Several pools upgraded in one apply wait for each other: a 409 caused by
+  another upgrade running is waited for (within `timeouts.update`), only a
+  409 that lasts without another upgrade fails after 3 tries.
+- SSO and plan changes wait for an active cluster (an automatic maintenance
+  may be running) instead of failing with 409.
+- A plan change (`standard` ↔ `pro`) is watched after the PATCH (at least 2
+  minutes, longer while the new plan is not reported yet, up to
+  `timeouts.update`): when the platform cancels it (node IP block that can no longer be
+  extended), the apply fails with its reason instead of proposing the change
+  again at every plan.
+- At creation, an SSO or maintenance configuration refused by the platform
+  is a warning, not an error: the cluster is kept (not tainted, not
+  recreated) and the next apply retries it in place.
+- `k8s_version` (cluster, initial pool, node pool) is validated: `X.Y.Z`
+  with an optional `v`; `v1.35` was a silent perpetual diff.
+- A `plan` known only after apply plans no replacement (never a destruction
+  on a guess) and warns that the apply will fail if it crosses `starter` ↔
+  paid (Terraform then reports an inconsistent final plan, before any
+  change); the provider refuses such a change at apply as a safety net.
+- `k8s_version` (cluster, initial pool, node pool) is the desired version and
+  is never downgraded: while the platform runs it or a higher version
+  (automatic patch, console upgrade, pool pinned after a control-plane
+  upgrade) the configured value stays and no diff is shown. A lower
+  configured value is recorded with a warning.
+- `ccp_k8s_node_pool.disk_gb` and `initial_pool.disk_gb`: the platform
+  default is now 20 GB (or the plan's minimum disk), read back without a diff.
+
+### Deprecated
+
+- `ccp_k8s_cluster.tier` (resource and data source): use `plan`. It stays
+  accepted, always consistent with `plan`; setting both with different
+  topologies is an error.
+
+### Fixed
+
+- `ccp_k8s_cluster`: an in-place update no longer plans a replacement of a
+  cluster whose `os_image` is not set (the computed value was unknown and
+  forced the replacement).
+- `ccp_k8s_cluster`: an in-place update no longer renames the cluster to an
+  empty `display_name` when `display_name` is not set.
+- `ccp_k8s_cluster`: a version upgrade no longer plans a replacement: the
+  platform rewrites `os_template_key`, the provider keeps the configured one.
+- `ccp_k8s_node_pool`: changing `replicas` (or any other attribute) no longer
+  replaces a pool created without `disk_gb`.
+- `ccp_k8s_cluster`: a state refreshed by an earlier provider after a version
+  upgrade holds the key rewritten by the platform (`kube-v1-34-9`); it no
+  longer plans a replacement — two keys of the `kube-vX-Y-Z` form are
+  changed in place without any call.
+- `ccp_k8s_cluster`: an import rebuilds `initial_pool` from the oldest pool;
+  the first plan no longer replaces an imported cluster.
+- `ccp_k8s_cluster`: `current_k8s_version`, `etcd_volume_gb` and
+  `node_ip_block_size` moved by the platform between the plan and the apply
+  no longer fail the apply (« inconsistent result »); the next refresh reads
+  them.
+- `ccp_k8s_node_pool`: waiting for a pool being deleted fails at once.
+- A cluster in `error` with an upgrade still listed as running fails at once
+  instead of waiting for the timeout; a pool upgrade on a cluster in `error`
+  (other than the relaunch of that pool's own failure) or on a pool in
+  `error` fails with a clear message instead of three 409.
+- While a cluster or a pool is not `active`, the versions it reports are
+  provisional: the known `k8s_version` is kept until it is.
 
 ## v7.5.1 (2026-11-15)
 
