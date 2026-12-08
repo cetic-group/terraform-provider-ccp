@@ -6,10 +6,16 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## v7.8.0 (2026-12-08)
+
+A minor version: custom DNS and in-place `os_image` on `ccp_k8s_cluster`
+(cetic-cloud-platform#2181, #2155), and the broken or divergent resources of
+cetic-cloud-platform#2004. Read **Changed** and **Removed** before upgrading:
+some attributes the API silently ignored now force replacement, and
+`os_image = "rocky9"` is refused in a configuration.
+
 ### Added
 
-- `ccp_k8s_cluster`: `os_image = "rocky10"` (Rocky Linux 10,
-  cetic-cloud-platform#2145). Needs the platform API of #2145.
 - `ccp_k8s_cluster`: `custom_dns` — domains resolved by your own DNS servers
   in the cluster's CoreDNS (at most 5, 1 or 2 servers in a subnet of the VPC,
   cetic-cloud-platform#2181). Authoritative like `oidc`: removing it removes
@@ -93,6 +99,15 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   caps the priority; `ccp_org_member` keeps the configured e-mail case, and a
   case-only difference (after `terraform import`) is an in-place update, not a
   new invitation.
+
+## v7.7.0 (2026-11-25)
+
+### Added
+
+- `ccp_k8s_cluster`: `os_image = "rocky10"` (Rocky Linux 10,
+  cetic-cloud-platform#2145). `rocky9` stays accepted for existing clusters;
+  the platform no longer builds Rocky Linux 9 templates. Needs the platform
+  API of #2145.
 
 ## v7.6.0 (2026-11-24)
 
