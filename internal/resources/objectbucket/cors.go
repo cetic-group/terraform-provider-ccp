@@ -464,7 +464,15 @@ func corsStatusWarning(id string, c *client.BucketCors) (string, string, bool) {
 func (r *objectBucketResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 	var cfg objectBucketResourceModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &cfg)...)
-	if resp.Diagnostics.HasError() || cfg.CorsRule.IsNull() || cfg.CorsRule.IsUnknown() {
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if !cfg.IsPublic.IsNull() && !cfg.IsPublic.IsUnknown() && cfg.IsPublic.ValueBool() &&
+		!cfg.EncryptionMode.IsNull() && !cfg.EncryptionMode.IsUnknown() && cfg.EncryptionMode.ValueString() == "sse_c" {
+		resp.Diagnostics.AddAttributeError(path.Root("is_public"), "Invalid visibility",
+			"A bucket with a customer-provided key (`encryption_mode = \"sse_c\"`) stays private: `is_public` cannot be `true`.")
+	}
+	if cfg.CorsRule.IsNull() || cfg.CorsRule.IsUnknown() {
 		return
 	}
 	var rules []corsRuleModel

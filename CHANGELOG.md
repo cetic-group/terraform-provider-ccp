@@ -8,6 +8,17 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `ccp_object_bucket`: new `encryption_mode` attribute (`none` or
+  `sse_c`): files encrypted with a key you provide on every read and write.
+  CETIC never knows the key and cannot recover it. The mode is chosen at
+  creation. There is no default: leaving the attribute out keeps the existing
+  mode (`none` for a new bucket, and the real mode of an imported bucket).
+  Setting a different value forces replacement of the bucket, which deletes it
+  and all its files; copy them first. Existing buckets read as `none`
+  without any difference in the plan. `is_public = true` is refused at plan
+  time with `sse_c`, and creation fails clearly (the bucket is marked tainted)
+  when the platform does not apply the requested mode
+  (cetic-cloud-platform#1995).
 - `ccp_monitor_action_group`, `ccp_monitor_alert_rule` and the
   `ccp_monitor_alert_templates` data source — CCP Monitor alerting
   (cetic-cloud-platform#2227). Rules are PromQL or LogQL thresholds evaluated
