@@ -87,8 +87,10 @@ resource "ccp_monitor_alert_rule" "vm_down" {
   heredoc (`<<-EOT … EOT`) is fine: the platform strips leading and trailing
   whitespace, and the provider treats values that only differ by it as equal
   (same for `name`). Right after `terraform import`, the state holds the
-  stripped text: Terraform plans one in-place update of `query` (and `name`)
-  that changes nothing on the platform; nothing is planned after it.
+  stripped text: Terraform plans one in-place update of `query` (and `name`).
+  Applying it sends a PATCH with the same text: the rule is unchanged, but the
+  workspace `alerting_revision` is incremented and an identical
+  synchronisation of the rules runs. Nothing is planned after it.
 - `operator` - (Required) `>`, `>=`, `<`, `<=`, `==` or `!=`.
 - `threshold` - (Required) Finite number the query is compared to.
 

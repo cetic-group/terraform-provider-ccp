@@ -13,8 +13,9 @@
 // the configuration. Right after `terraform import`, the state holds the
 // stripped value read from the API; a configuration that differs only by
 // whitespace therefore plans one in-place update of that attribute. Applying
-// it sends the same text (the API stores it stripped again) and nothing is
-// planned afterwards.
+// it sends a PATCH with the same text (the API stores it stripped again):
+// nothing changes, but the workspace `alerting_revision` is incremented and
+// an identical synchronisation runs. Nothing is planned afterwards.
 package trimmedstring
 
 import (
