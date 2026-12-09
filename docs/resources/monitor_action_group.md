@@ -13,9 +13,12 @@ at action groups through `action_group_ids`.
 
 Receiver types (`type`):
 
-- **`email`** — a CCP e-mail to a **member of the organization** (owner or
-  accepted, active member), checked again at each sending. Free addresses are
-  refused.
+- **`email`** — a CCP e-mail to **any address**, organization member or not
+  (on-call, mailing list, contractor). Only the address of a **disabled**
+  member of the organization is refused, when saved and again at each
+  sending. Emails to addresses outside the organization are capped at 30 per
+  hour and per organization; removing a member also removes their address
+  from the action groups.
 - **`webhook`** — a signed `POST` to your HTTPS endpoint (see
   [Verifying webhook signatures](#verifying-webhook-signatures)).
 - **`slack`** — a Slack incoming webhook (`https://hooks.slack.com/…`).
@@ -85,8 +88,8 @@ output "webhook_signing_secret" {
 ### `receivers`
 
 - `type` - (Required) `email`, `webhook`, `slack` or `teams`.
-- `address` - (Optional) `email` only, required for it: address of a member
-  of the organization.
+- `address` - (Optional) `email` only, required for it: any email address,
+  except that of a disabled member of the organization.
 - `url` - (Optional, Sensitive) `webhook`, `slack` and `teams` only, required
   for them: HTTPS URL, port 443 or 8443, without credentials or fragment, at
   most 2048 characters. Slack: host `hooks.slack.com`. Teams: host ending in

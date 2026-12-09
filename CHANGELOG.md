@@ -13,7 +13,7 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (cetic-cloud-platform#2227). Rules are PromQL or LogQL thresholds evaluated
   by the workspace's ruler; after each write the provider waits for the ruler
   and fails when it refuses the query. Action groups notify CCP e-mail
-  (organization members), signed webhooks, Slack and Teams; receiver URLs are
+  (any address, except a disabled member of the organization), signed webhooks, Slack and Teams; receiver URLs are
   write-only and `signing_secret` is returned once, at creation. Both take the
   `workspace_id` of an existing CCP Monitor workspace. Needs the platform API
   of #2227.

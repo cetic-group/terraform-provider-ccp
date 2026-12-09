@@ -26,7 +26,7 @@ variable "workspace_id" {
 
 variable "oncall_email" {
   type        = string
-  description = "Address of a member of the organization."
+  description = "Email address notified (any address, except a disabled member of the organization)."
 }
 
 variable "webhook_url" {
