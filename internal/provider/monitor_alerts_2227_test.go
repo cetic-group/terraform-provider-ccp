@@ -90,6 +90,7 @@ func (a *monitorAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	a.bodies[key] = raw
 	var body map[string]any
 	_ = json.Unmarshal(raw, &body)
+	normalize2227(body)
 	w.Header().Set("Content-Type", "application/json")
 	reply := func(status int, v any) {
 		w.WriteHeader(status)
@@ -179,6 +180,25 @@ func (a *monitorAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	default:
 		reply(404, map[string]any{"detail": "no route " + key})
+	}
+}
+
+// normalize2227 nettoie le corps comme l'API : nom et requête sans espaces
+// en bord (`_nom_strict`, `_requete`), adresse e-mail nettoyée et en
+// minuscules (`email_validator`).
+func normalize2227(body map[string]any) {
+	for _, k := range []string{"name", "query"} {
+		if v, ok := body[k].(string); ok {
+			body[k] = strings.TrimSpace(v)
+		}
+	}
+	if recs, ok := body["receivers"].([]any); ok {
+		for _, r := range recs {
+			rm, _ := r.(map[string]any)
+			if a, ok := rm["address"].(string); ok {
+				rm["address"] = strings.ToLower(strings.TrimSpace(a))
+			}
+		}
 	}
 }
 
@@ -775,5 +795,127 @@ func TestMonitorAlertRuleThresholdPrecisionNoDiff_2227(t *testing.T) {
 	cfg2 := ruleConfig(h, map[string]tftypes.Value{"threshold": tftypes.NewValue(tftypes.Number, 0.06)})
 	if got := h.plan2227(fromDisk, cfg2).planned; attrsOf(got)["sync_status"].IsKnown() {
 		t.Fatal("un seuil changé doit être planifié")
+	}
+}
+
+// ── revue n°3 de #2269 ──────────────────────────────────────────────────────
+
+// B1 : une requête en heredoc (`<<-EOT … EOT`) finit par un saut de ligne que
+// l'API retire. L'apply ne doit pas échouer (« inconsistent result »), et
+// aucun diff ne doit suivre ; un vrai changement de requête reste vu.
+func TestMonitorAlertRuleHeredocQuery_2227(t *testing.T) {
+	fastSync(t)
+	api := newMonitorAPI()
+	ts := httptest.NewServer(api)
+	defer ts.Close()
+	h := newHarness117(t, ts.URL, ruleType)
+	q := "max by (ccp_resource_name) (\n  ccp_resource_cpu_utilization{ccp_resource_type=\"vm\"}\n)\n"
+	cfg := ruleConfig(h, map[string]tftypes.Value{"name": str117("  CPU des VM\n"), "query": str117(q)})
+	st := h.cycle(h.nullState(), cfg)
+	if got := strOf(attrsOf(st)["query"]); got != q {
+		t.Fatalf("la requête configurée doit rester dans l'état, lu %q", got)
+	}
+	if got := api.rules["rule-1"]["query"]; got != strings.TrimSpace(q) {
+		t.Fatalf("l'API simulée doit nettoyer la requête, stockée %q", got)
+	}
+	// Mise à jour : même heredoc, autre seuil.
+	h.cycle(st, ruleConfig(h, map[string]tftypes.Value{"name": str117("  CPU des VM\n"), "query": str117(q),
+		"threshold": tftypes.NewValue(tftypes.Number, 0.8)}))
+	// Requête changée hors Terraform : dérive vue.
+	api.mu.Lock()
+	api.rules["rule-1"]["query"] = "autre"
+	api.mu.Unlock()
+	if got := strOf(attrsOf(h.read(st))["query"]); got != "autre" {
+		t.Fatalf("une requête changée hors Terraform doit être lue, lu %q", got)
+	}
+}
+
+// B1 : nom du groupe et adresse e-mail avec espaces en bord (et majuscules).
+func TestMonitorActionGroupTrimmedValues_2227(t *testing.T) {
+	api := newMonitorAPI()
+	ts := httptest.NewServer(api)
+	defer ts.Close()
+	h := newHarness117(t, ts.URL, agType)
+	cfg := h.cfg2227(map[string]tftypes.Value{
+		"workspace_id": str117(ws2227),
+		"name":         str117(" Astreinte\n"),
+		"receivers": h.receivers(
+			map[string]string{"type": "email", "address": "  Ops@Exemple.fr\n"},
+			map[string]string{"type": "webhook", "url": "https://hooks.exemple.fr/x"},
+		),
+	})
+	st := h.cycle(h.nullState(), cfg)
+	if got := strOf(attrsOf(st)["name"]); got != " Astreinte\n" {
+		t.Fatalf("name = %q", got)
+	}
+	if got := strOf(receiverAt(t, st, 0)["address"]); got != "  Ops@Exemple.fr\n" {
+		t.Fatalf("address = %q", got)
+	}
+	api.mu.Lock()
+	api.groups["ag-1"]["name"] = "Autre"
+	api.mu.Unlock()
+	if got := strOf(attrsOf(h.read(st))["name"]); got != "Autre" {
+		t.Fatalf("un nom changé hors Terraform doit être lu, lu %q", got)
+	}
+}
+
+// NB2 : une ressource supprimée hors Terraform sort de l'état au refresh, et
+// sa suppression tolère le 404.
+func TestMonitorAlertsGoneOutsideTerraform_2227(t *testing.T) {
+	fastSync(t)
+	api := newMonitorAPI()
+	ts := httptest.NewServer(api)
+	defer ts.Close()
+
+	hg := newHarness117(t, ts.URL, agType)
+	gst := createAG(t, hg, agConfig(hg, "n", "https://hooks.exemple.fr/x"))
+	hr := newHarness117(t, ts.URL, ruleType)
+	rcfg := ruleConfig(hr, nil)
+	p := hr.plan2227(hr.nullState(), rcfg)
+	rst, diags := hr.applyDiags(hr.nullState(), p.planned, rcfg)
+	hr.fail("apply", diags)
+
+	api.mu.Lock()
+	delete(api.groups, "ag-1")
+	delete(api.rules, "rule-2")
+	api.mu.Unlock()
+	if got := hg.read(gst); !got.IsNull() {
+		t.Errorf("groupe disparu : doit sortir de l'état au refresh, lu %v", got)
+	}
+	if got := hr.read(rst); !got.IsNull() {
+		t.Errorf("règle disparue : doit sortir de l'état au refresh, lu %v", got)
+	}
+	_, diags = hg.applyDiags(gst, hg.nullState(), hg.nullState())
+	hg.fail("delete groupe 404", diags)
+	_, diags = hr.applyDiags(rst, hr.nullState(), hr.nullState())
+	hr.fail("delete règle 404", diags)
+}
+
+// nit 6 : longueurs comptées en caractères, comme l'API (100 « é » = 200
+// octets acceptés, 101 refusés).
+func TestMonitorAlertsLengthInCharacters_2227(t *testing.T) {
+	hg := newHarness117(t, "http://127.0.0.1:1", agType)
+	hr := newHarness117(t, "http://127.0.0.1:1", ruleType)
+	cent := strings.Repeat("é", 100)
+	if d := validateDiags(hg, agConfig(hg, cent, "https://hooks.exemple.fr/x")); len(d) != 0 {
+		t.Errorf("groupe : 100 caractères accentués refusés : %v", d)
+	}
+	if d := validateDiags(hg, agConfig(hg, cent+"é", "https://hooks.exemple.fr/x")); len(d) == 0 {
+		t.Error("groupe : 101 caractères acceptés")
+	}
+	for _, c := range []struct {
+		attr string
+		n    int
+	}{{"name", 100}, {"description", 1000}, {"query", 4096}} {
+		v := strings.Repeat("é", c.n)
+		if d := validateDiags(hr, ruleConfig(hr, map[string]tftypes.Value{c.attr: str117(v)})); len(d) != 0 {
+			t.Errorf("règle : %s de %d caractères accentués refusé : %v", c.attr, c.n, d)
+		}
+		if d := validateDiags(hr, ruleConfig(hr, map[string]tftypes.Value{c.attr: str117(v + "é")})); len(d) == 0 {
+			t.Errorf("règle : %s de %d caractères accepté", c.attr, c.n+1)
+		}
+	}
+	if d := validateDiags(hr, ruleConfig(hr, map[string]tftypes.Value{"labels": strMap(map[string]string{"equipe": strings.Repeat("é", 256)})})); len(d) != 0 {
+		t.Errorf("règle : valeur de label de 256 caractères accentués refusée : %v", d)
 	}
 }

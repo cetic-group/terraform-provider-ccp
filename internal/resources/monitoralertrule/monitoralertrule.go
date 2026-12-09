@@ -123,14 +123,14 @@ func (r *alertRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Name, unique within the workspace (1 to 100 characters).",
 				Required:            true,
-				Validators:          []validator.String{stringvalidator.LengthBetween(1, 100)},
+				Validators:          []validator.String{stringvalidator.UTF8LengthBetween(1, 100)},
 			},
 			"description": schema.StringAttribute{
 				MarkdownDescription: "Free text (at most 1000 characters). Removing it from the configuration " +
 					"keeps the current value: set `\"\"` to clear it.",
 				Optional:      true,
 				Computed:      true,
-				Validators:    []validator.String{stringvalidator.LengthAtMost(1000)},
+				Validators:    []validator.String{stringvalidator.UTF8LengthAtMost(1000)},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"signal": schema.StringAttribute{
@@ -143,7 +143,7 @@ func (r *alertRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 			"query": schema.StringAttribute{
 				MarkdownDescription: "PromQL or LogQL query (at most 4096 characters), compared to `threshold`.",
 				Required:            true,
-				Validators:          []validator.String{stringvalidator.LengthBetween(1, 4096)},
+				Validators:          []validator.String{stringvalidator.UTF8LengthBetween(1, 4096)},
 			},
 			"operator": schema.StringAttribute{
 				MarkdownDescription: "Comparison: `>`, `>=`, `<`, `<=`, `==` or `!=`.",
@@ -186,7 +186,7 @@ func (r *alertRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 				Default:     mapdefault.StaticValue(types.MapValueMust(types.StringType, map[string]attr.Value{})),
 				Validators: []validator.Map{
 					mapvalidator.SizeAtMost(10),
-					mapvalidator.ValueStringsAre(stringvalidator.LengthAtMost(256)),
+					mapvalidator.ValueStringsAre(stringvalidator.UTF8LengthAtMost(256)),
 				},
 			},
 			"enabled": schema.BoolAttribute{
@@ -359,20 +359,32 @@ func requestFromModel(ctx context.Context, m *alertRuleModel) (client.MonitorAle
 	return req, diags
 }
 
+// keepUntrimmed returns the value the provider already holds (plan after a
+// write, state on a refresh) when the API only stripped its leading and
+// trailing whitespace: a heredoc `query` ends with a newline, and copying the
+// stripped value back would make Terraform fail the apply ("Provider
+// produced inconsistent result"). Any other difference is real drift.
+func keepUntrimmed(prior types.String, api string) types.String {
+	if !prior.IsNull() && !prior.IsUnknown() && strings.TrimSpace(prior.ValueString()) == api {
+		return prior
+	}
+	return types.StringValue(api)
+}
+
 func applyToModel(m *alertRuleModel, a *client.MonitorAlertRule) diag.Diagnostics {
 	var diags diag.Diagnostics
 	m.ID = types.StringValue(a.ID)
 	if a.WorkspaceID != "" {
 		m.WorkspaceID = types.StringValue(a.WorkspaceID)
 	}
-	m.Name = types.StringValue(a.Name)
+	m.Name = keepUntrimmed(m.Name, a.Name)
 	if a.Description != nil {
 		m.Description = types.StringValue(*a.Description)
 	} else {
 		m.Description = types.StringValue("")
 	}
 	m.Signal = types.StringValue(a.Signal)
-	m.Query = types.StringValue(a.Query)
+	m.Query = keepUntrimmed(m.Query, a.Query)
 	m.Operator = types.StringValue(a.Operator)
 	// Keep the configured number when it is the same float64: the value
 	// parsed from the configuration may carry more precision than the JSON

@@ -38,7 +38,12 @@ when `url_hint` no longer matches it — a URL changed outside Terraform on the
 
 ~> **`signing_secret` is returned once, at creation**, and kept in state
 (sensitive). It is null after `terraform import`. Rotating it is done from
-the console or the API (`rotate-secret`), not by this resource.
+the console, the API (`rotate-secret`) or the CLI (`cetic monitor alert
+action-group rotate-secret`), not by this resource — and the provider cannot
+see it: after a rotation made outside Terraform, `signing_secret` in state is
+**stale** (the old secret) until the resource is replaced. Read the new secret
+where the rotation was made, and do not verify signatures with the value from
+state.
 
 ## Example Usage
 

@@ -1,9 +1,10 @@
 # CCP Monitor alerting — an action group (CCP e-mail + signed webhook) and two
 # alert rules, one written by hand and one copied from the template catalog.
 #
-# The CCP Monitor workspace is not managed here: pass its UUID (console,
-# `ccp monitor workspaces list`). Once the provider offers a
-# `ccp_monitor_workspace` resource, reference its `id` instead.
+# The CCP Monitor workspace is not managed here: pass its UUID, shown in the
+# console (Monitor > Workspaces). The CLI accepts the workspace name instead
+# (`cetic monitor alert rule list --workspace <name>`). Once the provider
+# offers a `ccp_monitor_workspace` resource, reference its `id` instead.
 
 terraform {
   required_providers {

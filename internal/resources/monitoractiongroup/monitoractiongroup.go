@@ -99,7 +99,8 @@ func (r *actionGroupResource) Schema(_ context.Context, _ resource.SchemaRequest
 			"`url_hint`. The configured URL is kept in state (sensitive); drift is detected only when " +
 			"`url_hint` no longer matches it.\n\n" +
 			"~> **`signing_secret` is returned once, at creation.** It is kept in state (sensitive) and " +
-			"is unknown after `terraform import`.",
+			"is unknown after `terraform import`. A rotation made outside Terraform (console, API, CLI) is not " +
+			"seen: the value in state then stays the old, stale secret.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Server-assigned UUID of the action group.",
@@ -115,14 +116,14 @@ func (r *actionGroupResource) Schema(_ context.Context, _ resource.SchemaRequest
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Name, unique within the workspace (1 to 100 characters). Mutable in place.",
 				Required:            true,
-				Validators:          []validator.String{stringvalidator.LengthBetween(1, 100)},
+				Validators:          []validator.String{stringvalidator.UTF8LengthBetween(1, 100)},
 			},
 			"description": schema.StringAttribute{
 				MarkdownDescription: "Free text (at most 1000 characters). Mutable in place. Removing it from " +
 					"the configuration keeps the current value: set `\"\"` to clear it.",
 				Optional:      true,
 				Computed:      true,
-				Validators:    []validator.String{stringvalidator.LengthAtMost(1000)},
+				Validators:    []validator.String{stringvalidator.UTF8LengthAtMost(1000)},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"receivers": schema.ListNestedAttribute{
@@ -150,7 +151,7 @@ func (r *actionGroupResource) Schema(_ context.Context, _ resource.SchemaRequest
 							Optional:  true,
 							Sensitive: true,
 							Validators: []validator.String{
-								stringvalidator.LengthAtMost(2048),
+								stringvalidator.UTF8LengthAtMost(2048),
 								stringvalidator.RegexMatches(httpsRe, "must be an https:// URL"),
 							},
 						},
@@ -310,8 +311,8 @@ func receiversToState(api []client.MonitorReceiverResponse, prior []receiverMode
 		if i < len(prior) && prior[i].Type.ValueString() == a.Type {
 			p := prior[i]
 			if a.Address != nil && !p.Address.IsNull() && !p.Address.IsUnknown() &&
-				strings.EqualFold(p.Address.ValueString(), *a.Address) {
-				m.Address = p.Address // platform may normalise the case
+				strings.EqualFold(strings.TrimSpace(p.Address.ValueString()), *a.Address) {
+				m.Address = p.Address // platform strips and lower-cases it
 			}
 			if !p.URL.IsNull() && !p.URL.IsUnknown() {
 				hint := ""
@@ -334,7 +335,12 @@ func applyToModel(ctx context.Context, m *actionGroupModel, g *client.MonitorAct
 	if g.WorkspaceID != "" {
 		m.WorkspaceID = types.StringValue(g.WorkspaceID)
 	}
-	m.Name = types.StringValue(g.Name)
+	// The platform strips leading and trailing whitespace: keep the value
+	// held when only that differs, or Terraform rejects the apply as
+	// inconsistent.
+	if m.Name.IsNull() || m.Name.IsUnknown() || strings.TrimSpace(m.Name.ValueString()) != g.Name {
+		m.Name = types.StringValue(g.Name)
+	}
 	if g.Description != nil {
 		m.Description = types.StringValue(*g.Description)
 	} else {
