@@ -91,6 +91,8 @@ import (
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/loadbalancer"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitoractiongroup"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitoralertrule"
+	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitordiagnosticsetting"
+	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitorworkspace"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/objectbucket"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/objectstoragekey"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/organization"
@@ -270,6 +272,9 @@ func (p *ccpProvider) Resources(_ context.Context) []func() resource.Resource {
 		// CCP Monitor alerting (cetic-cloud-platform#2227)
 		monitoractiongroup.New,
 		monitoralertrule.New,
+		// CCP Monitor (#2226)
+		monitorworkspace.New,
+		monitordiagnosticsetting.New,
 	}
 }
 

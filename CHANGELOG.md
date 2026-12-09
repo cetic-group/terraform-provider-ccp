@@ -17,6 +17,21 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   write-only and `signing_secret` is returned once, at creation. Both take the
   `workspace_id` of an existing CCP Monitor workspace. Needs the platform API
   of #2227.
+- New resource `ccp_monitor_workspace`: a CCP Monitor workspace
+  (cetic-cloud-platform#2226) — `name`, `region` (forces replacement),
+  `description`, the three retentions (1 to 400 days, platform default 30),
+  `daily_cap_cents` and `daily_cap_alert_pct` (default 80). Creation waits
+  for `active` (`timeouts.create`, default `10m`) and reports the platform's
+  reason on `error`. Removing `daily_cap_cents` or `description` clears it
+  (explicit `null` in the PATCH); only changed fields are sent. Deletion is
+  not waited for (the platform purges over several hours); a workspace being
+  deleted leaves the state. Import by id.
+- New resource `ccp_monitor_diagnostic_setting`: connects a VM, VM scale set,
+  container, container scale set or database instance (any engine) to a
+  workspace; the platform collects its platform metrics without any agent.
+  Every argument forces replacement; the first collection (within a minute)
+  is not waited for. Import with `<workspace_id>/<id>`.
+- `examples/monitor`: a VM and a PostgreSQL database connected to a workspace.
 
 ## v7.8.0 (2026-12-08)
 
