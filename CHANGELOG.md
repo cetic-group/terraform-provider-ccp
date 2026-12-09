@@ -18,6 +18,41 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   without any difference in the plan (cetic-cloud-platform#1995).
 - `ccp_k8s_cluster`: `os_image = "rocky10"` (Rocky Linux 10,
   cetic-cloud-platform#2145). Needs the platform API of #2145.
+- `ccp_monitor_action_group`, `ccp_monitor_alert_rule` and the
+  `ccp_monitor_alert_templates` data source — CCP Monitor alerting
+  (cetic-cloud-platform#2227). Rules are PromQL or LogQL thresholds evaluated
+  by the workspace's ruler; after each write the provider waits for the ruler
+  and fails when it refuses the query. Action groups notify CCP e-mail
+  (organization members), signed webhooks, Slack and Teams; receiver URLs are
+  write-only and `signing_secret` is returned once, at creation. Both take the
+  `workspace_id` of an existing CCP Monitor workspace. Needs the platform API
+  of #2227.
+- New resource `ccp_monitor_workspace`: a CCP Monitor workspace
+  (cetic-cloud-platform#2226) — `name`, `region` (forces replacement),
+  `description`, the three retentions (1 to 400 days, platform default 30),
+  `daily_cap_cents` and `daily_cap_alert_pct` (default 80). Creation waits
+  for `active` (`timeouts.create`, default `10m`) and reports the platform's
+  reason on `error`. Removing `daily_cap_cents` or `description` clears it
+  (explicit `null` in the PATCH); only changed fields are sent. Deletion is
+  not waited for (the platform purges over several hours); a workspace being
+  deleted leaves the state. Import by id.
+- New resource `ccp_monitor_diagnostic_setting`: connects a VM, VM scale set,
+  container, container scale set or database instance (any engine) to a
+  workspace; the platform collects its platform metrics without any agent.
+  Every argument forces replacement; the first collection (within a minute)
+  is not waited for. Import with `<workspace_id>/<id>`.
+- `examples/monitor`: a VM and a PostgreSQL database connected to a workspace.
+
+## v7.8.0 (2026-12-08)
+
+A minor version: custom DNS and in-place `os_image` on `ccp_k8s_cluster`
+(cetic-cloud-platform#2181, #2155), and the broken or divergent resources of
+cetic-cloud-platform#2004. Read **Changed** and **Removed** before upgrading:
+some attributes the API silently ignored now force replacement, and
+`os_image = "rocky9"` is refused in a configuration.
+
+### Added
+
 - `ccp_k8s_cluster`: `custom_dns` — domains resolved by your own DNS servers
   in the cluster's CoreDNS (at most 5, 1 or 2 servers in a subnet of the VPC,
   cetic-cloud-platform#2181). Authoritative like `oidc`: removing it removes
@@ -101,6 +136,15 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   caps the priority; `ccp_org_member` keeps the configured e-mail case, and a
   case-only difference (after `terraform import`) is an in-place update, not a
   new invitation.
+
+## v7.7.0 (2026-11-25)
+
+### Added
+
+- `ccp_k8s_cluster`: `os_image = "rocky10"` (Rocky Linux 10,
+  cetic-cloud-platform#2145). `rocky9` stays accepted for existing clusters;
+  the platform no longer builds Rocky Linux 9 templates. Needs the platform
+  API of #2145.
 
 ## v7.6.0 (2026-11-24)
 
