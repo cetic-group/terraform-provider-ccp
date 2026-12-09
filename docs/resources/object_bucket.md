@@ -80,7 +80,7 @@ output "assets_endpoint" {
 
 ### Optional
 
-- `encryption_mode` - (Optional, Forces new resource) Encryption of the bucket's files, chosen at creation and not changeable: `none` or `sse_c` (a key you provide on every read and write; CETIC never knows it and cannot recover it). A bucket with a customer key always stays private (`is_public` cannot be `true`). Left out, the existing mode is kept (`none` for a new bucket), which is what you want when importing a bucket. Setting a different value than the existing one forces replacement of the bucket, which deletes the bucket and all its files; copy them first. The platform may refuse `sse_c` if the platform has not enabled it.
+- `encryption_mode` - (Optional, Forces new resource) Encryption of the bucket's files, chosen at creation and not changeable: `none` or `sse_c` (a key you provide on every read and write; CETIC never knows it and cannot recover it). A bucket with a customer key always stays private (`is_public` cannot be `true`). Left out, the existing mode is kept (`none` for a new bucket), which is what you want when importing a bucket. Setting a different value than the existing one forces replacement of the bucket, which deletes the bucket and all its files; copy them first. The platform may refuse `sse_c` if it has not enabled it; `is_public = true` with `sse_c` is refused at plan time, and creation fails if the platform does not apply the requested mode.
 - `tags` - (Optional) List of free-form tags (max 60, max 50 chars each).
 
 ### Blocks

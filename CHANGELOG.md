@@ -15,9 +15,10 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   mode (`none` for a new bucket, and the real mode of an imported bucket).
   Setting a different value forces replacement of the bucket, which deletes it
   and all its files; copy them first. Existing buckets read as `none`
-  without any difference in the plan (cetic-cloud-platform#1995).
-- `ccp_k8s_cluster`: `os_image = "rocky10"` (Rocky Linux 10,
-  cetic-cloud-platform#2145). Needs the platform API of #2145.
+  without any difference in the plan. `is_public = true` is refused at plan
+  time with `sse_c`, and creation fails clearly (the bucket is marked tainted)
+  when the platform does not apply the requested mode
+  (cetic-cloud-platform#1995).
 - `ccp_monitor_action_group`, `ccp_monitor_alert_rule` and the
   `ccp_monitor_alert_templates` data source — CCP Monitor alerting
   (cetic-cloud-platform#2227). Rules are PromQL or LogQL thresholds evaluated
