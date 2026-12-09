@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/cetic-group/terraform-provider-ccp/internal/client"
+	"github.com/cetic-group/terraform-provider-ccp/internal/trimmedstring"
 	"github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
@@ -74,27 +75,27 @@ func New() resource.Resource { return &alertRuleResource{} }
 type alertRuleResource struct{ client *client.Client }
 
 type alertRuleModel struct {
-	ID                        types.String  `tfsdk:"id"`
-	WorkspaceID               types.String  `tfsdk:"workspace_id"`
-	Name                      types.String  `tfsdk:"name"`
-	Description               types.String  `tfsdk:"description"`
-	Signal                    types.String  `tfsdk:"signal"`
-	Query                     types.String  `tfsdk:"query"`
-	Operator                  types.String  `tfsdk:"operator"`
-	Threshold                 types.Float64 `tfsdk:"threshold"`
-	ForSeconds                types.Int64   `tfsdk:"for_seconds"`
-	EvaluationIntervalSeconds types.Int64   `tfsdk:"evaluation_interval_seconds"`
-	Severity                  types.String  `tfsdk:"severity"`
-	Labels                    types.Map     `tfsdk:"labels"`
-	Enabled                   types.Bool    `tfsdk:"enabled"`
-	ActionGroupIDs            types.Set     `tfsdk:"action_group_ids"`
-	Template                  types.String  `tfsdk:"template"`
-	Expression                types.String  `tfsdk:"expression"`
-	SyncStatus                types.String  `tfsdk:"sync_status"`
-	SyncError                 types.String  `tfsdk:"sync_error"`
-	SyncedAt                  types.String  `tfsdk:"synced_at"`
-	CreatedAt                 types.String  `tfsdk:"created_at"`
-	UpdatedAt                 types.String  `tfsdk:"updated_at"`
+	ID                        types.String        `tfsdk:"id"`
+	WorkspaceID               types.String        `tfsdk:"workspace_id"`
+	Name                      trimmedstring.Value `tfsdk:"name"`
+	Description               types.String        `tfsdk:"description"`
+	Signal                    types.String        `tfsdk:"signal"`
+	Query                     trimmedstring.Value `tfsdk:"query"`
+	Operator                  types.String        `tfsdk:"operator"`
+	Threshold                 types.Float64       `tfsdk:"threshold"`
+	ForSeconds                types.Int64         `tfsdk:"for_seconds"`
+	EvaluationIntervalSeconds types.Int64         `tfsdk:"evaluation_interval_seconds"`
+	Severity                  types.String        `tfsdk:"severity"`
+	Labels                    types.Map           `tfsdk:"labels"`
+	Enabled                   types.Bool          `tfsdk:"enabled"`
+	ActionGroupIDs            types.Set           `tfsdk:"action_group_ids"`
+	Template                  types.String        `tfsdk:"template"`
+	Expression                types.String        `tfsdk:"expression"`
+	SyncStatus                types.String        `tfsdk:"sync_status"`
+	SyncError                 types.String        `tfsdk:"sync_error"`
+	SyncedAt                  types.String        `tfsdk:"synced_at"`
+	CreatedAt                 types.String        `tfsdk:"created_at"`
+	UpdatedAt                 types.String        `tfsdk:"updated_at"`
 }
 
 func (r *alertRuleResource) Metadata(_ context.Context, _ resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -121,9 +122,11 @@ func (r *alertRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name, unique within the workspace (1 to 100 characters).",
-				Required:            true,
-				Validators:          []validator.String{stringvalidator.UTF8LengthBetween(1, 100)},
+				MarkdownDescription: "Name, unique within the workspace (1 to 100 characters). Leading and " +
+					"trailing whitespace is ignored.",
+				Required:   true,
+				CustomType: trimmedstring.Type{},
+				Validators: []validator.String{stringvalidator.UTF8LengthBetween(1, 100)},
 			},
 			"description": schema.StringAttribute{
 				MarkdownDescription: "Free text (at most 1000 characters). Removing it from the configuration " +
@@ -141,9 +144,11 @@ func (r *alertRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"query": schema.StringAttribute{
-				MarkdownDescription: "PromQL or LogQL query (at most 4096 characters), compared to `threshold`.",
-				Required:            true,
-				Validators:          []validator.String{stringvalidator.UTF8LengthBetween(1, 4096)},
+				MarkdownDescription: "PromQL or LogQL query (at most 4096 characters), compared to `threshold`. " +
+					"Leading and trailing whitespace is ignored: a heredoc is fine.",
+				Required:   true,
+				CustomType: trimmedstring.Type{},
+				Validators: []validator.String{stringvalidator.UTF8LengthBetween(1, 4096)},
 			},
 			"operator": schema.StringAttribute{
 				MarkdownDescription: "Comparison: `>`, `>=`, `<`, `<=`, `==` or `!=`.",
@@ -359,32 +364,22 @@ func requestFromModel(ctx context.Context, m *alertRuleModel) (client.MonitorAle
 	return req, diags
 }
 
-// keepUntrimmed returns the value the provider already holds (plan after a
-// write, state on a refresh) when the API only stripped its leading and
-// trailing whitespace: a heredoc `query` ends with a newline, and copying the
-// stripped value back would make Terraform fail the apply ("Provider
-// produced inconsistent result"). Any other difference is real drift.
-func keepUntrimmed(prior types.String, api string) types.String {
-	if !prior.IsNull() && !prior.IsUnknown() && strings.TrimSpace(prior.ValueString()) == api {
-		return prior
-	}
-	return types.StringValue(api)
-}
-
 func applyToModel(m *alertRuleModel, a *client.MonitorAlertRule) diag.Diagnostics {
 	var diags diag.Diagnostics
 	m.ID = types.StringValue(a.ID)
 	if a.WorkspaceID != "" {
 		m.WorkspaceID = types.StringValue(a.WorkspaceID)
 	}
-	m.Name = keepUntrimmed(m.Name, a.Name)
+	// trimmedstring: the framework keeps the value held when the API only
+	// stripped its whitespace (semantic equality).
+	m.Name = trimmedstring.NewValue(a.Name)
 	if a.Description != nil {
 		m.Description = types.StringValue(*a.Description)
 	} else {
 		m.Description = types.StringValue("")
 	}
 	m.Signal = types.StringValue(a.Signal)
-	m.Query = keepUntrimmed(m.Query, a.Query)
+	m.Query = trimmedstring.NewValue(a.Query)
 	m.Operator = types.StringValue(a.Operator)
 	// Keep the configured number when it is the same float64: the value
 	// parsed from the configuration may carry more precision than the JSON

@@ -29,6 +29,7 @@ import (
 	"strings"
 
 	"github.com/cetic-group/terraform-provider-ccp/internal/client"
+	"github.com/cetic-group/terraform-provider-ccp/internal/trimmedstring"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -59,15 +60,15 @@ func New() resource.Resource { return &actionGroupResource{} }
 type actionGroupResource struct{ client *client.Client }
 
 type actionGroupModel struct {
-	ID            types.String `tfsdk:"id"`
-	WorkspaceID   types.String `tfsdk:"workspace_id"`
-	Name          types.String `tfsdk:"name"`
-	Description   types.String `tfsdk:"description"`
-	Receivers     types.List   `tfsdk:"receivers"`
-	SigningSecret types.String `tfsdk:"signing_secret"`
-	RuleCount     types.Int64  `tfsdk:"rule_count"`
-	CreatedAt     types.String `tfsdk:"created_at"`
-	UpdatedAt     types.String `tfsdk:"updated_at"`
+	ID            types.String        `tfsdk:"id"`
+	WorkspaceID   types.String        `tfsdk:"workspace_id"`
+	Name          trimmedstring.Value `tfsdk:"name"`
+	Description   types.String        `tfsdk:"description"`
+	Receivers     types.List          `tfsdk:"receivers"`
+	SigningSecret types.String        `tfsdk:"signing_secret"`
+	RuleCount     types.Int64         `tfsdk:"rule_count"`
+	CreatedAt     types.String        `tfsdk:"created_at"`
+	UpdatedAt     types.String        `tfsdk:"updated_at"`
 }
 
 type receiverModel struct {
@@ -114,9 +115,11 @@ func (r *actionGroupResource) Schema(_ context.Context, _ resource.SchemaRequest
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name, unique within the workspace (1 to 100 characters). Mutable in place.",
-				Required:            true,
-				Validators:          []validator.String{stringvalidator.UTF8LengthBetween(1, 100)},
+				MarkdownDescription: "Name, unique within the workspace (1 to 100 characters). Mutable in place. " +
+					"Leading and trailing whitespace is ignored.",
+				Required:   true,
+				CustomType: trimmedstring.Type{},
+				Validators: []validator.String{stringvalidator.UTF8LengthBetween(1, 100)},
 			},
 			"description": schema.StringAttribute{
 				MarkdownDescription: "Free text (at most 1000 characters). Mutable in place. Removing it from " +
@@ -335,12 +338,9 @@ func applyToModel(ctx context.Context, m *actionGroupModel, g *client.MonitorAct
 	if g.WorkspaceID != "" {
 		m.WorkspaceID = types.StringValue(g.WorkspaceID)
 	}
-	// The platform strips leading and trailing whitespace: keep the value
-	// held when only that differs, or Terraform rejects the apply as
-	// inconsistent.
-	if m.Name.IsNull() || m.Name.IsUnknown() || strings.TrimSpace(m.Name.ValueString()) != g.Name {
-		m.Name = types.StringValue(g.Name)
-	}
+	// trimmedstring: the framework keeps the value held when the API only
+	// stripped its whitespace (semantic equality).
+	m.Name = trimmedstring.NewValue(g.Name)
 	if g.Description != nil {
 		m.Description = types.StringValue(*g.Description)
 	} else {

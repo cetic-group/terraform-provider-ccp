@@ -9,12 +9,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitoralertrule"
+	"github.com/cetic-group/terraform-provider-ccp/internal/trimmedstring"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
@@ -917,5 +919,99 @@ func TestMonitorAlertsLengthInCharacters_2227(t *testing.T) {
 	}
 	if d := validateDiags(hr, ruleConfig(hr, map[string]tftypes.Value{"labels": strMap(map[string]string{"equipe": strings.Repeat("é", 256)})})); len(d) != 0 {
 		t.Errorf("règle : valeur de label de 256 caractères accentués refusée : %v", d)
+	}
+}
+
+// ── revue n°4 de #2269 ──────────────────────────────────────────────────────
+
+// nit 5 : l'adresse changée hors Terraform (autre boîte, pas seulement la
+// casse ou les espaces) apparaît au refresh.
+func TestMonitorActionGroupAddressDrift_2227(t *testing.T) {
+	api := newMonitorAPI()
+	ts := httptest.NewServer(api)
+	defer ts.Close()
+	h := newHarness117(t, ts.URL, agType)
+	cfg := agConfig(h, "Astreinte", "https://hooks.exemple.fr/x")
+	st := h.read(createAG(t, h, cfg))
+	if got := strOf(receiverAt(t, st, 0)["address"]); got != "ops@exemple.fr" {
+		t.Fatalf("address = %q", got)
+	}
+	api.mu.Lock()
+	api.groups["ag-1"]["receivers"].([]any)[0].(map[string]any)["address"] = "dev@exemple.fr"
+	api.mu.Unlock()
+	drifted := h.read(st)
+	if got := strOf(receiverAt(t, drifted, 0)["address"]); got != "dev@exemple.fr" {
+		t.Fatalf("adresse changée hors Terraform : dev@exemple.fr attendue au refresh, lu %q", got)
+	}
+	if p := h.plan2227(drifted, cfg); p.planned.Equal(drifted) {
+		t.Fatal("la dérive d'adresse doit produire un plan de mise à jour")
+	}
+}
+
+// nit 6 : import d'une règle dont la requête est en heredoc. Terraform
+// impose qu'un attribut non calculé soit planifié égal à la configuration :
+// juste après l'import, l'état tient la requête nettoyée lue de l'API, et
+// une configuration qui n'en diffère que par les espaces planifie UNE mise à
+// jour de `query` seule. L'apply renvoie le même texte, l'état garde la
+// valeur configurée (égalité sémantique) et plus rien n'est planifié.
+func TestMonitorAlertRuleImportHeredoc_2227(t *testing.T) {
+	fastSync(t)
+	api := newMonitorAPI()
+	ts := httptest.NewServer(api)
+	defer ts.Close()
+	h := newHarness117(t, ts.URL, ruleType)
+	q := "max by (ccp_resource_name) (\n  ccp_resource_cpu_utilization\n)\n"
+	cfg := ruleConfig(h, map[string]tftypes.Value{"name": str117(" CPU des VM\n"), "query": str117(q)})
+	h.cycle(h.nullState(), cfg)
+
+	ir, err := h.srv.ImportResourceState(h.ctx, &tfprotov6.ImportResourceStateRequest{TypeName: ruleType, ID: "ws-1/rule-1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.fail("import", ir.Diagnostics)
+	imported := h.read(h.dec(ir.ImportedResources[0].State))
+	if got := strOf(attrsOf(imported)["query"]); got != strings.TrimSpace(q) {
+		t.Fatalf("après import, l'état tient la requête de l'API : %q", got)
+	}
+	p := h.plan2227(imported, cfg)
+	if p.replace {
+		t.Fatal("aucun remplacement attendu après import")
+	}
+	// Valeurs connues qui changent : `query` et `name` seuls (les calculés
+	// passent inconnus, comme à toute mise à jour).
+	var changes []string
+	pa, ia := attrsOf(p.planned), attrsOf(imported)
+	for k, v := range pa {
+		if v.IsKnown() && !v.Equal(ia[k]) {
+			changes = append(changes, k)
+		}
+	}
+	sort.Strings(changes)
+	if strings.Join(changes, ",") != "name,query" {
+		t.Errorf("seuls name et query doivent changer après import, vu %v", changes)
+	}
+	after := h.cycle(imported, cfg)
+	if got := strOf(attrsOf(after)["query"]); got != q {
+		t.Fatalf("après l'apply, la requête configurée doit être dans l'état : %q", got)
+	}
+	if got := api.rules["rule-1"]["query"]; got != strings.TrimSpace(q) {
+		t.Fatalf("l'API garde la requête nettoyée : %q", got)
+	}
+}
+
+// nit 6 : l'égalité sémantique ne porte QUE sur les espaces en bord.
+func TestTrimmedStringSemanticEquals_2227(t *testing.T) {
+	ctx := context.Background()
+	for _, c := range []struct {
+		a, b string
+		eq   bool
+	}{
+		{"q\n", "q", true}, {"  q ", "q", true}, {"q", "q\n", true},
+		{"a  b", "a b", false}, {"q", "Q", false}, {"q", "r", false},
+	} {
+		got, d := trimmedstring.NewValue(c.a).StringSemanticEquals(ctx, trimmedstring.NewValue(c.b))
+		if d.HasError() || got != c.eq {
+			t.Errorf("%q ≈ %q : %v attendu, reçu %v", c.a, c.b, c.eq, got)
+		}
 	}
 }

@@ -85,8 +85,10 @@ resource "ccp_monitor_alert_rule" "vm_down" {
   (LogQL, Loki). Changing forces replacement.
 - `query` - (Required) PromQL or LogQL query, at most 4096 characters. A
   heredoc (`<<-EOT … EOT`) is fine: the platform strips leading and trailing
-  whitespace, and the provider keeps the configured text in state when only
-  that differs.
+  whitespace, and the provider treats values that only differ by it as equal
+  (same for `name`). Right after `terraform import`, the state holds the
+  stripped text: Terraform plans one in-place update of `query` (and `name`)
+  that changes nothing on the platform; nothing is planned after it.
 - `operator` - (Required) `>`, `>=`, `<`, `<=`, `==` or `!=`.
 - `threshold` - (Required) Finite number the query is compared to.
 
