@@ -133,7 +133,8 @@ func (r *workspaceResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 			},
 			"daily_cap_alert_pct": schema.Int64Attribute{
 				MarkdownDescription: "Threshold of the e-mail alert, in percent of `daily_cap_cents` (1 to 100). " +
-					"Defaults to `80`, like the platform. Only meaningful with a cap.",
+					"Defaults to `80`, like the platform. Only meaningful with a cap. It cannot be removed: " +
+					"deleting the argument sets it back to `80`.",
 				Optional:   true,
 				Computed:   true,
 				Default:    int64default.StaticInt64(alertPctDefault),

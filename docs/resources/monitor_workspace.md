@@ -52,7 +52,9 @@ resource "ccp_monitor_workspace" "main" {
   configuration removes the cap.
 - `daily_cap_alert_pct` - (Optional) Threshold of the e-mail alert, in percent
   of `daily_cap_cents` (1 to 100). Defaults to `80`, like the platform. Only
-  meaningful with a cap.
+  meaningful with a cap. It cannot be removed with Terraform: the workspace
+  always has a threshold, and deleting the argument from the configuration
+  sets it back to `80` (not to "no alert").
 - `timeouts` - (Optional) Waiting times of the provider:
   - `create` - Go duration (e.g. `15m`). Provisioning until `active`. Default
     `10m`.
