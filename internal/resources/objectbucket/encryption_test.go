@@ -271,3 +271,66 @@ func nonNullRaw(t *testing.T) tftypes.Value {
 	t.Helper()
 	return tftypes.NewValue(tftypes.String, "x")
 }
+
+func validateCfg(t *testing.T, public types.Bool, mode types.String) resource.ValidateConfigResponse {
+	t.Helper()
+	ctx := context.Background()
+	r := &objectBucketResource{}
+	var sc resource.SchemaResponse
+	r.Schema(ctx, resource.SchemaRequest{}, &sc)
+	cfg := model(false, nullRules())
+	cfg.IsPublic = public
+	cfg.EncryptionMode = mode
+	st := tfsdk.State{Schema: sc.Schema}
+	if d := st.Set(ctx, &cfg); d.HasError() {
+		t.Fatal(d)
+	}
+	var resp resource.ValidateConfigResponse
+	r.ValidateConfig(ctx, resource.ValidateConfigRequest{Config: tfsdk.Config{Raw: st.Raw, Schema: sc.Schema}}, &resp)
+	return resp
+}
+
+func TestValidateConfig_SseCPublicRefused(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		public  types.Bool
+		mode    types.String
+		refused bool
+	}{
+		{"sse_c + public", types.BoolValue(true), types.StringValue("sse_c"), true},
+		{"none + public", types.BoolValue(true), types.StringValue("none"), false},
+		{"sse_c + private", types.BoolValue(false), types.StringValue("sse_c"), false},
+		{"mode unknown", types.BoolValue(true), types.StringUnknown(), false},
+		{"is_public unknown", types.BoolUnknown(), types.StringValue("sse_c"), false},
+	} {
+		resp := validateCfg(t, tc.public, tc.mode)
+		if got := resp.Diagnostics.HasError(); got != tc.refused {
+			t.Fatalf("%s: erreur = %v, attendu %v (%v)", tc.name, got, tc.refused, resp.Diagnostics)
+		}
+	}
+}
+
+func TestCreate_EncryptionModeNotAppliedFailsButWritesState(t *testing.T) {
+	for _, reported := range []string{"none", ""} {
+		routes := createRoutes() // la plateforme ignore la demande : mode « none »
+		if reported == "" {
+			b := bucketBody(false)
+			delete(b, "encryption_mode")
+			routes[0].Body, routes[1].Body, routes[2].Body = b, b, b
+		}
+		srv := testutil.NewTestServer(t, routes)
+		plan := model(false, nullRules())
+		plan.ID, plan.CorsRevision = types.StringUnknown(), types.StringUnknown()
+		plan.EncryptionMode = types.StringValue("sse_c")
+		resp := runCreate(t, srv, plan)
+		srv.Close()
+		if !resp.Diagnostics.HasError() {
+			t.Fatalf("reported %q: la création doit échouer", reported)
+		}
+		var id types.String
+		resp.State.GetAttribute(context.Background(), path.Root("id"), &id)
+		if id.IsNull() || id.ValueString() == "" {
+			t.Fatalf("reported %q: l'état doit être écrit (ressource tainted), id = %v", reported, id)
+		}
+	}
+}

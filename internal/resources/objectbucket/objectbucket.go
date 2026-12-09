@@ -97,6 +97,28 @@ var bucketNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9\-]{1,61}[a-z0-9]$`)
 // value, so a new mode needs no provider release.
 var encryptionModePattern = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
+// encryptionNotAppliedError returns a diagnostic when a mode other than "none"
+// was requested and the platform reports another one (an older platform ignores
+// the field and creates the bucket without encryption).
+func encryptionNotAppliedError(requested, reported string) diag.Diagnostics {
+	var d diag.Diagnostics
+	if requested == "" || requested == "none" {
+		return d
+	}
+	if reported == "" {
+		reported = "none"
+	}
+	if reported != requested {
+		d.AddAttributeError(path.Root("encryption_mode"),
+			"Encryption mode not applied by the platform",
+			fmt.Sprintf("The bucket was created, but the platform did not apply the mode `%s` (reported: `%s`): "+
+				"incompatible platform version or feature not enabled. The bucket is marked as tainted: "+
+				"your files would not be protected by your key. Destroy it or apply again to replace it.",
+				requested, reported))
+	}
+	return d
+}
+
 // Polling parameters.
 //
 //   - createPollTimeout: time we wait for `creating` → `active`.
@@ -118,8 +140,8 @@ func encryptionModeRequiresReplace() planmodifier.String {
 				!req.PlanValue.IsNull() && !req.PlanValue.IsUnknown() &&
 				!req.StateValue.Equal(req.PlanValue)
 		},
-		"Changing the encryption mode replaces the bucket.",
-		"Changing the encryption mode replaces the bucket.",
+		"Changing the encryption mode replaces the bucket: the bucket and all its files will be deleted.",
+		"Changing the encryption mode replaces the bucket: the bucket and all its files will be deleted.",
 	)
 }
 
@@ -193,7 +215,8 @@ func (r *objectBucketResource) Schema(_ context.Context, _ resource.SchemaReques
 				MarkdownDescription: "Encryption of the bucket's files, chosen at creation and not changeable in place: " +
 					"`none` or `sse_c` (a key you provide on every read and write; " +
 					"CETIC never knows the key and cannot recover it). " +
-					"A bucket with a customer key always stays private. " +
+					"A bucket with a customer key always stays private: `is_public` cannot be `true` with `sse_c`. " +
+					"The platform may refuse `sse_c` if it has not enabled it. " +
 					"Left out, the existing mode is kept (`none` for a new bucket), which also suits an imported bucket. " +
 					"Setting a different value than the existing one forces replacement of the bucket, which deletes the bucket and all its files; copy them first.",
 				Optional: true,
@@ -201,7 +224,7 @@ func (r *objectBucketResource) Schema(_ context.Context, _ resource.SchemaReques
 				Validators: []validator.String{
 					stringvalidator.RegexMatches(
 						encryptionModePattern,
-						"must start with a lowercase letter and contain only lowercase letters, digits and underscores",
+						"must start with a lowercase letter and contain only lowercase letters, digits and underscores (known values: `none`, `sse_c`)",
 					),
 				},
 				PlanModifiers: []planmodifier.String{
@@ -364,6 +387,11 @@ func (r *objectBucketResource) Create(ctx context.Context, req resource.CreateRe
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	// State is written: an error here leaves the resource tainted, not orphaned.
+	resp.Diagnostics.Append(encryptionNotAppliedError(createReq.EncryptionMode, created.EncryptionMode)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	// Wait for `creating` → `active`. An immediate `error` short-circuits.
 	if err := pollForActive(ctx, r.client, created.ID, createPollTimeout); err != nil {
@@ -390,6 +418,12 @@ func (r *objectBucketResource) Create(ctx context.Context, req resource.CreateRe
 	diags = applyBucketToModel(ctx, fresh, &plan)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+	if d := encryptionNotAppliedError(createReq.EncryptionMode, fresh.EncryptionMode); d.HasError() {
+		// Persist what the platform reports, then fail: tainted, not orphaned.
+		resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+		resp.Diagnostics.Append(d...)
 		return
 	}
 
