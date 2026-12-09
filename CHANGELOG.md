@@ -6,6 +6,18 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+
+- `ccp_monitor_action_group`, `ccp_monitor_alert_rule` and the
+  `ccp_monitor_alert_templates` data source — CCP Monitor alerting
+  (cetic-cloud-platform#2227). Rules are PromQL or LogQL thresholds evaluated
+  by the workspace's ruler; after each write the provider waits for the ruler
+  and fails when it refuses the query. Action groups notify CCP e-mail
+  (organization members), signed webhooks, Slack and Teams; receiver URLs are
+  write-only and `signing_secret` is returned once, at creation. Both take the
+  `workspace_id` of an existing CCP Monitor workspace. Needs the platform API
+  of #2227.
+
 ## v7.8.0 (2026-12-08)
 
 A minor version: custom DNS and in-place `os_image` on `ccp_k8s_cluster`

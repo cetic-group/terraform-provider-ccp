@@ -35,6 +35,7 @@ import (
 	dsk8snodepool "github.com/cetic-group/terraform-provider-ccp/internal/datasources/k8snodepool"
 	"github.com/cetic-group/terraform-provider-ccp/internal/datasources/k8stemplates"
 	dsloadbalancer "github.com/cetic-group/terraform-provider-ccp/internal/datasources/loadbalancer"
+	"github.com/cetic-group/terraform-provider-ccp/internal/datasources/monitoralerttemplates"
 	dsobjectbucket "github.com/cetic-group/terraform-provider-ccp/internal/datasources/objectbucket"
 	dsobjectstoragekey "github.com/cetic-group/terraform-provider-ccp/internal/datasources/objectstoragekey"
 	"github.com/cetic-group/terraform-provider-ccp/internal/datasources/organizations"
@@ -88,6 +89,8 @@ import (
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/k8scluster"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/k8snodepool"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/loadbalancer"
+	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitoractiongroup"
+	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitoralertrule"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/objectbucket"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/objectstoragekey"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/organization"
@@ -264,6 +267,9 @@ func (p *ccpProvider) Resources(_ context.Context) []func() resource.Resource {
 		emaildomain.New,
 		emailaccount.New,
 		emailalias.New,
+		// CCP Monitor alerting (cetic-cloud-platform#2227)
+		monitoractiongroup.New,
+		monitoralertrule.New,
 	}
 }
 
@@ -336,5 +342,7 @@ func (p *ccpProvider) DataSources(_ context.Context) []func() datasource.DataSou
 		dsemailaliases.New,
 		// Scheduler
 		dsschedule.New,
+		// CCP Monitor
+		monitoralerttemplates.New,
 	}
 }
