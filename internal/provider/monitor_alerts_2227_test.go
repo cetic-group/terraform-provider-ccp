@@ -112,6 +112,7 @@ func (a *monitorAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(200, []map[string]any{
 			{"id": "vm_cpu_high", "resource_type": "vm", "signal": "metrics", "query": "q1", "operator": ">", "threshold": 0.9, "for_seconds": 300, "severity": "warning"},
 			{"id": "app_error_logs", "resource_type": "application", "signal": "logs", "query": "q2", "operator": ">", "threshold": 10, "for_seconds": 0, "severity": "critical"},
+			{"id": "database_down", "resource_type": "database", "signal": "metrics", "query": "q3", "operator": "<", "threshold": 1, "for_seconds": 300, "severity": "critical"},
 		})
 	case parts[0] == "action-groups" && len(parts) == 1 && r.Method == http.MethodPost:
 		a.seq++
@@ -754,18 +755,21 @@ func TestMonitorAlertTemplatesDataSource_2227(t *testing.T) {
 		cfg[k] = tftypes.NewValue(at, nil)
 	}
 	cfg["workspace_id"] = str117(ws2227)
-	cfg["resource_type"] = str117("vm")
-	dv, _ := tfprotov6.NewDynamicValue(typ, tftypes.NewValue(typ, cfg))
-	r, err := h.srv.ReadDataSource(context.Background(), &tfprotov6.ReadDataSourceRequest{TypeName: "ccp_monitor_alert_templates", Config: &dv})
-	if err != nil {
-		t.Fatal(err)
-	}
-	h.fail("read data source", r.Diagnostics)
-	v, _ := r.State.Unmarshal(typ)
-	var l []tftypes.Value
-	_ = attrsOf(v)["templates"].As(&l)
-	if len(l) != 1 || strOf(attrsOf(l[0])["id"]) != "vm_cpu_high" {
-		t.Fatalf("filtre resource_type=vm : %v", l)
+	// `database` : modèles des bases DBaaS connectées (revue #2269 n°6).
+	for type_, attendu := range map[string]string{"vm": "vm_cpu_high", "database": "database_down"} {
+		cfg["resource_type"] = str117(type_)
+		dv, _ := tfprotov6.NewDynamicValue(typ, tftypes.NewValue(typ, cfg))
+		r, err := h.srv.ReadDataSource(context.Background(), &tfprotov6.ReadDataSourceRequest{TypeName: "ccp_monitor_alert_templates", Config: &dv})
+		if err != nil {
+			t.Fatal(err)
+		}
+		h.fail("read data source", r.Diagnostics)
+		v, _ := r.State.Unmarshal(typ)
+		var l []tftypes.Value
+		_ = attrsOf(v)["templates"].As(&l)
+		if len(l) != 1 || strOf(attrsOf(l[0])["id"]) != attendu {
+			t.Fatalf("filtre resource_type=%s : %v", type_, l)
+		}
 	}
 }
 

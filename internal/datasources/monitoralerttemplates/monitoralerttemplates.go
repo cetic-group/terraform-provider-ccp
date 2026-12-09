@@ -57,10 +57,10 @@ func (d *templatesDataSource) Schema(_ context.Context, _ datasource.SchemaReque
 			},
 			"resource_type": schema.StringAttribute{
 				MarkdownDescription: "Optional filter: `vm`, `container`, `vm_scale_set`, " +
-					"`container_scale_set` or `application`.",
+					"`container_scale_set`, `database` or `application`.",
 				Optional: true,
 				Validators: []validator.String{stringvalidator.OneOf(
-					"vm", "container", "vm_scale_set", "container_scale_set", "application")},
+					"vm", "container", "vm_scale_set", "container_scale_set", "database", "application")},
 			},
 			"templates": schema.ListNestedAttribute{
 				MarkdownDescription: "Templates, in the order returned by the API.",
