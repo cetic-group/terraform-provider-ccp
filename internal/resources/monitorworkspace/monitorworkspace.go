@@ -7,9 +7,11 @@
 //   - `POST` answers 202 with a `creating` workspace; provisioning ends
 //     `active` or `error`. Create waits for `active` (timeouts.create).
 //   - `PATCH`: an absent field is unchanged; an explicit `null` clears
-//     `description`, `daily_cap_cents` and `daily_cap_alert_pct` (a null
-//     retention is ignored). The provider sends only what changed, with an
-//     explicit `null` when an optional argument is removed.
+//     `description` and `daily_cap_cents` (a null retention is ignored). The
+//     API accepts a null `daily_cap_alert_pct` too, but the provider sets it
+//     back to 80 (attribute default) when the argument is removed. The
+//     provider sends only what changed, with an explicit `null` when an
+//     optional argument without default is removed.
 //   - `DELETE` answers 202 and the teardown takes hours: the provider does
 //     not wait for it. A workspace being deleted is gone for Terraform.
 package monitorworkspace

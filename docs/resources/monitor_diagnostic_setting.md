@@ -73,6 +73,7 @@ In addition to all arguments above, the following attributes are exported:
 - `status` - `activating` (until the first collection), `active` or `error`.
 - `error_code` - Stable code of the collection failure: `read_failed`,
   `write_failed`, `daily_cap` (the workspace's daily cap is reached),
+  `rate_limited` (the ingestion rate limit of the workspace is reached),
   `key_unavailable` or `not_found` (the resource no longer exists); otherwise
   null.
 - `error_message` - Reason of the `error` status, otherwise null.

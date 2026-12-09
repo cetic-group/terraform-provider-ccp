@@ -43,8 +43,10 @@ type MonitorWorkspaceCreateRequest struct {
 
 // MonitorWorkspaceUpdate is the body of `PATCH /v1/monitor/workspaces/{id}`.
 // A key that is absent leaves the field unchanged; a key mapped to nil sends
-// an explicit JSON `null`, which clears `description`, `daily_cap_cents` and
-// `daily_cap_alert_pct` (the platform ignores a null retention). A map, not a
+// an explicit JSON `null`, which clears `description` and `daily_cap_cents`.
+// The API also accepts a null `daily_cap_alert_pct`, but the provider never
+// sends one: the attribute defaults to 80, so removing it sends 80 again. The
+// platform ignores a null retention. A map, not a
 // struct: `omitempty` cannot tell "absent" from "null".
 type MonitorWorkspaceUpdate map[string]any
 
