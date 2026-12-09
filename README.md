@@ -135,6 +135,7 @@ A full working example (SSH key, VPC, two VNets, region listing) lives in
 | Scheduler | `ccp_schedule` | Weekly start/stop planner — powers a VM / container / scale set / K8s node pool / database instance off during declared windows to save on compute. Stops, never destroys. |
 | Monitor | `ccp_monitor_workspace` / `ccp_monitor_diagnostic_setting` | CCP Monitor observability workspace (metrics, logs, traces of one region, optional daily cap on ingestion), and agentless collection of the platform metrics of a VM, scale set, container or database instance into it. |
 | Email | `ccp_email_domain` / `ccp_email_account` / `ccp_email_alias` | Hosted mail — domain, mailboxes and aliases. A domain is created **on hold** until its ownership record is published; `password` is write only. |
+| Monitor | `ccp_monitor_action_group` / `ccp_monitor_alert_rule` | CCP Monitor alerting — PromQL / LogQL threshold rules notifying action groups (CCP e-mail to members, signed webhook, Slack, Teams). Receiver URLs are write-only; `signing_secret` returned once at create. Needs an existing workspace (`workspace_id`). |
 | Support | `ccp_support_ticket` / `ccp_quota_request` | Ticketing + quota self-service. |
 
 ## Data sources
@@ -155,6 +156,7 @@ A full working example (SSH key, VPC, two VNets, region listing) lives in
 | `ccp_db_valkey_credentials` | Admin password of a Valkey (Redis-compatible) instance (sensitive). |
 | `ccp_registry` | Look up a CETIC Container Registry by `id` or by `(name, region)`. |
 | `ccp_secret` | Look up secret metadata by `id` or `name`. Never returns plaintext `data`. |
+| `ccp_monitor_alert_templates` | Ready-made CCP Monitor alert rule templates, filterable by `resource_type`. |
 | `ccp_schedule` | Look up a start/stop schedule by `id` or `name` — target, windows, computed power state and fee. |
 | `ccp_application_gateway` | Look up an Application Gateway by `id` or `(name, region)` with embedded listeners / target groups / routes. |
 | `ccp_dns_zone` / `ccp_dns_records` | Look up a private DNS zone by `id` or `name` — including the name server address to use **per subnet** — and list the records of a zone. |
