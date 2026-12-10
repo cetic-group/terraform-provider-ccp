@@ -8,6 +8,15 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- New resource `ccp_monitor_probe`: an address watched by a CCP Monitor
+  workspace (cetic-cloud-platform#2224), web site (`kind = "http"`) or TCP
+  port, every 60 or 300 seconds. `scope = "private"` with `vpc_id`
+  (cetic-cloud-platform#2291) tests it from the inside of a VPC;
+  `tester_status` and `tester_ips` then describe the VPC's tester, whose
+  addresses must be allowed in your firewall. `kind`, `scope` and `vpc_id`
+  force replacement. Import with `<workspace_id>/<id>`. Private addresses need
+  the platform API of #2291.
+- `examples/monitor-probes`: a public and a private address.
 - `ccp_monitor_action_group`, `ccp_monitor_alert_rule` and the
   `ccp_monitor_alert_templates` data source — CCP Monitor alerting
   (cetic-cloud-platform#2227). Rules are PromQL or LogQL thresholds evaluated
