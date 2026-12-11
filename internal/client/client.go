@@ -31,6 +31,7 @@ const (
 // Client is the typed CETIC Cloud REST client.
 type Client struct {
 	appgwPolicyLocks sync.Map
+	monitorK8sLocks  sync.Map
 	endpoint         string
 	apiKey           string
 	httpClient       *http.Client

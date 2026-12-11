@@ -5,6 +5,7 @@ package client
 import (
 	"context"
 	"net/http"
+	"strings"
 )
 
 // MonitorK8sRemovalInProgress is the code of the 409 returned while the
@@ -54,4 +55,18 @@ func (c *Client) PutMonitorK8sCollector(ctx context.Context, clusterID string, r
 // DeleteMonitorK8sCollector requests the removal, done in the background.
 func (c *Client) DeleteMonitorK8sCollector(ctx context.Context, clusterID string) error {
 	return c.do(ctx, http.MethodDelete, monitorK8sPath(clusterID), nil, nil)
+}
+
+// LockMonitorK8sCollector serializes the connections of a cluster within this
+// process: the PUT has no precondition, so two resources naming the same
+// cluster would both find it free.
+func (c *Client) LockMonitorK8sCollector(ctx context.Context, clusterID string) (func(), error) {
+	v, _ := c.monitorK8sLocks.LoadOrStore(strings.ToLower(clusterID), make(chan struct{}, 1))
+	lock := v.(chan struct{})
+	select {
+	case lock <- struct{}{}:
+		return func() { <-lock }, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
 }

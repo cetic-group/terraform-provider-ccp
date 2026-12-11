@@ -2,6 +2,7 @@ package provider
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -34,6 +35,10 @@ type fakeK8sAPI struct {
 	// retraits : nombre de PUT refusés, retrait en cours.
 	retraits int
 	refus    func(method string) (int, any)
+	// perdue : le PUT est enregistré, mais la réponse se perd (502).
+	perdue bool
+	// avantRefus : appelé à chaque PUT refusé pour retrait en cours.
+	avantRefus func()
 }
 
 func (f *fakeK8sAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -72,6 +77,9 @@ func (f *fakeK8sAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.puts = append(f.puts, req)
 		if f.retraits > 0 {
 			f.retraits--
+			if f.avantRefus != nil {
+				f.avantRefus()
+			}
 			reply(409, map[string]any{"detail": map[string]any{"code": "monitor_ccks_retrait_en_cours",
 				"message": "Le module est en cours de retrait de ce cluster."}})
 			return
@@ -90,9 +98,13 @@ func (f *fakeK8sAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.module = map[string]any{"cluster_id": k8sCluster, "cluster_name": "demo",
 			"workspace_id": strings.ToLower(req["workspace_id"].(string)), "workspace_name": "obs",
 			"signals": signals, "status": "installing", "error_code": nil, "error_message": nil,
-			"key_prefix": "ccp_mon_x", "created_at": "2026-12-11T10:00:00Z",
+			"key_prefix": "ccp_mon_x", "created_at": fmt.Sprintf("2026-12-11T10:00:%02dZ", len(f.puts)%60),
 			"in_cluster_endpoint_grpc": "ccp-monitor-gateway.ccp-monitor.svc:4317",
 			"in_cluster_endpoint_http": "http://ccp-monitor-gateway.ccp-monitor.svc:4318"}
+		if f.perdue {
+			reply(502, map[string]any{"detail": "Bad Gateway"})
+			return
+		}
 		reply(200, f.module)
 	}
 }
@@ -144,6 +156,18 @@ func TestMonitorK8sCollectorCycle(t *testing.T) {
 	state = h.assertNoDiff("erreur", state, cfg)
 	if !vpcAttr(state, "error_code").Equal(k8sStr("not_ready")) {
 		t.Errorf("error_code : %v", vpcAttr(state, "error_code"))
+	}
+	for k, v := range map[string]string{"error_message": "pods pas prêts",
+		"in_cluster_endpoint_grpc": "ccp-monitor-gateway.ccp-monitor.svc:4317",
+		"in_cluster_endpoint_http": "http://ccp-monitor-gateway.ccp-monitor.svc:4318"} {
+		if !vpcAttr(state, k).Equal(k8sStr(v)) {
+			t.Errorf("%s : %q attendu, reçu %v", k, v, vpcAttr(state, k))
+		}
+	}
+
+	// Seule la casse change : pas de remplacement.
+	if _, r := h.plan(state, k8sCfg(h, k8sCluster, strings.ToUpper(k8sWS), "traces", "metrics")); len(r.RequiresReplace) != 0 {
+		t.Errorf("casse : remplacement planifié %v", r.RequiresReplace)
 	}
 
 	// Signaux puis espace : en place.
@@ -285,6 +309,9 @@ func TestMonitorK8sCollectorImport(t *testing.T) {
 		t.Fatal("import : cluster introuvable")
 	}
 	h.assertNoDiff("import", imported, cfg)
+	if id := vpcAttr(h.dec(ir.ImportedResources[0].State), "id"); !id.Equal(k8sStr(k8sCluster)) {
+		t.Errorf("import : id non normalisé : %v", id)
+	}
 	if len(api.puts) != 1 {
 		t.Errorf("l'import n'écrit rien : %d PUT", len(api.puts))
 	}
@@ -296,17 +323,119 @@ func TestMonitorK8sCollectorImport(t *testing.T) {
 
 func TestMonitorK8sCollectorValidation(t *testing.T) {
 	_, h, _ := newK8sTest(t)
-	for msg, cfg := range map[string]tftypes.Value{
-		"must be a UUID": k8sCfg(h, "demo", k8sWS, "metrics"),
-		"at least 1":     k8sCfg(h, k8sCluster, k8sWS),
-		"one of":         k8sCfg(h, k8sCluster, k8sWS, "profiles"),
+	for _, c := range []struct {
+		msg string
+		cfg tftypes.Value
+	}{
+		{"must be a UUID", k8sCfg(h, "demo", k8sWS, "metrics")},
+		{"must be a UUID", k8sCfg(h, k8sCluster, "demo", "metrics")},
+		{"at least 1", k8sCfg(h, k8sCluster, k8sWS)},
+		{"one of", k8sCfg(h, k8sCluster, k8sWS, "profiles")},
 	} {
+		msg, cfg := c.msg, c.cfg
 		v, err := h.srv.ValidateResourceConfig(h.ctx, &tfprotov6.ValidateResourceConfigRequest{TypeName: k8sType, Config: h.enc(cfg)})
 		if err != nil {
 			t.Fatal(err)
 		}
 		if !diagContains(v.Diagnostics, msg) {
 			t.Errorf("%q attendu, reçu %v", msg, v.Diagnostics)
+		}
+	}
+}
+
+// Deux ressources du même cluster, créées en parallèle : une seule passe.
+func TestMonitorK8sCollectorDeuxRessources(t *testing.T) {
+	for range 10 {
+		api, h, null := newK8sTest(t)
+		cfgs := []tftypes.Value{k8sCfg(h, k8sCluster, k8sWS, "metrics"), k8sCfg(h, strings.ToUpper(k8sCluster), k8sWS2, "metrics")}
+		refus := make([]bool, len(cfgs))
+		var wg sync.WaitGroup
+		for i, cfg := range cfgs {
+			planned, _ := h.plan(null, cfg)
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				refus[i] = diagContains(h.applyResp(null, planned, cfg).Diagnostics, "already connected")
+			}()
+		}
+		wg.Wait()
+		if refus[0] == refus[1] || len(api.puts) != 1 {
+			t.Fatalf("une création et un refus attendus : %v (%d PUT)", refus, len(api.puts))
+		}
+	}
+}
+
+// Connecté ailleurs pendant l'attente du retrait : jamais repris.
+func TestMonitorK8sCollectorRepriseAilleurs(t *testing.T) {
+	api, h, null := newK8sTest(t)
+	cfg := k8sCfg(h, k8sCluster, k8sWS, "metrics")
+	planned, _ := h.plan(null, cfg)
+	state := h.apply(null, planned, cfg)
+	modif := k8sCfg(h, k8sCluster, k8sWS, "logs")
+	planModif, _ := h.plan(state, modif)
+	api.avantRefus = func() { api.module["workspace_id"], api.module["status"] = k8sWS2, "active" }
+	for nom, essai := range map[string]func() *tfprotov6.ApplyResourceChangeResponse{
+		"création":     func() *tfprotov6.ApplyResourceChangeResponse { return h.applyResp(null, planned, cfg) },
+		"modification": func() *tfprotov6.ApplyResourceChangeResponse { return h.applyResp(state, planModif, modif) },
+	} {
+		api.set("status", "removing")
+		api.retraits = 1
+		if r := essai(); !diagContains(r.Diagnostics, "already connected") || api.module["workspace_id"] != k8sWS2 {
+			t.Errorf("%s : refus attendu, reçu %v", nom, r.Diagnostics)
+		}
+	}
+}
+
+// Réponse du PUT perdue : la connexion faite entre dans l'état ; sinon
+// l'erreur sort.
+func TestMonitorK8sCollectorReponsePerdue(t *testing.T) {
+	api, h, null := newK8sTest(t)
+	api.perdue = true
+	cfg := k8sCfg(h, k8sCluster, k8sWS, "traces", "metrics")
+	planned, _ := h.plan(null, cfg)
+	state := h.apply(null, planned, cfg)
+	h.assertNoDiff("réponse perdue", state, cfg)
+
+	for _, champ := range []map[string]any{{"workspace_id": k8sWS2}, {"signals": []string{"metrics", "logs"}}, {"signals": []string{"metrics", "logs", "traces"}}, {"status": "removing"}} {
+		api2, h, null := newK8sTest(t)
+		n := 0
+		api2.refus = func(m string) (int, any) {
+			if m != http.MethodPut {
+				return 0, nil
+			}
+			n++
+			api2.module = map[string]any{"cluster_id": k8sCluster, "workspace_id": k8sWS, "signals": []string{"metrics", "traces"},
+				"status": "installing", "created_at": "x"}
+			for k, v := range champ {
+				api2.module[k] = v
+			}
+			return 502, "Bad Gateway"
+		}
+		planned, _ := h.plan(null, cfg)
+		if r := h.applyResp(null, planned, cfg); !diagContains(r.Diagnostics, "Bad Gateway") || n != 1 {
+			t.Errorf("%v : erreur attendue, reçu %v", champ, r.Diagnostics)
+		}
+	}
+}
+
+// Une erreur de lecture ou de suppression ne vide jamais l'état.
+func TestMonitorK8sCollectorErreursGardentLEtat(t *testing.T) {
+	api, h, null := newK8sTest(t)
+	cfg := k8sCfg(h, k8sCluster, k8sWS, "metrics")
+	planned, _ := h.plan(null, cfg)
+	state := h.apply(null, planned, cfg)
+	for _, code := range []int{403, 500} {
+		api.refus = func(string) (int, any) { return code, "refusé" }
+		r, err := h.srv.ReadResource(h.ctx, &tfprotov6.ReadResourceRequest{TypeName: k8sType, CurrentState: h.enc(state)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !diagContains(r.Diagnostics, "refusé") || h.dec(r.NewState).IsNull() {
+			t.Errorf("lecture en %d : erreur et état gardé attendus, reçu %v", code, r.Diagnostics)
+		}
+		d := h.applyResp(state, null, null)
+		if !diagContains(d.Diagnostics, "refusé") || h.dec(d.NewState).IsNull() {
+			t.Errorf("suppression en %d : erreur et état gardé attendus, reçu %v", code, d.Diagnostics)
 		}
 	}
 }

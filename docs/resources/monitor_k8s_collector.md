@@ -13,7 +13,8 @@ platform installs an OpenTelemetry collector in the cluster, in the
 to the workspace, billed like any other ingestion, within its daily cap.
 
 A cluster feeds **one workspace at most**. A cluster already connected, from
-the console for example, is refused at creation: [import](#import) it.
+the console for example, is refused at creation: [import](#import) it. Do not
+connect it from elsewhere during an apply: the last request wins.
 
 ## Example Usage
 
@@ -38,9 +39,12 @@ resource "ccp_monitor_k8s_collector" "main" {
   be `active` and in the region of the cluster. Changing it moves the cluster
   in place: the data already written stays in the former workspace.
 - `signals` - (Required) Signals collected, at least one of:
-  - `metrics` and `logs`: collected on every node of the cluster;
-  - `traces`: received from your applications, which send them to the
-    endpoints below.
+  - `metrics` and `logs`: collected on every node of the cluster, except the
+    logs of the platform's own namespaces (`kube-system`, `cilium-system` and
+    `ccp-cloud-system`);
+  - `traces`: received from your applications only.
+
+  Your applications can send any of the chosen signals to the endpoints below.
 
 The API key needs the right to update the cluster (`k8s:UpdateCluster`), to
 read it (`k8s:GetCluster`) and to connect a source to the workspace
@@ -60,10 +64,10 @@ In addition to all arguments above, the following attributes are exported:
   applications of the cluster.
 - `created_at` - RFC 3339 time of the connection.
 
-Terraform does not wait for the installation: right after the apply `status`
-is `installing`. It is updated at a later refresh.
+Terraform does not wait for the installation: right after the creation
+`status` is `installing`. It is updated at a later refresh.
 
-Destroying the resource stops the ingestion at once; the collector is then
+Destroying the resource stops the ingestion within a minute; the collector is then
 removed from the cluster in the background. Connecting the same cluster again
 in the meantime waits for the end of the removal, for at most 15 minutes. The
 data already written stays in the workspace for its retention.

@@ -9,8 +9,11 @@ package monitork8scollector
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -148,26 +151,84 @@ func applyComputed(m *collectorModel, c *client.MonitorK8sCollector) {
 	m.CreatedAt = types.StringValue(c.CreatedAt)
 }
 
-// put connects the cluster, waiting for a removal in progress to end.
-func (r *collectorResource) put(ctx context.Context, m *collectorModel) (*client.MonitorK8sCollector, diag.Diagnostics) {
+// refuseConnected reports a cluster already connected: the PUT would silently
+// take it over.
+func (r *collectorResource) refuseConnected(ctx context.Context, cluster string) (diags diag.Diagnostics) {
+	cur, err := r.client.GetMonitorK8sCollector(ctx, cluster)
+	switch {
+	case err == nil && cur.Status != statusRemoving:
+		diags.AddAttributeError(path.Root("cluster_id"), "Cluster already connected",
+			fmt.Sprintf("This cluster is already connected to the CCP Monitor workspace %s. Import it with "+
+				"`terraform import <address> %s`, or disconnect it first.", cur.WorkspaceID, strings.ToLower(cluster)))
+	case err != nil && !client.IsNotFound(err):
+		diags.AddError("Failed to read the monitor collector of the cluster", err.Error())
+	}
+	return diags
+}
+
+// lostResponse reports whether err leaves the outcome of the request unknown:
+// no response, or a 5xx.
+func lostResponse(err error) bool {
+	var apiErr *client.APIError
+	return !errors.As(err, &apiErr) || apiErr.StatusCode >= http.StatusInternalServerError
+}
+
+// adopt reads back a connection whose PUT response was lost, so that it does
+// not stay out of the state. Nil unless the cluster is connected as asked.
+func (r *collectorResource) adopt(ctx context.Context, cluster string, body client.MonitorK8sCollectorPutRequest) *client.MonitorK8sCollector {
+	c, err := r.client.GetMonitorK8sCollector(ctx, cluster)
+	if err != nil || c.Status == statusRemoving || !strings.EqualFold(c.WorkspaceID, body.WorkspaceID) ||
+		len(c.Signals) != len(body.Signals) {
+		return nil
+	}
+	for _, s := range body.Signals {
+		if !slices.Contains(c.Signals, s) {
+			return nil
+		}
+	}
+	return c
+}
+
+// put connects the cluster, waiting for a removal in progress to end. A
+// cluster found connected, at creation or after such a wait, is refused.
+func (r *collectorResource) put(ctx context.Context, m *collectorModel, create bool) (*client.MonitorK8sCollector, diag.Diagnostics) {
+	cluster := m.ClusterID.ValueString()
 	body := client.MonitorK8sCollectorPutRequest{WorkspaceID: m.WorkspaceID.ValueString()}
 	diags := m.Signals.ElementsAs(ctx, &body.Signals, false)
 	if diags.HasError() {
 		return nil, diags
 	}
+	const failed = "Failed to connect the cluster to the monitor workspace"
+	unlock, err := r.client.LockMonitorK8sCollector(ctx, cluster)
+	if err != nil {
+		diags.AddError(failed, err.Error())
+		return nil, diags
+	}
+	defer unlock()
 	deadline := time.Now().Add(RetryTimeout)
-	for {
-		c, err := r.client.PutMonitorK8sCollector(ctx, m.ClusterID.ValueString(), body)
+	for check := create; ; check = true {
+		if check {
+			diags.Append(r.refuseConnected(ctx, cluster)...)
+			if diags.HasError() {
+				return nil, diags
+			}
+		}
+		c, err := r.client.PutMonitorK8sCollector(ctx, cluster, body)
 		if err == nil {
 			return c, diags
 		}
+		if lostResponse(err) {
+			if c := r.adopt(ctx, cluster, body); c != nil {
+				return c, diags
+			}
+		}
 		if !client.HasCode(err, client.MonitorK8sRemovalInProgress) || time.Now().After(deadline) {
-			diags.AddError("Failed to connect the cluster to the monitor workspace", err.Error())
+			diags.AddError(failed, err.Error())
 			return nil, diags
 		}
 		select {
 		case <-ctx.Done():
-			diags.AddError("Failed to connect the cluster to the monitor workspace", ctx.Err().Error())
+			diags.AddError(failed, ctx.Err().Error())
 			return nil, diags
 		case <-time.After(RetryInterval):
 		}
@@ -180,20 +241,7 @@ func (r *collectorResource) Create(ctx context.Context, req resource.CreateReque
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	// The PUT would silently take over a cluster connected elsewhere.
-	cluster := plan.ClusterID.ValueString()
-	cur, err := r.client.GetMonitorK8sCollector(ctx, cluster)
-	switch {
-	case err == nil && cur.Status != statusRemoving:
-		resp.Diagnostics.AddAttributeError(path.Root("cluster_id"), "Cluster already connected",
-			fmt.Sprintf("This cluster is already connected to the CCP Monitor workspace %s. Import it with "+
-				"`terraform import <address> %s`, or disconnect it first.", cur.WorkspaceID, strings.ToLower(cluster)))
-		return
-	case err != nil && !client.IsNotFound(err):
-		resp.Diagnostics.AddError("Failed to read the monitor collector of the cluster", err.Error())
-		return
-	}
-	c, diags := r.put(ctx, &plan)
+	c, diags := r.put(ctx, &plan, true)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -238,7 +286,7 @@ func (r *collectorResource) Update(ctx context.Context, req resource.UpdateReque
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	c, diags := r.put(ctx, &plan)
+	c, diags := r.put(ctx, &plan, false)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
