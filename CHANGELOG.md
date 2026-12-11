@@ -6,6 +6,21 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## v7.10.1 (2026-12-11)
+
+### Fixed
+
+- `ccp_monitor_probe`: changing an address (a mere rename) no longer makes
+  `tester_ips` and `tester_status` unknown in the plan, which broke a
+  `for_each` on them and recreated the firewall rules built on them.
+  `normalized_target` is unknown only when `target` changes, and an address
+  changed outside Terraform since the last refresh is no longer hidden by the
+  update of another field.
+- `ccp_monitor_probe`: a platform that does not return `scope` (rollback) no
+  longer plans the replacement of a private address.
+- `ccp_vpc`: destroying a VPC right after its last private address now waits
+  up to 20 minutes for the platform to remove the tester, instead of 2.
+
 ## v7.10.0 (2026-12-11)
 
 ### Added

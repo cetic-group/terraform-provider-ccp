@@ -28,6 +28,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -141,17 +142,20 @@ func (r *probeResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 			"normalized_target": schema.StringAttribute{
 				MarkdownDescription: "Address as stored by the platform (lowercase host, default port removed…).",
 				Computed:            true,
+				PlanModifiers:       []planmodifier.String{keepUnlessTargetChanges{}},
 			},
 			"tester_status": schema.StringAttribute{
 				MarkdownDescription: "Private address: status of the VPC's tester (`creating`, `active`, " +
 					"`stopped`, `error`, `deleting`), otherwise null.",
-				Computed: true,
+				Computed:      true,
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"tester_ips": schema.ListAttribute{
 				MarkdownDescription: "Private address: IP addresses of the VPC's tester, to allow in your " +
 					"firewall. Empty until the tester is created, and for a public address.",
-				Computed:    true,
-				ElementType: types.StringType,
+				Computed:      true,
+				ElementType:   types.StringType,
+				PlanModifiers: []planmodifier.List{listplanmodifier.UseStateForUnknown()},
 			},
 			"created_at": schema.StringAttribute{
 				MarkdownDescription: "RFC 3339 creation time.",
@@ -159,6 +163,30 @@ func (r *probeResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 		},
+	}
+}
+
+// keepUnlessTargetChanges plans `normalized_target` as unchanged unless
+// `target` changes.
+type keepUnlessTargetChanges struct{}
+
+func (keepUnlessTargetChanges) Description(context.Context) string {
+	return "Unknown only when target changes."
+}
+
+func (m keepUnlessTargetChanges) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (keepUnlessTargetChanges) PlanModifyString(ctx context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse) {
+	if req.State.Raw.IsNull() || !req.PlanValue.IsUnknown() {
+		return
+	}
+	var planned, prior types.String
+	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("target"), &planned)...)
+	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("target"), &prior)...)
+	if planned.Equal(prior) {
+		resp.PlanValue = req.StateValue
 	}
 }
 
@@ -215,12 +243,16 @@ func applyRead(m *probeModel, p *client.MonitorProbe) {
 	m.Kind = types.StringValue(p.Kind)
 	m.IntervalSeconds = types.Int64Value(p.IntervalSeconds)
 	m.Enabled = types.BoolValue(p.Enabled)
-	m.Scope = types.StringValue(scopePublic)
-	if p.Scope != "" {
+	switch {
+	case p.Scope != "":
 		m.Scope = types.StringValue(p.Scope)
-	}
-	if p.VPCID == nil || !strings.EqualFold(m.VPCID.ValueString(), *p.VPCID) {
-		m.VPCID = types.StringPointerValue(p.VPCID)
+		if p.VPCID == nil || !strings.EqualFold(m.VPCID.ValueString(), *p.VPCID) {
+			m.VPCID = types.StringPointerValue(p.VPCID)
+		}
+	case m.Scope.IsNull():
+		m.Scope = types.StringValue(scopePublic)
+		// Otherwise a platform without #2291 (rollback) says nothing of them:
+		// the state stands, or a private address would be replaced.
 	}
 	applyComputed(m, p)
 }
@@ -273,7 +305,7 @@ func (r *probeResource) Read(ctx context.Context, req resource.ReadRequest, resp
 	}
 	list, err := r.client.ListMonitorProbes(ctx, state.WorkspaceID.ValueString())
 	if err != nil {
-		if client.IsNotFound(err) { // workspace gone or being deleted
+		if client.IsNotFound(err) { // the workspace is gone
 			resp.State.RemoveResource(ctx)
 			return
 		}
@@ -318,6 +350,14 @@ func (r *probeResource) Update(ctx context.Context, req resource.UpdateRequest, 
 		return
 	}
 	applyComputed(&plan, p)
+	// Planned as unchanged, so that a rename does not recreate the firewall
+	// rules built on them: they only move at a refresh.
+	plan.TesterStatus, plan.TesterIPs = state.TesterStatus, state.TesterIPs
+	if body.Target == nil {
+		// Same, and an address changed outside Terraform since the last
+		// refresh must remain visible as drift.
+		plan.NormalizedTarget = state.NormalizedTarget
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 

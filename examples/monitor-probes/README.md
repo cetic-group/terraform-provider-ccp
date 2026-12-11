@@ -11,5 +11,5 @@ terraform apply -var workspace_id=<uuid> -var vpc_id=<uuid> -var private_target=
 ```
 
 The first private address of a VPC creates a billed tester in it, within a few
-minutes: run `terraform refresh` until `tester_ips` is filled, and allow these
-addresses in your firewall.
+minutes: run `terraform apply -refresh-only` until `tester_ips` is filled, and
+allow these addresses in your firewall.

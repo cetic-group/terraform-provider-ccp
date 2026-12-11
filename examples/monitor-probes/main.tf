@@ -46,7 +46,7 @@ resource "ccp_monitor_probe" "database" {
 }
 
 # Empty after the first apply: the tester is created within a few minutes.
-# Run `terraform refresh`, then allow these addresses in your firewall.
+# Run `terraform apply -refresh-only`, then allow these addresses in your firewall.
 output "tester_ips" {
   value = ccp_monitor_probe.database.tester_ips
 }

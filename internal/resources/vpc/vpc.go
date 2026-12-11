@@ -34,7 +34,8 @@
 // during a `terraform destroy`: each child VNet's Delete already polls until it
 // leaves the per-VPC VNet list (404), but the backend network cleanup that clears the VPC-level "has vnets" precondition
 // finishes a beat later. We retry the DELETE on 409 until that precondition
-// clears (up to deleteConflictRetryTimeout) instead of failing the apply and
+// clears (up to deleteConflictRetryTimeout, or deleteTesterRetryTimeout while
+// the VPC's CCP Monitor tester is being removed) instead of failing the apply and
 // forcing the user to re-run destroy. A 409 that outlives the budget (a child
 // genuinely stuck) is surfaced verbatim so it stays actionable.
 package vpc
@@ -112,6 +113,13 @@ const (
 	// Larger than deletePollTimeout to give the backend network
 	// cleanup headroom in busy regions before we give up and surface the 409.
 	deleteConflictRetryTimeout = 120 * time.Second
+	// deleteTesterRetryTimeout replaces it while the refusal is the removal of
+	// the VPC's CCP Monitor tester (cetic-cloud-platform#2291). The platform
+	// removes the tester once the last private address is gone: usually a few
+	// minutes, longer when it was still being installed.
+	deleteTesterRetryTimeout = 20 * time.Minute
+
+	codeTesterDeleting = "monitor_private_tester_deleting"
 )
 
 func (r *vpcResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -565,29 +573,13 @@ func (r *vpcResource) Delete(ctx context.Context, req resource.DeleteRequest, re
 	// Issue the DELETE, retrying on the transient 409 "contains VNets" that can
 	// race with the children's still-settling teardown (see package doc). The
 	// first attempt runs immediately; classifyVPCDeleteAttempt decides whether
-	// each result is terminal, retryable, or fatal. lastConflict keeps the most
-	// recent 409 detail so a budget-exhausting conflict surfaces actionably
-	// rather than as a generic "polling timeout".
-	var lastConflict error
-	pollErr := client.Poll(ctx, deletePollInterval, deleteConflictRetryTimeout, func(ctx context.Context) (bool, error) {
-		err := r.client.DeleteVPC(ctx, id)
-		done, retry, fatal := classifyVPCDeleteAttempt(err)
-		if fatal != nil {
-			return false, fatal
-		}
-		if retry {
-			lastConflict = err
-		}
-		return done, nil
-	})
-	if pollErr != nil {
-		detail := pollErr
-		if lastConflict != nil {
-			detail = lastConflict
-		}
+	// each result is terminal, retryable, or fatal.
+	err := deleteRetryingConflicts(ctx, deletePollInterval, deleteConflictRetryTimeout, deleteTesterRetryTimeout,
+		func(ctx context.Context) error { return r.client.DeleteVPC(ctx, id) })
+	if err != nil {
 		resp.Diagnostics.AddError(
 			"Failed to delete VPC",
-			fmt.Sprintf("CETIC Cloud API error for id %s: %s", id, detail.Error()),
+			fmt.Sprintf("CETIC Cloud API error for id %s: %s", id, err.Error()),
 		)
 		return
 	}
@@ -595,7 +587,7 @@ func (r *vpcResource) Delete(ctx context.Context, req resource.DeleteRequest, re
 	// Poll until GetVPC returns 404. If the timeout elapses, warn but let
 	// Terraform remove the resource from state — CETIC Cloud is still
 	// converging asynchronously and blocking the apply would be worse.
-	pollErr = client.Poll(ctx, deletePollInterval, deletePollTimeout, func(ctx context.Context) (bool, error) {
+	pollErr := client.Poll(ctx, deletePollInterval, deletePollTimeout, func(ctx context.Context) (bool, error) {
 		_, err := r.client.GetVPC(ctx, id)
 		if err == nil {
 			return false, nil
@@ -635,6 +627,38 @@ func classifyVPCDeleteAttempt(err error) (done bool, retry bool, fatal error) {
 		return false, true, nil
 	default:
 		return false, false, err
+	}
+}
+
+// deleteRetryingConflicts issues del until it succeeds, retrying on a 409: for
+// testerTimeout while the refusal is the removal of the VPC's CCP Monitor
+// tester, for conflictTimeout on any other one (counted from the end of the
+// former). It returns the last conflict, so that an exhausted budget surfaces
+// the platform's reason.
+func deleteRetryingConflicts(ctx context.Context, interval, conflictTimeout, testerTimeout time.Duration,
+	del func(context.Context) error) error {
+	start := time.Now()
+	otherSince := start
+	for {
+		err := del(ctx)
+		done, _, fatal := classifyVPCDeleteAttempt(err)
+		if done || fatal != nil {
+			return fatal
+		}
+		now := time.Now()
+		deadline := otherSince.Add(conflictTimeout)
+		if client.HasCode(err, codeTesterDeleting) {
+			otherSince = now
+			deadline = start.Add(testerTimeout)
+		}
+		if now.After(deadline) {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return fmt.Errorf("%w; last refusal: %s", ctx.Err(), err)
+		case <-time.After(interval):
+		}
 	}
 }
 

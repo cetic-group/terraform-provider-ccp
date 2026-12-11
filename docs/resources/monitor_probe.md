@@ -77,7 +77,14 @@ A private web site can also be designated by a name of the VPC's private DNS
 The platform refuses, with its message at apply time: a VPC that does not
 exist or is in another region, a VPC without a VNet, an IP address outside the
 VPC's VNets, a name while the VPC has no active private DNS, and addresses
-beyond the limits above. A tester covers 20 VNets of a VPC.
+beyond the limits above. A tester covers 20 VNets of a VPC. Also:
+
+- as it is billed, a private address is refused (402) without a payment
+  method once the trial is over, or when it would exceed your remaining trial
+  credit;
+- it is refused (409) while the resources of the account are stopped;
+- an organization adds, or changes the `target` of, at most 60 addresses per
+  hour, all workspaces together (429).
 
 As names are unique, do not use `create_before_destroy` without changing
 `name`.
@@ -98,7 +105,15 @@ In addition to all arguments above, the following attributes are exported:
 
 Terraform does not wait for the tester: right after the first apply
 `tester_status` is `creating` and `tester_ips` is empty. They are filled at a
-later refresh.
+later refresh (`terraform apply -refresh-only`).
+
+As a consequence, `for_each = toset(ccp_monitor_probe.database.tester_ips)`
+cannot work in the apply that creates or replaces this address: the list is
+not known yet, and the plan fails with `Invalid for_each argument`. Create the
+address first, wait for `tester_ips`, then add the firewall rules.
+
+Destroying a VPC right after its last private address waits for the platform
+to remove the tester, which takes a few minutes (20 at most before the error).
 
 The result of the tests is not exported: read it in the console, or alert on
 it with a `ccp_monitor_alert_rule`.
@@ -110,3 +125,8 @@ Watched addresses can be imported using `<workspace_id>/<id>`:
 ```
 terraform import ccp_monitor_probe.site <workspace_id>/<id>
 ```
+
+After an import, `target` holds the address as stored by the platform
+(`https://www.example.com/`). A configuration written differently
+(`https://www.example.com`) plans one in-place update, without effect on the
+tests; nothing is planned afterwards.
