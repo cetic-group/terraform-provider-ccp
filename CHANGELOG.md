@@ -6,6 +6,15 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+
+- New resource `ccp_monitor_ingestion_key`: a key of a CCP Monitor workspace
+  (cetic-cloud-platform#2223), to send data (`kind = "ingest"`) or to read it
+  (`kind = "read"`), for the chosen `signals`. `token` is sensitive and kept
+  in the state. Changing `rotation_trigger` rotates the key in place; every
+  other change replaces it. Import with `<workspace_id>/<id>`.
+- `examples/monitor-ingestion-key`: a key to send data, rotated every 90 days.
+
 ## v7.10.1 (2026-12-11)
 
 ### Fixed
