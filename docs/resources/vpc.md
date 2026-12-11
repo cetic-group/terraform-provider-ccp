@@ -114,6 +114,12 @@ removed.
 - `tags` - (Optional, updated in place) List of free-form tags (max 60, max 50 chars each). Example: `["env:prod", "team:infra"]`.
 - `dedicated_egress_ip` - (Optional, Computed, updated in place) Give the VPC its own dedicated public egress IP. Defaults to `false` (shared egress, outbound TCP port 25 blocked). Setting it back to `false`, or removing it, **releases the IP immediately**. Billed as a public IP. Not available on VPCs that predate the current network architecture. See [Dedicated egress IP](#dedicated-egress-ip).
 
+## Deletion
+
+Destroying a VPC right after its last `ccp_monitor_probe` private address waits
+for the platform to remove the tester of the VPC, which takes a few minutes (20
+at most before the error).
+
 ## Attributes Reference
 
 In addition to all arguments above, the following attributes are exported:

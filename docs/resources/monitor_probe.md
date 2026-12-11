@@ -80,7 +80,8 @@ VPC's VNets, a name while the VPC has no active private DNS, and addresses
 beyond the limits above. A tester covers 20 VNets of a VPC. Also:
 
 - as it is billed, a private address is refused (402) without a payment
-  method, or when it would exceed your remaining trial credit;
+  method once the trial is over, or when it would exceed your remaining trial
+  credit;
 - it is refused (409) while the resources of the account are stopped;
 - an organization adds, or changes the `target` of, at most 60 addresses per
   hour, all workspaces together (429).
@@ -107,7 +108,7 @@ Terraform does not wait for the tester: right after the first apply
 later refresh (`terraform apply -refresh-only`).
 
 As a consequence, `for_each = toset(ccp_monitor_probe.database.tester_ips)`
-cannot work in the apply that creates the first private address: the list is
+cannot work in the apply that creates or replaces this address: the list is
 not known yet, and the plan fails with `Invalid for_each argument`. Create the
 address first, wait for `tester_ips`, then add the firewall rules.
 

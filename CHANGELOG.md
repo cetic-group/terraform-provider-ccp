@@ -6,6 +6,8 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## v7.10.1 (2026-12-11)
+
 ### Fixed
 
 - `ccp_monitor_probe`: changing an address (a mere rename) no longer makes

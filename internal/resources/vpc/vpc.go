@@ -656,7 +656,7 @@ func deleteRetryingConflicts(ctx context.Context, interval, conflictTimeout, tes
 		}
 		select {
 		case <-ctx.Done():
-			return ctx.Err()
+			return fmt.Errorf("%w; last refusal: %s", ctx.Err(), err)
 		case <-time.After(interval):
 		}
 	}
