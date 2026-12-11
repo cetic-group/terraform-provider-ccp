@@ -6,7 +6,9 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
-## v7.9.0 (2026-12-11)
+## v7.9.1 (2026-12-11)
+
+The `v7.9.0` tag was never published; its content is released here.
 
 ### Added
 
