@@ -6,6 +6,8 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## v7.9.0 (2026-12-11)
+
 ### Added
 
 - `ccp_monitor_action_group`, `ccp_monitor_alert_rule` and the
