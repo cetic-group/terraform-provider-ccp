@@ -278,8 +278,12 @@ func TestMonitorProbePrivee(t *testing.T) {
 		{"vpc_id": "cccccccc-0000-0000-0000-000000000002"}, {"scope": "public", "vpc_id": nil},
 		{"kind": "http"}, {"workspace_id": "aaaaaaaa-0000-0000-0000-000000000002"},
 	} {
-		if _, r := h.plan(state, h.cfg(probePrivee(extra))); len(r.RequiresReplace) == 0 {
-			t.Errorf("%v : remplacement attendu", extra)
+		// Chaque champ changé, seul, suffit : `scope` ne compte pas sur `vpc_id`.
+		_, r := h.plan(state, h.cfg(probePrivee(extra)))
+		for k := range extra {
+			if !strings.Contains(fmt.Sprint(r.RequiresReplace), `"`+k+`"`) {
+				t.Errorf("%v : remplacement dû à %s attendu, reçu %v", extra, k, r.RequiresReplace)
+			}
 		}
 	}
 
@@ -360,6 +364,13 @@ func TestMonitorProbeImport(t *testing.T) {
 		t.Fatal("import : adresse introuvable")
 	}
 	h.assertNoDiff("import", imported, h.cfg(probePrivee(map[string]any{"interval_seconds": int64(300), "enabled": false})))
+	// API d'avant #2291 : une adresse importée sans portée est publique.
+	api.mu.Lock()
+	api.ancienne = true
+	api.mu.Unlock()
+	if got := h.read(h.dec(ir.ImportedResources[0].State)); !vpcAttr(got, "scope").Equal(probeStr("public")) {
+		t.Errorf("import sans portée : public attendu, reçu %v", vpcAttr(got, "scope"))
+	}
 	for _, id := range []string{"x", "/x", "x/"} {
 		bad, _ := h.srv.ImportResourceState(h.ctx, &tfprotov6.ImportResourceStateRequest{TypeName: probeType, ID: id})
 		if len(bad.Diagnostics) == 0 {
@@ -375,6 +386,8 @@ func TestMonitorProbeMessagesAPI(t *testing.T) {
 		msg    string
 	}{
 		{404, "VPC introuvable.", "VPC introuvable."},
+		{402, map[string]any{"code": "payment_method_required", "message": "Ajoutez une carte bancaire.", "action_url": "https://x"},
+			"Ajoutez une carte bancaire."},
 		{409, map[string]any{"code": "monitor_private_no_dns", "message": "Ce VPC n'a pas de DNS privé actif. Saisissez une adresse IP et un port."},
 			"Ce VPC n'a pas de DNS privé actif. Saisissez une adresse IP et un port."},
 		{422, map[string]any{"code": "monitor_private_outside_vpc", "message": "Cette adresse n'appartient à aucun VNet du VPC."},
@@ -407,6 +420,12 @@ func TestMonitorProbeValidation(t *testing.T) {
 		{map[string]any{"vpc_id": "prod"}, "must be a UUID"},
 		{map[string]any{"interval_seconds": int64(120)}, "interval_seconds"},
 		{map[string]any{"kind": "icmp"}, "kind"},
+		{map[string]any{"name": ""}, "name"},
+		{map[string]any{"name": strings.Repeat("n", 101)}, "name"},
+		{map[string]any{"name": strings.Repeat("é", 100)}, ""},
+		{map[string]any{"target": ""}, "target"},
+		{map[string]any{"target": strings.Repeat("t", 501)}, "target"},
+		{map[string]any{"target": strings.Repeat("t", 500)}, ""},
 	} {
 		v, err := h.srv.ValidateResourceConfig(h.ctx, &tfprotov6.ValidateResourceConfigRequest{TypeName: probeType,
 			Config: h.enc(h.cfg(probePrivee(tc.extra)))})
@@ -418,6 +437,126 @@ func TestMonitorProbeValidation(t *testing.T) {
 		}
 		if tc.msg != "" && !diagContains(v.Diagnostics, tc.msg) {
 			t.Errorf("%v : %q attendu, reçu %v", tc.extra, tc.msg, v.Diagnostics)
+		}
+	}
+}
+
+// Revue du lot 4 (N1) : renommer ne rend inconnus ni les adresses du testeur
+// (un `for_each` dessus casserait le plan), ni l'adresse normalisée ; et l'apply
+// tient ce plan même si le testeur change d'état entre-temps.
+func TestMonitorProbeModificationGardeLeTesteur(t *testing.T) {
+	api, h, null := newProbeTest(t)
+	api.testeurPret = true
+	cfg := h.cfg(probePrivee(nil))
+	planned, _ := h.plan(null, cfg)
+	if vpcAttr(planned, "tester_ips").IsKnown() {
+		t.Error("création : tester_ips inconnu attendu")
+	}
+	state := h.read(h.apply(null, planned, cfg))
+
+	cfg = h.cfg(probePrivee(map[string]any{"name": "pg"}))
+	planned, _ = h.plan(state, cfg)
+	for _, k := range []string{"tester_status", "tester_ips", "normalized_target"} {
+		if !vpcAttr(planned, k).Equal(vpcAttr(state, k)) {
+			t.Errorf("renommage : %s inchangé au plan attendu, reçu %v", k, vpcAttr(planned, k))
+		}
+	}
+	api.testeurPret = false // le testeur est recréé entre le plan et l'apply
+	renommee := h.apply(state, planned, cfg)
+	var ips []tftypes.Value
+	_ = vpcAttr(h.read(renommee), "tester_ips").As(&ips)
+	if len(ips) != 0 || !vpcAttr(h.read(renommee), "tester_status").Equal(probeStr("creating")) {
+		t.Error("le refresh suit le testeur")
+	}
+
+	cfg = h.cfg(probePrivee(map[string]any{"name": "pg", "target": "10.0.1.99:5432"}))
+	planned, _ = h.plan(renommee, cfg)
+	if vpcAttr(planned, "normalized_target").IsKnown() || !vpcAttr(planned, "tester_ips").IsKnown() {
+		t.Error("nouvelle adresse : normalized_target inconnu, tester_ips connu attendus")
+	}
+	state = h.apply(renommee, planned, cfg)
+	if !vpcAttr(state, "normalized_target").Equal(probeStr("10.0.1.99:5432")) {
+		t.Errorf("normalized_target : %v", vpcAttr(state, "normalized_target"))
+	}
+
+	// Remplacement : un autre VPC, un autre testeur. Terraform planifie la
+	// création sans état antérieur.
+	planned, _ = h.plan(null, h.cfg(probePrivee(map[string]any{"vpc_id": "cccccccc-0000-0000-0000-000000000002"})))
+	if vpcAttr(planned, "tester_ips").IsKnown() {
+		t.Error("remplacement : tester_ips inconnu attendu")
+	}
+}
+
+// (M1) Adresse changée hors Terraform, puis autre champ appliqué sans
+// rafraîchir : la dérive reste visible au refresh suivant.
+func TestMonitorProbeDeriveNonMasquee(t *testing.T) {
+	api, h, null := newProbeTest(t)
+	cfg := h.cfg(probePrivee(nil))
+	planned, _ := h.plan(null, cfg)
+	state := h.apply(null, planned, cfg)
+	api.mu.Lock()
+	api.probes[0]["target"] = "10.0.1.99:5432"
+	api.mu.Unlock()
+	cfg = h.cfg(probePrivee(map[string]any{"name": "pg"}))
+	planned, _ = h.plan(state, cfg)
+	state = h.read(h.apply(state, planned, cfg))
+	if !vpcAttr(state, "target").Equal(probeStr("10.0.1.99:5432")) {
+		t.Errorf("dérive masquée : %v", vpcAttr(state, "target"))
+	}
+	planned, _ = h.plan(state, cfg)
+	h.assertNoDiff("retour", h.apply(state, planned, cfg), cfg)
+}
+
+// (N3) Retour arrière de l'API : la réponse ne dit plus rien de la portée,
+// une adresse privée n'est pas remplacée pour autant.
+func TestMonitorProbeRetourArriereAPI(t *testing.T) {
+	api, h, null := newProbeTest(t)
+	cfg := h.cfg(probePrivee(nil))
+	planned, _ := h.plan(null, cfg)
+	state := h.apply(null, planned, cfg)
+	api.mu.Lock()
+	api.ancienne = true
+	api.mu.Unlock()
+	state = h.read(state)
+	planned, r := h.plan(state, cfg)
+	if len(r.RequiresReplace) != 0 || !planned.Equal(state) {
+		t.Errorf("plan vide attendu, reçu remplacement %v", r.RequiresReplace)
+	}
+	if !vpcAttr(state, "scope").Equal(probeStr("private")) || !vpcAttr(state, "vpc_id").Equal(probeStr(probeVPC)) {
+		t.Errorf("scope et vpc_id de l'état attendus, reçu %v", state)
+	}
+}
+
+// (M5) Une panne de l'API n'est pas une disparition, et une suppression
+// refusée n'est pas un succès. La casse d'un UUID ne remplace rien.
+func TestMonitorProbePannes(t *testing.T) {
+	api, h, null := newProbeTest(t)
+	cfg := h.cfg(probePrivee(nil))
+	planned, _ := h.plan(null, cfg)
+	state := h.apply(null, planned, cfg)
+
+	cfgMaj := h.cfg(probePrivee(map[string]any{"vpc_id": strings.ToUpper(probeVPC), "workspace_id": strings.ToUpper(probeWS)}))
+	planned, r := h.plan(state, cfgMaj)
+	if len(r.RequiresReplace) != 0 {
+		t.Errorf("casse d'un UUID : remplacement planifié %v", r.RequiresReplace)
+	}
+	h.apply(state, planned, cfgMaj)
+
+	for _, code := range []int{500, 403} {
+		api.refus = func(string) (int, any) { return code, map[string]any{"detail": "panne"} }
+		rr, err := h.srv.ReadResource(h.ctx, &tfprotov6.ReadResourceRequest{TypeName: probeType, CurrentState: h.enc(state)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !diagContains(rr.Diagnostics, "panne") {
+			t.Errorf("lecture en %d : erreur attendue", code)
+		}
+		if rr.NewState != nil && h.dec(rr.NewState).IsNull() {
+			t.Errorf("lecture en %d : l'adresse sort de l'état", code)
+		}
+		dr := h.applyResp(state, null, null)
+		if !diagContains(dr.Diagnostics, "panne") || h.dec(dr.NewState).IsNull() {
+			t.Errorf("suppression en %d : erreur et état gardé attendus", code)
 		}
 	}
 }
