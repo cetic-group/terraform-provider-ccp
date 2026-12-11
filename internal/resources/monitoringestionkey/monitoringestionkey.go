@@ -214,6 +214,22 @@ func rotatedSince(api *string, state types.String) bool {
 	return a.After(s)
 }
 
+// recentCreation is how long a key that the platform does not list yet stays
+// in the state: the list may lag behind a creation, and dropping the key would
+// lose its token for good and leave it live, outside Terraform.
+const recentCreation = 5 * time.Minute
+
+func removeUnlessRecent(ctx context.Context, state *keyModel, resp *resource.ReadResponse) {
+	created, err := time.Parse(time.RFC3339, state.CreatedAt.ValueString())
+	if err != nil || time.Since(created).Abs() > recentCreation {
+		resp.State.RemoveResource(ctx)
+		return
+	}
+	resp.Diagnostics.AddWarning("Monitor key not listed yet",
+		fmt.Sprintf("The key %q was just created and the platform does not list it yet: it is kept in the "+
+			"state. If it was deleted, a refresh in a few minutes will notice it.", state.Name.ValueString()))
+}
+
 func (r *keyResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	var plan keyModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
@@ -245,14 +261,18 @@ func (r *keyResource) Read(ctx context.Context, req resource.ReadRequest, resp *
 	list, err := r.client.ListMonitorKeys(ctx, state.WorkspaceID.ValueString())
 	if err != nil {
 		if isGone(err) { // the workspace is gone
-			resp.State.RemoveResource(ctx)
+			removeUnlessRecent(ctx, &state, resp)
 			return
 		}
 		resp.Diagnostics.AddError("Failed to read monitor keys", err.Error())
 		return
 	}
 	k := find(list, state.ID.ValueString())
-	if k == nil || k.RevokedAt != nil {
+	if k == nil {
+		removeUnlessRecent(ctx, &state, resp)
+		return
+	}
+	if k.RevokedAt != nil {
 		resp.State.RemoveResource(ctx)
 		return
 	}

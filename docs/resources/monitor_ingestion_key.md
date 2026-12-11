@@ -88,8 +88,8 @@ In addition to all arguments above, the following attributes are exported:
 Two ways to issue a new token:
 
 **In place**, with `rotation_trigger`. The key keeps its `id` and its name, and
-if the rotation fails, the former token keeps working. Otherwise it stops
-working within 30 seconds: data sent with it is then refused until your
+if the platform refuses the rotation, the former token keeps working. Otherwise
+it stops working within 30 seconds: data sent with it is then refused until your
 applications have the new one.
 
 ```hcl

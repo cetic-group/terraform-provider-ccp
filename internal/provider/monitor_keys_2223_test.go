@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -364,6 +365,43 @@ func TestMonitorKeyDerive(t *testing.T) {
 	api.set(func() { api.keys[0]["signals"] = []string{"logs"} })
 	if _, r := h.plan(h.read(state), cfg); len(r.RequiresReplace) == 0 {
 		t.Error("signaux changés : remplacement attendu")
+	}
+}
+
+// Une clé que la liste ne montre pas encore (lecture en retard) reste dans
+// l'état : son jeton ne se relit pas. Passé 5 min, ou révoquée, elle en sort.
+func TestMonitorKeyCreationRecente(t *testing.T) {
+	api, h, null := newKeyTest(t)
+	state := keyCreate(h, null, h.cfg(keyArgs(nil)))
+	cle := api.keys[0]
+	for _, c := range []struct {
+		nom    string
+		age    time.Duration
+		derive func()
+		garde  bool
+	}{
+		{"absente, récente", time.Minute, func() { api.keys = nil }, true},
+		{"espace 404, récente", time.Minute, func() { api.refus = func(string) (int, any) { return 404, "Espace introuvable." } }, true},
+		{"absente, horloge en retard", -time.Minute, func() { api.keys = nil }, true},
+		{"absente, ancienne", 6 * time.Minute, func() { api.keys = nil }, false},
+		{"révoquée, récente", time.Minute, func() { cle["revoked_at"] = "2026-12-11T12:00:00Z" }, false},
+	} {
+		api.set(func() {
+			cle["created_at"] = time.Now().Add(-c.age).UTC().Format(time.RFC3339Nano)
+			cle["revoked_at"] = nil
+			api.refus, api.keys = nil, []map[string]any{cle}
+		})
+		recente := h.read(state)
+		api.set(c.derive)
+		r := keyRead(t, h, recente)
+		got := h.dec(r.NewState)
+		if got.IsNull() == c.garde {
+			t.Errorf("%s : gardée attendu %v", c.nom, c.garde)
+			continue
+		}
+		if c.garde && (len(r.Diagnostics) != 1 || keyGet(t, got, "token") != keyGet(t, state, "token")) {
+			t.Errorf("%s : jeton gardé et un avertissement attendus, reçu %v", c.nom, r.Diagnostics)
+		}
 	}
 }
 
