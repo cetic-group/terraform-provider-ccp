@@ -6,6 +6,15 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+
+- New resource `ccp_monitor_k8s_collector`: connects a managed Kubernetes
+  cluster to a CCP Monitor workspace (cetic-cloud-platform#2229). The platform
+  installs a collector in the cluster that sends the chosen `signals`
+  (`metrics`, `logs`, `traces`); `workspace_id` and `signals` change in place.
+  A cluster already connected is refused instead of being moved silently:
+  import it with the UUID of the cluster.
+
 ## v7.9.1 (2026-12-11)
 
 The `v7.9.0` tag was never published; its content is released here.

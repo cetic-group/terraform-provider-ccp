@@ -92,6 +92,7 @@ import (
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitoractiongroup"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitoralertrule"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitordiagnosticsetting"
+	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitork8scollector"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitorprobe"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/monitorworkspace"
 	"github.com/cetic-group/terraform-provider-ccp/internal/resources/objectbucket"
@@ -278,6 +279,8 @@ func (p *ccpProvider) Resources(_ context.Context) []func() resource.Resource {
 		monitordiagnosticsetting.New,
 		// CCP Monitor, watched addresses (#2224, #2291)
 		monitorprobe.New,
+		// CCP Monitor, collector of a Kubernetes cluster (#2229)
+		monitork8scollector.New,
 	}
 }
 

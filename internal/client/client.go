@@ -31,6 +31,7 @@ const (
 // Client is the typed CETIC Cloud REST client.
 type Client struct {
 	appgwPolicyLocks sync.Map
+	monitorK8sLocks  sync.Map
 	endpoint         string
 	apiKey           string
 	httpClient       *http.Client
@@ -63,8 +64,10 @@ func New(endpoint, apiKey, version string) *Client {
 type APIError struct {
 	StatusCode int
 	Detail     string
-	Method     string
-	Path       string
+	// Code is the machine code of a structured error (`detail.code`), or "".
+	Code   string
+	Method string
+	Path   string
 }
 
 func (e *APIError) Error() string {
@@ -78,6 +81,12 @@ func (e *APIError) Error() string {
 func IsNotFound(err error) bool {
 	var apiErr *APIError
 	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound
+}
+
+// HasCode reports whether err is an APIError carrying this machine code.
+func HasCode(err error, code string) bool {
+	var apiErr *APIError
+	return errors.As(err, &apiErr) && apiErr.Code == code
 }
 
 // IsForbidden reports whether err is an *APIError with HTTP 403.
@@ -205,6 +214,7 @@ func parseAPIError(resp *http.Response, method, path string) error {
 		case string:
 			apiErr.Detail = d
 		case map[string]any:
+			apiErr.Code, _ = d["code"].(string)
 			// Structured error object — surface the human-readable message,
 			// falling back to code then the raw JSON. Without this a 4xx/5xx
 			// carrying a dict detail would render as raw JSON to the operator.

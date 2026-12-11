@@ -35,6 +35,11 @@ variable "pg_instance_id" {
   description = "UUID of the PostgreSQL instance to monitor (ccp_db_pg_instance.id)."
 }
 
+variable "cluster_id" {
+  description = "UUID of a managed Kubernetes cluster."
+  type        = string
+}
+
 # ─── Workspace ───────────────────────────────────────────────────────────────
 # Creation waits until the workspace is active (a few minutes).
 
@@ -61,6 +66,13 @@ resource "ccp_monitor_diagnostic_setting" "postgres" {
   workspace_id  = ccp_monitor_workspace.main.id
   resource_type = "database"
   resource_id   = var.pg_instance_id
+}
+
+# Kubernetes cluster: the platform installs a collector in it.
+resource "ccp_monitor_k8s_collector" "main" {
+  workspace_id = ccp_monitor_workspace.main.id
+  cluster_id   = var.cluster_id
+  signals      = ["metrics", "logs", "traces"]
 }
 
 # ─── Outputs ─────────────────────────────────────────────────────────────────
