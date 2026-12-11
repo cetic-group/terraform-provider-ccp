@@ -94,7 +94,7 @@ func (r *actionGroupResource) Metadata(_ context.Context, _ resource.MetadataReq
 func (r *actionGroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a CCP Monitor **action group**: the receivers notified when an alert " +
-			"rule of the same workspace fires or resolves — CCP e-mail to a member of the organization, " +
+			"rule of the same workspace fires or resolves — CCP e-mail to any address, " +
 			"signed webhook, Slack or Microsoft Teams. Up to 20 groups per workspace, 10 receivers per group.\n\n" +
 			"~> **Receiver URLs are write-only.** The platform stores them encrypted and only returns " +
 			"`url_hint`. The configured URL is kept in state (sensitive); drift is detected only when " +
@@ -142,8 +142,8 @@ func (r *actionGroupResource) Schema(_ context.Context, _ resource.SchemaRequest
 							Validators:          []validator.String{stringvalidator.OneOf(receiverTypes...)},
 						},
 						"address": schema.StringAttribute{
-							MarkdownDescription: "`email` only: address of a member of the organization " +
-								"(owner or accepted, active member), checked again at each sending.",
+							MarkdownDescription: "`email` only: any email address, except that of a disabled member of the " +
+								"organization (checked again at each sending).",
 							Optional: true,
 						},
 						"url": schema.StringAttribute{
