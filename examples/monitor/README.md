@@ -27,10 +27,10 @@ terraform apply \
   -var cluster_id=<uuid of the Kubernetes cluster>
 ```
 
-The VM, the database and the bastion must be running in the workspace's
-region. The
-collection starts within a minute of the apply: run `terraform refresh` to
-see `collection_status` move from `activating` to `active`.
+The VM, the database and the bastion must be in the workspace's region and
+ready (the VM running or stopped, the bastion `active`). The collection
+starts within a minute of the apply: run `terraform refresh` to see
+`collection_status` move from `activating` to `active`.
 
 `terraform destroy` disconnects the resources (the data already written
 stays until the workspace is gone) and starts the deletion of the

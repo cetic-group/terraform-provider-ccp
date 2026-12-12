@@ -21,7 +21,7 @@ What is collected depends on the kind of resource:
 |---|---|---|
 | `vm`, `container`, `vm_scale_set`, `container_scale_set` | state, CPU, memory, disk, network (per instance for a scale set) | no |
 | `database` | state, role, CPU, memory, restarts, per node | no |
-| `vpn_gateway` | per peer: connected or not, last exchange, bytes received and sent | peer events (connection, disconnection, added, removed) |
+| `vpn_gateway` | per peer: connected or not, last exchange, bytes received and sent | peer events (connection, disconnection, added, removed, key rotated) |
 | `registry` | storage used and quota, push and pull per repository, authentication failures, errors, cleanups | the registry's log (push, pull, deletions, access failures, cleanups) |
 | `load_balancer`, `application_gateway` | connections, bytes, errors, member health; requests, 1xx to 5xx codes, backend response time, policy denials | no |
 | `bastion` | sessions in progress, opened, longest session, denied attempts per reason | the bastion's audit log |
@@ -97,7 +97,9 @@ resource "ccp_monitor_diagnostic_setting" "registry" {
   `ccp_load_balancer`, `ccp_application_gateway` or `ccp_bastion`.
 
 The platform refuses, with its message at apply time: a resource that does
-not exist or that you cannot read, a resource in another region, a resource
+not exist or that you cannot read (for the services, the same right as their
+detail pages: `vpn:ListPeers`, `registry:ListActivity`,
+`lb:GetLoadBalancer`, `appgw:GetGateway`, `bastion:ListSessions`), a resource in another region, a resource
 that is not running, a resource already connected to a workspace, a workspace
 that is not `active`, and a workspace that already has 200 connected
 resources.
@@ -111,16 +113,18 @@ In addition to all arguments above, the following attributes are exported:
 - `error_code` - Stable code of the collection failure: `read_failed`,
   `write_failed`, `daily_cap` (the workspace's daily cap is reached),
   `rate_limited` (the ingestion rate limit of the workspace is reached),
-  `key_unavailable`, `not_found` (the resource no longer exists) or
-  `audit_rejected` (bastion: audit log events refused by the workspace, the
-  following ones are still exported); otherwise null.
+  `key_unavailable`, `not_found` (no metrics found for the resource, which
+  may be in error or being created) or `audit_rejected` (bastion: audit log
+  events refused by the workspace, the following ones are still exported);
+  otherwise null.
 - `error_message` - Reason of the `error` status, otherwise null.
 - `last_collected_at` - RFC 3339 time of the last collection, null before the
   first one.
 - `created_at` - RFC 3339 time of the connection.
 
-A connection removed outside Terraform, or whose workspace was deleted, is
-removed from the state at the next refresh.
+A connection removed outside Terraform, whose resource was deleted (the
+platform then disconnects it), or whose workspace was deleted, is removed
+from the state at the next refresh.
 
 ## Import
 

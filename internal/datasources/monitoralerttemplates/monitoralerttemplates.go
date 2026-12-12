@@ -23,11 +23,12 @@ var (
 )
 
 // ResourceTypes are the `resource_type` values of the platform's catalog
-// (app/services/monitor_alertes_modeles.py, 59 templates in v4.48.0).
+// (app/services/monitor_alertes_modeles.py, 59 templates in v4.48.0), in the
+// order of the catalog.
 var ResourceTypes = []string{
 	"vm", "container", "vm_scale_set", "container_scale_set", "database",
-	"vpn_gateway", "registry", "load_balancer", "application_gateway", "bastion",
-	"ccks_cluster", "probe", "application",
+	"vpn_gateway", "registry", "load_balancer", "application_gateway",
+	"ccks_cluster", "probe", "bastion", "application",
 }
 
 func New() datasource.DataSource { return &templatesDataSource{} }
@@ -67,7 +68,7 @@ func (d *templatesDataSource) Schema(_ context.Context, _ datasource.SchemaReque
 			"resource_type": schema.StringAttribute{
 				MarkdownDescription: "Optional filter: `vm`, `container`, `vm_scale_set`, " +
 					"`container_scale_set`, `database`, `vpn_gateway`, `registry`, `load_balancer`, " +
-					"`application_gateway`, `bastion`, `ccks_cluster`, `probe` or `application`.",
+					"`application_gateway`, `ccks_cluster`, `probe`, `bastion` or `application`.",
 				Optional:   true,
 				Validators: []validator.String{stringvalidator.OneOf(ResourceTypes...)},
 			},

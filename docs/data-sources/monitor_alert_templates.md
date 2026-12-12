@@ -7,8 +7,8 @@ description: |-
 
 # ccp_monitor_alert_templates (Data Source)
 
-Lists the ready-made alert rule templates of CCP Monitor (59 on the
-platform) — for example `vm_cpu_high`, `container_down`, `database_down`,
+Lists the ready-made alert rule templates of CCP Monitor (59 in
+platform v4.48.0) — for example `vm_cpu_high`, `container_down`, `database_down`,
 `vpn_site_disconnected`, `registry_storage_high`,
 `load_balancer_member_down`, `application_gateway_5xx_high`,
 `bastion_refusals_repeated`, `app_http_5xx` — to copy into a

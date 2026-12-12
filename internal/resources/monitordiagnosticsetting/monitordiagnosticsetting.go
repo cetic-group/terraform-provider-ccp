@@ -113,8 +113,8 @@ func (r *diagnosticSettingResource) Schema(_ context.Context, _ resource.SchemaR
 			},
 			"error_code": schema.StringAttribute{
 				MarkdownDescription: "Stable code of the collection failure (`read_failed`, `write_failed`, " +
-					"`daily_cap`, `rate_limited`, `key_unavailable`, `not_found`, `audit_rejected` for a " +
-					"bastion), otherwise null.",
+					"`daily_cap`, `rate_limited`, `key_unavailable`, `not_found` (no metrics found), " +
+					"`audit_rejected` for a bastion), otherwise null.",
 				Computed: true,
 			},
 			"error_message": schema.StringAttribute{

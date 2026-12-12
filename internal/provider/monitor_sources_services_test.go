@@ -26,11 +26,12 @@ var sourceTypesAPI = []string{
 	"vpn_gateway", "registry", "load_balancer", "application_gateway", "bastion",
 }
 
-// Types du catalogue des modèles d'alerte (app/services/monitor_alertes_modeles.py).
+// Types du catalogue des modèles d'alerte (app/services/monitor_alertes_modeles.py,
+// v4.48.0), dans l'ordre du catalogue.
 var alertTemplateTypesAPI = []string{
 	"vm", "container", "vm_scale_set", "container_scale_set", "database",
-	"vpn_gateway", "registry", "load_balancer", "application_gateway", "bastion",
-	"ccks_cluster", "probe", "application",
+	"vpn_gateway", "registry", "load_balancer", "application_gateway",
+	"ccks_cluster", "probe", "bastion", "application",
 }
 
 // srvURL démarre une API simulée, fermée en fin de test.
@@ -62,6 +63,16 @@ func TestMonitorDiagnosticSettingServiceTypes(t *testing.T) {
 		"application_gateway": "66666666-6666-6666-6666-666666666666",
 		"bastion":             "77777777-7777-7777-7777-777777777777",
 	}
+	// Un code d'échec que la collecte de CE type pose réellement
+	// (app/services/monitor_sources_*.py) ; `audit_rejected` est propre au
+	// bastion.
+	codes := map[string]string{
+		"vpn_gateway":         "key_unavailable",
+		"registry":            "write_failed",
+		"load_balancer":       "read_failed",
+		"application_gateway": "not_found",
+		"bastion":             "audit_rejected",
+	}
 	for _, typ := range []string{"vpn_gateway", "registry", "load_balancer", "application_gateway", "bastion"} {
 		t.Run(typ, func(t *testing.T) {
 			api := newFakeMonitorAPI()
@@ -91,13 +102,13 @@ func TestMonitorDiagnosticSettingServiceTypes(t *testing.T) {
 			}
 			state = h.assertNoDiff("connexion", state, cfg)
 
-			// Échec propre au journal d'audit d'un bastion : suivi au refresh.
+			// Échec de collecte : suivi au refresh, sans diff.
 			api.mu.Lock()
 			api.sources[wsID][0]["status"] = "error"
-			api.sources[wsID][0]["error_code"] = "audit_rejected"
+			api.sources[wsID][0]["error_code"] = codes[typ]
 			api.mu.Unlock()
 			state = h.assertNoDiff("erreur de collecte", state, cfg)
-			if !vpcAttr(state, "error_code").Equal(str("audit_rejected")) {
+			if !vpcAttr(state, "status").Equal(str("error")) || !vpcAttr(state, "error_code").Equal(str(codes[typ])) {
 				t.Errorf("error_code non suivi : %v", vpcAttr(state, "error_code"))
 			}
 
