@@ -417,7 +417,7 @@ func TestMonitorKeyCreationRecenteHorlogeDecalee(t *testing.T) {
 	if len(cree.Private) == 0 {
 		t.Fatal("heure locale de création absente de l'état privé")
 	}
-	// Le serveur a 10 min d'avance : l'état reçoit ce created_at à la lecture.
+	// L'horloge du serveur a 10 min de retard sur le poste : l'état reçoit ce created_at à la lecture.
 	api.set(func() { api.keys[0]["created_at"] = time.Now().Add(-10 * time.Minute).UTC().Format(time.RFC3339Nano) })
 	lu, err := h.srv.ReadResource(h.ctx, &tfprotov6.ReadResourceRequest{TypeName: keyType,
 		CurrentState: cree.NewState, Private: cree.Private})
