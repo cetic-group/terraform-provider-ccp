@@ -14,6 +14,25 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   in the state. Changing `rotation_trigger` rotates the key in place; every
   other change replaces it. Import with `<workspace_id>/<id>`.
 - `examples/monitor-ingestion-key`: a key to send data, rotated every 90 days.
+- `ccp_monitor_diagnostic_setting`: `resource_type` accepts the network and
+  platform services that CCP Monitor collects since platform v4.48.0
+  (cetic-cloud-platform#2307 to #2310): `vpn_gateway`, `registry`,
+  `load_balancer`, `application_gateway` and `bastion`, without any agent.
+  `error_code` documents `audit_rejected` (bastion audit log refused by the
+  workspace). Any other type is still refused at plan time.
+- `ccp_monitor_alert_templates`: the `resource_type` filter accepts the
+  templates of the new sources (`vpn_gateway`, `registry`, `load_balancer`,
+  `application_gateway`, `bastion`; 59 templates in platform v4.48.0).
+- `examples/monitor`: a bastion connected to the workspace.
+
+### Fixed
+
+- `ccp_monitor_alert_templates`: the `resource_type` filter refused
+  `ccks_cluster` and `probe`, two kinds of the platform's catalog.
+- `ccp_monitor_diagnostic_setting`: `error_code = "not_found"` was documented
+  as "the resource no longer exists"; it means that no metrics were found for
+  the resource (in error or being created). A deleted resource is
+  disconnected by the platform and leaves the state at the next refresh.
 
 ## v7.10.1 (2026-12-11)
 

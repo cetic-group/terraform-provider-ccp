@@ -1,10 +1,11 @@
-# CCP Monitor — route the platform metrics of a VM and of a managed
-# PostgreSQL database to an observability workspace, without any agent.
+# CCP Monitor — route the platform metrics of a VM, of a managed PostgreSQL
+# database and of a bastion to an observability workspace, without any agent.
 #
 #   - a ccp_monitor_workspace in the region of the resources,
 #   - one ccp_monitor_diagnostic_setting per connected resource.
 #
-# The VM and the database must already be running in the same region.
+# The VM, the database and the bastion must already be running in the same
+# region.
 
 terraform {
   required_providers {
@@ -33,6 +34,11 @@ variable "vm_id" {
 variable "pg_instance_id" {
   type        = string
   description = "UUID of the PostgreSQL instance to monitor (ccp_db_pg_instance.id)."
+}
+
+variable "bastion_id" {
+  type        = string
+  description = "UUID of the bastion whose sessions and audit log are monitored (ccp_bastion.id)."
 }
 
 variable "cluster_id" {
@@ -68,6 +74,15 @@ resource "ccp_monitor_diagnostic_setting" "postgres" {
   resource_id   = var.pg_instance_id
 }
 
+# Network and platform services (vpn_gateway, registry, load_balancer,
+# application_gateway, bastion) connect the same way. A bastion also exports
+# its audit log into the workspace logs.
+resource "ccp_monitor_diagnostic_setting" "bastion" {
+  workspace_id  = ccp_monitor_workspace.main.id
+  resource_type = "bastion"
+  resource_id   = var.bastion_id
+}
+
 # Kubernetes cluster: the platform installs a collector in it.
 resource "ccp_monitor_k8s_collector" "main" {
   workspace_id = ccp_monitor_workspace.main.id
@@ -86,5 +101,6 @@ output "collection_status" {
   value = {
     vm       = ccp_monitor_diagnostic_setting.vm.status
     postgres = ccp_monitor_diagnostic_setting.postgres.status
+    bastion  = ccp_monitor_diagnostic_setting.bastion.status
   }
 }
