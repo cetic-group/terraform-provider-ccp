@@ -12,6 +12,7 @@ package monitoringestionkey
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"strings"
@@ -219,15 +220,39 @@ func rotatedSince(api *string, state types.String) bool {
 // lose its token for good and leave it live, outside Terraform.
 const recentCreation = 5 * time.Minute
 
-func removeUnlessRecent(ctx context.Context, state *keyModel, resp *resource.ReadResponse) {
-	created, err := time.Parse(time.RFC3339, state.CreatedAt.ValueString())
+// privateCreatedAt keeps, in the private state, when this machine created the
+// key. The window is measured on that clock alone: comparing the server's
+// created_at to the local clock would shrink it by any clock skew.
+const privateCreatedAt = "created_at_local"
+
+// createdAt tells when the key was created: the local time saved at creation,
+// or, for a state written before it existed, the server's created_at.
+func createdAt(ctx context.Context, req resource.ReadRequest, state *keyModel) (time.Time, error) {
+	if raw, diags := req.Private.GetKey(ctx, privateCreatedAt); !diags.HasError() && len(raw) > 0 {
+		var local string
+		if json.Unmarshal(raw, &local) == nil {
+			if t, err := time.Parse(time.RFC3339Nano, local); err == nil {
+				return t, nil
+			}
+		}
+	}
+	return time.Parse(time.RFC3339, state.CreatedAt.ValueString())
+}
+
+func removeUnlessRecent(ctx context.Context, req resource.ReadRequest, state *keyModel, resp *resource.ReadResponse,
+	workspaceGone bool) {
+	created, err := createdAt(ctx, req, state)
 	if err != nil || time.Since(created).Abs() > recentCreation {
 		resp.State.RemoveResource(ctx)
 		return
 	}
+	what := "the platform does not list it yet"
+	if workspaceGone {
+		what = "the platform does not find its workspace yet"
+	}
 	resp.Diagnostics.AddWarning("Monitor key not listed yet",
-		fmt.Sprintf("The key %q was just created and the platform does not list it yet: it is kept in the "+
-			"state. If it was deleted, a refresh in a few minutes will notice it.", state.Name.ValueString()))
+		fmt.Sprintf("The key %q was just created and %s: it is kept in the state. If it was deleted, "+
+			"a refresh in a few minutes will notice it.", state.Name.ValueString(), what))
 }
 
 func (r *keyResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -250,6 +275,9 @@ func (r *keyResource) Create(ctx context.Context, req resource.CreateRequest, re
 	plan.CreatedAt = types.StringValue(k.CreatedAt)
 	applySecret(&plan, k)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+	if local, err := json.Marshal(time.Now().UTC().Format(time.RFC3339Nano)); err == nil {
+		resp.Diagnostics.Append(resp.Private.SetKey(ctx, privateCreatedAt, local)...)
+	}
 }
 
 func (r *keyResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -261,7 +289,7 @@ func (r *keyResource) Read(ctx context.Context, req resource.ReadRequest, resp *
 	list, err := r.client.ListMonitorKeys(ctx, state.WorkspaceID.ValueString())
 	if err != nil {
 		if isGone(err) { // the workspace is gone
-			removeUnlessRecent(ctx, &state, resp)
+			removeUnlessRecent(ctx, req, &state, resp, true)
 			return
 		}
 		resp.Diagnostics.AddError("Failed to read monitor keys", err.Error())
@@ -269,7 +297,7 @@ func (r *keyResource) Read(ctx context.Context, req resource.ReadRequest, resp *
 	}
 	k := find(list, state.ID.ValueString())
 	if k == nil {
-		removeUnlessRecent(ctx, &state, resp)
+		removeUnlessRecent(ctx, req, &state, resp, false)
 		return
 	}
 	if k.RevokedAt != nil {

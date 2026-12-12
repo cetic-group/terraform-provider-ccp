@@ -405,6 +405,52 @@ func TestMonitorKeyCreationRecente(t *testing.T) {
 	}
 }
 
+// La fenêtre de création récente se mesure sur l'horloge du poste (heure
+// gardée dans l'état privé à la création), pas sur created_at du serveur : un
+// écart d'horloge de 10 min ne doit pas faire perdre le jeton.
+func TestMonitorKeyCreationRecenteHorlogeDecalee(t *testing.T) {
+	api, h, null := newKeyTest(t)
+	cfg := h.cfg(keyArgs(nil))
+	planned, _ := h.plan(null, cfg)
+	cree := h.applyResp(null, planned, cfg)
+	h.fail("apply", cree.Diagnostics)
+	if len(cree.Private) == 0 {
+		t.Fatal("heure locale de création absente de l'état privé")
+	}
+	// Le serveur a 10 min d'avance : l'état reçoit ce created_at à la lecture.
+	api.set(func() { api.keys[0]["created_at"] = time.Now().Add(-10 * time.Minute).UTC().Format(time.RFC3339Nano) })
+	lu, err := h.srv.ReadResource(h.ctx, &tfprotov6.ReadResourceRequest{TypeName: keyType,
+		CurrentState: cree.NewState, Private: cree.Private})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.fail("read", lu.Diagnostics)
+	if keyGet(t, h.dec(lu.NewState), "created_at") == keyGet(t, h.dec(cree.NewState), "created_at") {
+		t.Fatal("created_at décalé non repris par l'état")
+	}
+	api.set(func() { api.keys = nil }) // lecture en retard : la clé n'est pas encore listée
+	for _, c := range []struct {
+		nom   string
+		priv  []byte
+		garde bool
+	}{
+		{"créée par ce poste, serveur décalé", lu.Private, true},
+		{"état sans heure locale (avant la correction)", nil, false},
+	} {
+		r, err := h.srv.ReadResource(h.ctx, &tfprotov6.ReadResourceRequest{TypeName: keyType,
+			CurrentState: lu.NewState, Private: c.priv})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := h.dec(r.NewState); got.IsNull() == c.garde {
+			t.Errorf("%s : gardée attendu %v, diagnostics %v", c.nom, c.garde, r.Diagnostics)
+		}
+		if c.garde && string(r.Private) != string(lu.Private) {
+			t.Errorf("%s : état privé perdu à la lecture", c.nom)
+		}
+	}
+}
+
 func TestMonitorKeyRenouveleeHorsTerraform(t *testing.T) {
 	api, h, null := newKeyTest(t)
 	cfg := h.cfg(keyArgs(map[string]any{"rotation_trigger": "1"}))

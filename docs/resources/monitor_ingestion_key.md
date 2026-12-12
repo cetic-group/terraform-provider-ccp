@@ -92,6 +92,9 @@ if the platform refuses the rotation, the former token keeps working. Otherwise
 it stops working within 30 seconds: data sent with it is then refused until your
 applications have the new one.
 
+Removing `rotation_trigger` does not rotate. Setting it again later, even to its
+former value, does: Terraform no longer remembers that value.
+
 ```hcl
 resource "time_rotating" "key" {
   rotation_days = 90
