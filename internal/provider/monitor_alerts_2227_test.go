@@ -113,6 +113,7 @@ func (a *monitorAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			{"id": "vm_cpu_high", "resource_type": "vm", "signal": "metrics", "query": "q1", "operator": ">", "threshold": 0.9, "for_seconds": 300, "severity": "warning"},
 			{"id": "app_error_logs", "resource_type": "application", "signal": "logs", "query": "q2", "operator": ">", "threshold": 10, "for_seconds": 0, "severity": "critical"},
 			{"id": "database_down", "resource_type": "database", "signal": "metrics", "query": "q3", "operator": "<", "threshold": 1, "for_seconds": 300, "severity": "critical"},
+			{"id": "bastion_refusals_repeated", "resource_type": "bastion", "signal": "logs", "query": "q4", "operator": ">", "threshold": 5, "for_seconds": 0, "severity": "warning"},
 		})
 	case parts[0] == "action-groups" && len(parts) == 1 && r.Method == http.MethodPost:
 		a.seq++

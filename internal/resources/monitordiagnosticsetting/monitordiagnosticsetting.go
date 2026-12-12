@@ -1,9 +1,14 @@
 // Package monitordiagnosticsetting implements the
 // ccp_monitor_diagnostic_setting Terraform resource
 // (cetic-cloud-platform#2226): a CCP resource (VM, scale set, container,
-// database instance) connected to a CCP Monitor workspace. The platform then
-// collects its platform metrics without any agent and writes them into the
-// workspace.
+// database instance and, since platform v4.48.0, VPN gateway, registry, load
+// balancer, application gateway and bastion — #2307 to #2310) connected to a
+// CCP Monitor workspace. The platform then collects its platform metrics
+// without any agent and writes them into the workspace.
+//
+// Agent-based logs (`PUT …/sources/{id}/logs`) are not exposed by this
+// resource; the platform only offers them for vm, vm_scale_set, container and
+// container_scale_set (CHECK `ck_monitor_sources_logs_types`).
 //
 // API: `POST /v1/monitor/workspaces/{ws}/sources` (a list, all or nothing),
 // `GET …/sources` (candidates, the connected ones carry `source`; there is
@@ -35,8 +40,13 @@ var (
 	_ resource.ResourceWithImportState = (*diagnosticSettingResource)(nil)
 )
 
-// ResourceTypes are the resource families the platform collects (lot 1).
-var ResourceTypes = []string{"vm", "vm_scale_set", "container", "container_scale_set", "database"}
+// ResourceTypes are the resource families the platform collects: the
+// `SourceType` of the API (app/schemas/monitor.py, CHECK
+// `ck_monitor_sources_resource_type`), in the same order.
+var ResourceTypes = []string{
+	"vm", "vm_scale_set", "container", "container_scale_set", "database",
+	"vpn_gateway", "registry", "load_balancer", "application_gateway", "bastion",
+}
 
 var reUUID = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
@@ -62,9 +72,10 @@ func (r *diagnosticSettingResource) Metadata(_ context.Context, _ resource.Metad
 
 func (r *diagnosticSettingResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Connects a CCP resource (VM, scale set, container, database instance) to a " +
-			"`ccp_monitor_workspace`: the platform collects its platform metrics without any agent and writes " +
-			"them into the workspace. Collection starts at the next pass (within a minute): the provider does " +
+		MarkdownDescription: "Connects a CCP resource (VM, scale set, container, database instance, VPN " +
+			"gateway, registry, load balancer, application gateway or bastion) to a `ccp_monitor_workspace`: " +
+			"the platform collects its platform metrics without any agent and writes them into the workspace. " +
+			"Collection starts at the next pass (within a minute): the provider does " +
 			"not wait for it. Every argument forces replacement.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -78,7 +89,8 @@ func (r *diagnosticSettingResource) Schema(_ context.Context, _ resource.SchemaR
 				PlanModifiers:       []planmodifier.String{monitorworkspace.RequiresReplaceUnlessCase()},
 			},
 			"resource_type": schema.StringAttribute{
-				MarkdownDescription: "`vm`, `vm_scale_set`, `container`, `container_scale_set` or `database`. " +
+				MarkdownDescription: "`vm`, `vm_scale_set`, `container`, `container_scale_set`, `database`, " +
+					"`vpn_gateway`, `registry`, `load_balancer`, `application_gateway` or `bastion`. " +
 					"Forces replacement.",
 				Required:      true,
 				Validators:    []validator.String{stringvalidator.OneOf(ResourceTypes...)},
@@ -86,7 +98,10 @@ func (r *diagnosticSettingResource) Schema(_ context.Context, _ resource.SchemaR
 			},
 			"resource_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of the resource. For `database`, the id of a database instance of any " +
-					"engine (PostgreSQL, MariaDB, Valkey, FerretDB). Forces replacement.",
+					"engine (PostgreSQL, MariaDB, Valkey, FerretDB); for `vpn_gateway`, `registry`, " +
+					"`load_balancer`, `application_gateway` and `bastion`, the id of the `ccp_vpn_gateway`, " +
+					"`ccp_registry`, `ccp_load_balancer`, `ccp_application_gateway` or `ccp_bastion`. " +
+					"Forces replacement.",
 				Required: true,
 				Validators: []validator.String{stringvalidator.RegexMatches(reUUID,
 					"must be a UUID")},
@@ -98,7 +113,8 @@ func (r *diagnosticSettingResource) Schema(_ context.Context, _ resource.SchemaR
 			},
 			"error_code": schema.StringAttribute{
 				MarkdownDescription: "Stable code of the collection failure (`read_failed`, `write_failed`, " +
-					"`daily_cap`, `rate_limited`, `key_unavailable`, `not_found`), otherwise null.",
+					"`daily_cap`, `rate_limited`, `key_unavailable`, `not_found`, `audit_rejected` for a " +
+					"bastion), otherwise null.",
 				Computed: true,
 			},
 			"error_message": schema.StringAttribute{

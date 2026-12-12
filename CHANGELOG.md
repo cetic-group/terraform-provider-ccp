@@ -14,6 +14,17 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   in the state. Changing `rotation_trigger` rotates the key in place; every
   other change replaces it. Import with `<workspace_id>/<id>`.
 - `examples/monitor-ingestion-key`: a key to send data, rotated every 90 days.
+- `ccp_monitor_diagnostic_setting`: `resource_type` accepts the network and
+  platform services that CCP Monitor collects since platform v4.48.0
+  (cetic-cloud-platform#2307 to #2310): `vpn_gateway`, `registry`,
+  `load_balancer`, `application_gateway` and `bastion`, without any agent.
+  `error_code` documents `audit_rejected` (bastion audit log refused by the
+  workspace). Any other type is still refused at plan time.
+- `ccp_monitor_alert_templates`: the `resource_type` filter accepts every kind
+  of the catalog (59 templates): `vpn_gateway`, `registry`, `load_balancer`,
+  `application_gateway`, `bastion`, and `ccks_cluster` and `probe`, which the
+  filter refused until now.
+- `examples/monitor`: a bastion connected to the workspace.
 
 ## v7.10.1 (2026-12-11)
 

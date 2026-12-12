@@ -1,6 +1,7 @@
 // Package monitoralerttemplates implements the ccp_monitor_alert_templates
 // data source (cetic-cloud-platform#2227): the static catalog of ready-made
-// alert rules (`vm_cpu_high`, `container_down`, `app_http_5xx`, …) to feed
+// alert rules (`vm_cpu_high`, `container_down`, `bastion_session_long`,
+// `app_http_5xx`, …) to feed
 // a ccp_monitor_alert_rule.
 package monitoralerttemplates
 
@@ -20,6 +21,14 @@ var (
 	_ datasource.DataSource              = (*templatesDataSource)(nil)
 	_ datasource.DataSourceWithConfigure = (*templatesDataSource)(nil)
 )
+
+// ResourceTypes are the `resource_type` values of the platform's catalog
+// (app/services/monitor_alertes_modeles.py, 59 templates in v4.48.0).
+var ResourceTypes = []string{
+	"vm", "container", "vm_scale_set", "container_scale_set", "database",
+	"vpn_gateway", "registry", "load_balancer", "application_gateway", "bastion",
+	"ccks_cluster", "probe", "application",
+}
 
 func New() datasource.DataSource { return &templatesDataSource{} }
 
@@ -57,10 +66,10 @@ func (d *templatesDataSource) Schema(_ context.Context, _ datasource.SchemaReque
 			},
 			"resource_type": schema.StringAttribute{
 				MarkdownDescription: "Optional filter: `vm`, `container`, `vm_scale_set`, " +
-					"`container_scale_set`, `database` or `application`.",
-				Optional: true,
-				Validators: []validator.String{stringvalidator.OneOf(
-					"vm", "container", "vm_scale_set", "container_scale_set", "database", "application")},
+					"`container_scale_set`, `database`, `vpn_gateway`, `registry`, `load_balancer`, " +
+					"`application_gateway`, `bastion`, `ccks_cluster`, `probe` or `application`.",
+				Optional:   true,
+				Validators: []validator.String{stringvalidator.OneOf(ResourceTypes...)},
 			},
 			"templates": schema.ListNestedAttribute{
 				MarkdownDescription: "Templates, in the order returned by the API.",
