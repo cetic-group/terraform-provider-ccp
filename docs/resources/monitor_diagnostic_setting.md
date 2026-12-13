@@ -124,7 +124,9 @@ In addition to all arguments above, the following attributes are exported:
 
 A connection removed outside Terraform, whose resource was deleted (the
 platform then disconnects it), or whose workspace was deleted, is removed
-from the state at the next refresh.
+from the state at the next refresh. While its resource is being deleted, the
+connection still exists and stays in the state: the refresh reads the
+resource itself, since the platform no longer lists it among the candidates.
 
 ## Import
 

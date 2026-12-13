@@ -50,6 +50,14 @@ type fakeMonitorAPI struct {
 		body any
 	}
 	regionIndispo bool
+	// resources : réponse des GET d'une ressource connectable (chemin →
+	// code HTTP et statut rendu) ; un chemin absent répond 404.
+	resources map[string]resourceReply
+}
+
+type resourceReply struct {
+	code   int
+	status string
 }
 
 func newFakeMonitorAPI() *fakeMonitorAPI {
@@ -79,6 +87,18 @@ func (f *fakeMonitorAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var req map[string]any
 	_ = json.Unmarshal(raw, &req)
 
+	if !strings.HasPrefix(r.URL.Path, base) {
+		if rr, ok := f.resources[r.URL.Path]; ok && r.Method == http.MethodGet {
+			if rr.code != http.StatusOK {
+				f.reply(w, rr.code, map[string]any{"detail": "refus simulé"})
+				return
+			}
+			f.reply(w, http.StatusOK, map[string]any{"id": r.URL.Path[strings.LastIndex(r.URL.Path, "/")+1:], "status": rr.status})
+			return
+		}
+		f.reply(w, http.StatusNotFound, map[string]any{"detail": "not found"})
+		return
+	}
 	if r.Method == http.MethodPost && r.URL.Path == base {
 		f.posts = append(f.posts, req)
 		if f.regionIndispo {

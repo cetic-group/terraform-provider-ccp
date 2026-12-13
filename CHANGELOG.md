@@ -6,6 +6,16 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Fixed
+
+- `ccp_monitor_diagnostic_setting`: a connection whose resource is being
+  deleted left the state at the next refresh, while it still existed: the
+  platform no longer lists that resource among the candidates. The refresh
+  now reads the resource itself and keeps the connection until the resource
+  is gone. It reads every engine for a `database`; a resource that is gone,
+  or that the caller may not read, still leaves the state, and any other
+  error is reported.
+
 ## v7.11.0 (2026-12-13)
 
 ### Added

@@ -210,6 +210,80 @@ func (r *diagnosticSettingResource) find(ctx context.Context, workspaceID, id st
 	return nil, nil
 }
 
+// resourceStatus reads the status of the connected resource itself. A
+// database is looked up in each engine: the connection does not say which.
+func (r *diagnosticSettingResource) resourceStatus(ctx context.Context, resourceType, id string) (string, error) {
+	switch resourceType {
+	case "vm":
+		v, err := r.client.GetVMInstance(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "vm_scale_set":
+		v, err := r.client.GetVMScaleSet(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "container":
+		v, err := r.client.GetContainer(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "container_scale_set":
+		v, err := r.client.GetContainerScaleSet(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "vpn_gateway":
+		v, err := r.client.GetVPNGateway(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "registry":
+		v, err := r.client.GetRegistry(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "load_balancer":
+		v, err := r.client.GetLoadBalancer(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "application_gateway":
+		v, err := r.client.GetApplicationGateway(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "bastion":
+		v, err := r.client.GetBastion(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "database":
+		lookups := []func() (string, error){
+			func() (string, error) {
+				v, err := r.client.GetDbPg(ctx, id)
+				return statusOf(v, err, func() string { return v.Status })
+			},
+			func() (string, error) {
+				v, err := r.client.GetDbValkey(ctx, id)
+				return statusOf(v, err, func() string { return v.Status })
+			},
+			func() (string, error) {
+				v, err := r.client.GetDbMysql(ctx, id)
+				return statusOf(v, err, func() string { return v.Status })
+			},
+			func() (string, error) {
+				v, err := r.client.GetDbFerretdb(ctx, id)
+				return statusOf(v, err, func() string { return v.Status })
+			},
+		}
+		var last error
+		for _, lookup := range lookups {
+			status, err := lookup()
+			if err == nil || !client.IsNotFound(err) {
+				return status, err
+			}
+			last = err
+		}
+		return "", last
+	}
+	return "", fmt.Errorf("unsupported resource_type %q", resourceType)
+}
+
+// statusOf returns the status of a fetched resource, or the fetch error.
+func statusOf[T any](v *T, err error, status func() string) (string, error) {
+	if err != nil {
+		return "", err
+	}
+	if v == nil {
+		return "", nil
+	}
+	return status(), nil
+}
+
 func (r *diagnosticSettingResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
 	var state diagnosticSettingModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
@@ -226,6 +300,16 @@ func (r *diagnosticSettingResource) Read(ctx context.Context, req resource.ReadR
 		return
 	}
 	if s == nil {
+		// The platform leaves a resource being deleted out of the candidates,
+		// while its connection lasts until the resource is gone: keep it.
+		status, err := r.resourceStatus(ctx, state.ResourceType.ValueString(), state.ResourceID.ValueString())
+		if err != nil && !client.IsNotFound(err) && !client.IsForbidden(err) {
+			resp.Diagnostics.AddError("Failed to read the connected resource", err.Error())
+			return
+		}
+		if err == nil && status == "deleting" {
+			return
+		}
 		resp.State.RemoveResource(ctx)
 		return
 	}
