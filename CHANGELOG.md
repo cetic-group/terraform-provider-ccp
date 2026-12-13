@@ -6,6 +6,8 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## v7.11.0 (2026-12-13)
+
 ### Added
 
 - New resource `ccp_monitor_ingestion_key`: a key of a CCP Monitor workspace
