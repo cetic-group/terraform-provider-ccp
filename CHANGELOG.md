@@ -12,9 +12,11 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   deleted left the state at the next refresh, while it still existed: the
   platform no longer lists that resource among the candidates. The refresh
   now reads the resource itself and keeps the connection until the resource
-  is gone. It reads every engine for a `database`; a resource that is gone,
-  or that the caller may not read, still leaves the state, and any other
-  error is reported.
+  is gone. For a `database`, it tries each engine until one answers; a
+  resource that is gone, or that the caller may not read, still leaves the
+  state, and any other error is reported. A `bastion` connection still leaves
+  the state at once: the platform deletes it as soon as the bastion is being
+  deleted.
 
 ## v7.11.0 (2026-12-13)
 
