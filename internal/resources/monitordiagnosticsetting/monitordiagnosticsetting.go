@@ -210,6 +210,96 @@ func (r *diagnosticSettingResource) find(ctx context.Context, workspaceID, id st
 	return nil, nil
 }
 
+// keptWhileDeleting tells whether a connection missing from the candidates is
+// kept while its resource is being deleted. The platform keeps the connection
+// until the resource is gone for every type but `bastion`, whose connection is
+// deleted as soon as the bastion is being deleted
+// (app/services/monitor_sources_bastions.py).
+func keptWhileDeleting(resourceType string) bool {
+	switch resourceType {
+	case "vm", "vm_scale_set", "container", "container_scale_set", "database",
+		"vpn_gateway", "registry", "load_balancer", "application_gateway":
+		return true
+	}
+	return false
+}
+
+// resourceStatus reads the status of the connected resource itself. A
+// database is looked up in each engine: the connection does not say which.
+func (r *diagnosticSettingResource) resourceStatus(ctx context.Context, resourceType, id string) (string, error) {
+	switch resourceType {
+	case "vm":
+		v, err := r.client.GetVMInstance(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "vm_scale_set":
+		v, err := r.client.GetVMScaleSet(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "container":
+		v, err := r.client.GetContainer(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "container_scale_set":
+		v, err := r.client.GetContainerScaleSet(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "vpn_gateway":
+		v, err := r.client.GetVPNGateway(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "registry":
+		v, err := r.client.GetRegistry(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "load_balancer":
+		v, err := r.client.GetLoadBalancer(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "application_gateway":
+		v, err := r.client.GetApplicationGateway(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "bastion":
+		v, err := r.client.GetBastion(ctx, id)
+		return statusOf(v, err, func() string { return v.Status })
+	case "database":
+		lookups := []func() (string, error){
+			func() (string, error) {
+				v, err := r.client.GetDbPg(ctx, id)
+				return statusOf(v, err, func() string { return v.Status })
+			},
+			func() (string, error) {
+				v, err := r.client.GetDbValkey(ctx, id)
+				return statusOf(v, err, func() string { return v.Status })
+			},
+			func() (string, error) {
+				v, err := r.client.GetDbMysql(ctx, id)
+				return statusOf(v, err, func() string { return v.Status })
+			},
+			func() (string, error) {
+				v, err := r.client.GetDbFerretdb(ctx, id)
+				return statusOf(v, err, func() string { return v.Status })
+			},
+		}
+		// A 404 or a 403 on one engine says nothing about the others: the
+		// next engine is tried. The last error is returned when none answers.
+		var last error
+		for _, lookup := range lookups {
+			status, err := lookup()
+			if err == nil || (!client.IsNotFound(err) && !client.IsForbidden(err)) {
+				return status, err
+			}
+			last = err
+		}
+		return "", last
+	}
+	return "", fmt.Errorf("unsupported resource_type %q", resourceType)
+}
+
+// statusOf returns the status of a fetched resource, or the fetch error.
+func statusOf[T any](v *T, err error, status func() string) (string, error) {
+	if err != nil {
+		return "", err
+	}
+	if v == nil {
+		return "", nil
+	}
+	return status(), nil
+}
+
 func (r *diagnosticSettingResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
 	var state diagnosticSettingModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
@@ -226,6 +316,25 @@ func (r *diagnosticSettingResource) Read(ctx context.Context, req resource.ReadR
 		return
 	}
 	if s == nil {
+		// The platform leaves a resource being deleted out of the candidates,
+		// while its connection lasts until the resource is gone: keep it.
+		// Not for a bastion (its connection is deleted as soon as the bastion
+		// is being deleted), nor without a known type (import of an unknown
+		// connection): removed, as before.
+		resourceType := state.ResourceType.ValueString()
+		if !keptWhileDeleting(resourceType) {
+			resp.State.RemoveResource(ctx)
+			return
+		}
+		status, err := r.resourceStatus(ctx, resourceType, state.ResourceID.ValueString())
+		if err != nil && !client.IsNotFound(err) && !client.IsForbidden(err) {
+			resp.Diagnostics.AddError("Failed to read the connected resource", err.Error())
+			return
+		}
+		if err == nil && status == "deleting" {
+			// Previous state kept as is, `status` included.
+			return
+		}
 		resp.State.RemoveResource(ctx)
 		return
 	}

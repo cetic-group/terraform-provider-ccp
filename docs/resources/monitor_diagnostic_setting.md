@@ -124,7 +124,14 @@ In addition to all arguments above, the following attributes are exported:
 
 A connection removed outside Terraform, whose resource was deleted (the
 platform then disconnects it), or whose workspace was deleted, is removed
-from the state at the next refresh.
+from the state at the next refresh. While its resource is being deleted, the
+connection still exists and stays in the state: the refresh reads the
+resource itself, since the platform no longer lists it among the candidates.
+For a `database`, each engine is tried until one answers (a refusal, 403, on
+one engine moves on to the next). A connection removed outside Terraform
+while its resource is being deleted stays in the state until the resource is
+gone. A `bastion` connection is deleted by the platform as soon as the
+bastion is being deleted, and leaves the state at the next refresh.
 
 ## Import
 
