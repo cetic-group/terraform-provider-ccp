@@ -7,7 +7,7 @@ description: |-
 
 # ccp_email_domain (Data Source)
 
-Look up a hosted mail domain by `id` **or** by `name` — exactly one of the two.
+Look up a hosted mail domain by `id` **or** by `name`: exactly one of the two.
 
 The usual reason to reach for it is `verification` and `dns_records`: the records to publish in the
 public zone of the domain, and the state observed there.
@@ -41,7 +41,7 @@ output "records_still_missing" {
   infrastructure code.
 - `accounts_count`, `aliases_count` - Number of mailboxes and aliases on the domain.
 - `created_at` - RFC 3339 creation timestamp.
-- `verification` - The `TXT` record proving you own the domain — the only one that blocks activation.
+- `verification` - The `TXT` record proving you own the domain: the only one that blocks activation.
 - `dns_records` - The `MX`, SPF, DKIM and DMARC records expected in the public zone, each with the
   state observed there. Each entry carries `type`, `name`, `value`, `status`, `hostname` and
   `priority` (a pair, `MX` only), `exceeds_lookup_limit` and `purpose`. See

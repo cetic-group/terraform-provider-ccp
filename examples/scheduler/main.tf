@@ -1,4 +1,4 @@
-# End-to-end example for the start/stop Scheduler — turns non-production
+# End-to-end example for the start/stop Scheduler: turns non-production
 # workloads off nights and week-ends to cut the compute bill:
 #   - a VM powered off every weeknight and all week-end,
 #   - a Kubernetes CI node pool powered off over the week-end only.
@@ -26,7 +26,7 @@ variable "vm_id" {
 
 variable "node_pool_id" {
   type        = string
-  description = "UUID of the CCKS node pool to schedule (ccp_k8s_node_pool.id — the pool, not the cluster)."
+  description = "UUID of the CCKS node pool to schedule (ccp_k8s_node_pool.id: the pool, not the cluster)."
 }
 
 variable "timezone" {
@@ -35,7 +35,7 @@ variable "timezone" {
   description = "IANA timezone the windows are interpreted in."
 }
 
-# ─── VM — off nights and week-ends ────────────────────────────────────────────
+# ─── VM: off nights and week-ends ────────────────────────────────────────────
 # One long week-end window (Fri 20:00 → Mon 08:00) plus a window per
 # weeknight (20:00 → 08:00). On during working hours only.
 
@@ -54,7 +54,7 @@ resource "ccp_schedule" "vm_office_hours" {
   ]
 }
 
-# ─── CCKS node pool — off over the week-end ──────────────────────────────────
+# ─── CCKS node pool: off over the week-end ──────────────────────────────────
 # The control plane and other pools keep running.
 
 resource "ccp_schedule" "ci_pool_weekend" {

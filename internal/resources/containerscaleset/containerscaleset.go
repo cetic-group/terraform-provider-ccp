@@ -2,7 +2,7 @@
 //
 // Le scale set fait grandir/réduire un pool de containers identiques selon
 // `desired_instances` (entre min et max). Les containers individuels sont
-// gérés par CL en interne — pas exposés en TF state pour éviter les drifts
+// gérés par CL en interne: pas exposés en TF state pour éviter les drifts
 // avec l'auto-repair / auto-scale.
 package containerscaleset
 
@@ -71,7 +71,7 @@ func (r *cssResource) Metadata(_ context.Context, req resource.MetadataRequest, 
 
 func (r *cssResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a CETIC Cloud Container Scale Set — a pool of identical containers " +
+		MarkdownDescription: "Manages a CETIC Cloud Container Scale Set: a pool of identical containers " +
 			"with min/max bounds and `desired_instances` for hot scaling. Auto-repair re-creates failed containers " +
 			"when enabled.",
 		Attributes: map[string]schema.Attribute{
@@ -111,13 +111,13 @@ func (r *cssResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"ssh_key_ids": schema.ListAttribute{
-				MarkdownDescription: "List of SSH key UUIDs injected into every replica at boot via cloud-init. Write-only — the API does not return this field on read, so changes force replacement of the whole scale set.",
+				MarkdownDescription: "List of SSH key UUIDs injected into every replica at boot via cloud-init. Write-only: the API does not return this field on read, so changes force replacement of the whole scale set.",
 				ElementType:         types.StringType,
 				Optional:            true,
 				PlanModifiers:       []planmodifier.List{listplanmodifier.RequiresReplace(), listplanmodifier.UseStateForUnknown()},
 			},
 			"user_data": schema.StringAttribute{
-				MarkdownDescription: "Cloud-init user-data injected into every replica at boot. Write-only — the API does not return this field on read, so changes force replacement.",
+				MarkdownDescription: "Cloud-init user-data injected into every replica at boot. Write-only: the API does not return this field on read, so changes force replacement.",
 				Optional:            true,
 				Sensitive:           true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace(), stringplanmodifier.UseStateForUnknown()},
@@ -158,21 +158,21 @@ func (r *cssResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 			},
 			"bastion_access": schema.BoolAttribute{
 				MarkdownDescription: "Allow SSH access to every replica through the tenant Bastion " +
-					"(opt-in, default false). Write-only — the API does not return this field on " +
+					"(opt-in, default false). Write-only: the API does not return this field on " +
 					"read, so changes force replacement.",
 				Optional:      true,
 				PlanModifiers: []planmodifier.Bool{boolplanmodifier.RequiresReplace()},
 			},
 			"docker": schema.BoolAttribute{
 				MarkdownDescription: "Required to run Docker on every replica (enables " +
-					"nesting; opt-in, default false). Immutable — changing it forces " +
+					"nesting; opt-in, default false). Immutable: changing it forces " +
 					"replacement.",
 				Optional:      true,
 				PlanModifiers: []planmodifier.Bool{boolplanmodifier.RequiresReplace()},
 			},
 			"disk_gb": schema.Int64Attribute{
 				MarkdownDescription: "Root disk size (GB) applied to every replica. " +
-					"Optional — defaults to the selected plan's disk size when omitted. " +
+					"Optional: defaults to the selected plan's disk size when omitted. " +
 					"No resize endpoint exists for scale sets, so changing this value " +
 					"forces replacement of the whole scale set.",
 				Optional: true,
@@ -212,7 +212,7 @@ func (r *cssResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 	}
 }
 
-// ModifyPlan warns — it does not refuse — when the scale set carries a
+// ModifyPlan warns (it does not refuse) when the scale set carries a
 // `user_data` script in an isolated subnet. Every cloned container runs the
 // same script, so whatever in it reaches outside fails identically on all of
 // them. Isolated subnets are a supported configuration and plenty of scripts

@@ -10,7 +10,7 @@ import (
 // Régression : le champ `detail` d'une erreur API peut être une chaîne
 // (contrat historique), un objet structuré {"code","message","action_url"}
 // (contrat unifié #618) ou une liste (erreurs de validation). parseAPIError
-// doit surfacer un message lisible dans les trois cas — en particulier
+// doit surfacer un message lisible dans les trois cas: en particulier
 // extraire `message` d'un objet dict au lieu de rendre du JSON brut à
 // l'opérateur Terraform.
 func newResp(status int, body string) *http.Response {

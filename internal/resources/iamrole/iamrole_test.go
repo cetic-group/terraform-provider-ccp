@@ -1,4 +1,4 @@
-// Tests for ccp_iam_role — focuses on the client method shapes, the
+// Tests for ccp_iam_role: focuses on the client method shapes, the
 // setStateFromAPI helper (which must not clobber user-written
 // PolicyDocumentJSON when the API canonicalises and re-orders keys),
 // and the standard CRUD lifecycle through the httptest mock.
@@ -152,7 +152,7 @@ func TestDelete_Role_404IsSilent(t *testing.T) {
 // Contract: setStateFromAPI writes the API's returned policy_document
 // (possibly re-ordered after JCS canonicalisation) into state. The
 // JSONNormalizeEqual plan modifier (declared on the schema attribute)
-// compares state and plan semantically — when they're JSON-equivalent,
+// compares state and plan semantically, when they're JSON-equivalent,
 // it suppresses the diff regardless of key order. So setStateFromAPI
 // being "lossy" on ordering is fine and intentional.
 
@@ -214,7 +214,7 @@ func TestSetStateFromAPI_PropagatesAPIBody(t *testing.T) {
 	}
 }
 
-// ─── 6. Built-in role update is refused by API (409) — client surfaces err ─
+// ─── 6. Built-in role update is refused by API (409): client surfaces err ─
 
 func TestUpdate_BuiltInRole_API409(t *testing.T) {
 	srv := testutil.NewTestServer(t, testutil.Routes{

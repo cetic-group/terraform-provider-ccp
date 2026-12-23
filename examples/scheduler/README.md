@@ -1,11 +1,11 @@
-# `examples/scheduler` — start/stop planner end-to-end
+# `examples/scheduler`: start/stop planner end-to-end
 
 Turns non-production workloads off outside working hours to cut the compute
 bill, using the `ccp_schedule` resource:
 
 - A **VM** powered off every weeknight (20:00 → 08:00) and all week-end
   (Friday 20:00 → Monday 08:00).
-- A **CCKS node pool** powered off over the week-end only — the control
+- A **CCKS node pool** powered off over the week-end only: the control
   plane and the cluster's other pools keep running.
 
 Stopping never destroys the targets: they are powered down and back up on

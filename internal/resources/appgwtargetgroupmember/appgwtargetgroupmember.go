@@ -1,10 +1,10 @@
 // Package appgwtargetgroupmember implements the
-// ccp_appgw_target_group_member resource — a single backend inside a
+// ccp_appgw_target_group_member resource: a single backend inside a
 // target group. Backends are addressed by container UUID, VM instance UUID,
-// raw IP, or — dynamically — by container / VM scale set UUID (exactly one of
-// the five must be set — enforced via ValidateConfig, aligned on the API).
+// raw IP, or (dynamically) by container / VM scale set UUID (exactly one of
+// the five must be set: enforced via ValidateConfig, aligned on the API).
 //
-// `target_group_id`, the target identifier and `port` are immutable —
+// `target_group_id`, the target identifier and `port` are immutable:
 // changes force a destroy + create. `weight` and `enabled` are PATCHable
 // in place.
 package appgwtargetgroupmember
@@ -60,7 +60,7 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a single backend (member) inside a `ccp_appgw_target_group`. Exactly one of " +
 			"`container_id`, `vm_instance_id`, `target_ip`, `container_scale_set_id` or `vm_scale_set_id` " +
-			"must be set — checked at plan-time via `ValidateConfig`. A scale set is a **dynamic target**: " +
+			"must be set: checked at plan-time via `ValidateConfig`. A scale set is a **dynamic target**: " +
 			"every running instance receives traffic, including instances added later.\n\n" +
 			"~> **`appgw_id`, `target_group_id`, the target identifier and `port` are immutable.** Any change " +
 			"forces a destroy + create.",
@@ -98,7 +98,7 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			},
 			"container_scale_set_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of a container scale set used as a **dynamic** backend: every running " +
-					"instance receives traffic, including instances added later — no new apply needed after a " +
+					"instance receives traffic, including instances added later: no new apply needed after a " +
 					"scale-up. **Immutable**.",
 				Optional:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
@@ -135,7 +135,7 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 
 // int64planmodifierRequiresReplace forces replacement on any change to an
 // int attribute (port). The framework stdlib does not export a
-// `RequiresReplace()` for Int64 — we provide a tiny implementation.
+// `RequiresReplace()` for Int64: we provide a tiny implementation.
 type int64planmodifierRequiresReplace struct{}
 
 func (int64planmodifierRequiresReplace) Description(_ context.Context) string {
@@ -168,7 +168,7 @@ func (r *memberResource) Configure(_ context.Context, req resource.ConfigureRequ
 // ValidateConfig enforces exactly one target among the five the API accepts
 // (container_id, vm_instance_id, target_ip, container_scale_set_id,
 // vm_scale_set_id). Per provider pitfall #4, we early-return when ANY of
-// them is Unknown — a false positive would block every `terraform validate`.
+// them is Unknown: a false positive would block every `terraform validate`.
 func (r *memberResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 	var cfg memberResourceModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &cfg)...)
@@ -180,7 +180,7 @@ func (r *memberResource) ValidateConfig(ctx context.Context, req resource.Valida
 	}
 }
 
-// targetCountError — fonction pure : "" si exactement une cible est posée (ou
+// targetCountError: fonction pure : "" si exactement une cible est posée (ou
 // si une valeur est encore inconnue), le message d'erreur sinon.
 func targetCountError(cfg memberResourceModel) string {
 	targets := []types.String{cfg.ContainerID, cfg.VMInstanceID, cfg.TargetIP, cfg.CtScaleSetID, cfg.VMScaleSetID}
@@ -197,7 +197,7 @@ func targetCountError(cfg memberResourceModel) string {
 		return ""
 	}
 	return fmt.Sprintf("Exactly one of `container_id`, `vm_instance_id`, `target_ip`, "+
-		"`container_scale_set_id` or `vm_scale_set_id` must be set — got %d.", n)
+		"`container_scale_set_id` or `vm_scale_set_id` must be set (got %d).", n)
 }
 
 func applyToModel(mm *client.AppGWTargetGroupMember, m *memberResourceModel) {

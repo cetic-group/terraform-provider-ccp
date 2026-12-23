@@ -7,7 +7,7 @@ description: |-
 
 # ccp_vnet_peering (Data Source)
 
-Look up an existing VNet peering. Lookup is by `id` only — the API exposes no list endpoint.
+Look up an existing VNet peering. Lookup is by `id` only: the API exposes no list endpoint.
 
 ## Example Usage
 
@@ -21,13 +21,13 @@ data "ccp_vnet_peering" "core" {
 
 ### Required
 
-- `id` — UUID of the peering.
+- `id`: UUID of the peering.
 
 ## Attributes Reference
 
 - `id`, `name`
-- `vnet_a_id`, `vnet_b_id` — UUIDs of the two peered VNets.
-- `status` — Lifecycle status.
-- `error_message` — Last error if any (nullable).
+- `vnet_a_id`, `vnet_b_id`: UUIDs of the two peered VNets.
+- `status`: Lifecycle status.
+- `error_message`: Last error if any (nullable).
 - `tags`
-- `created_at` — RFC 3339 creation timestamp.
+- `created_at`: RFC 3339 creation timestamp.

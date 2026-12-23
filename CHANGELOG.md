@@ -90,7 +90,7 @@ The `v7.9.0` tag was never published; its content is released here.
   the platform API of #2291.
 - `examples/monitor-probes`: a public and a private address.
 - `ccp_monitor_action_group`, `ccp_monitor_alert_rule` and the
-  `ccp_monitor_alert_templates` data source — CCP Monitor alerting
+  `ccp_monitor_alert_templates` data source: CCP Monitor alerting
   (cetic-cloud-platform#2227). Rules are PromQL or LogQL thresholds evaluated
   by the workspace's ruler; after each write the provider waits for the ruler
   and fails when it refuses the query. Action groups notify CCP e-mail
@@ -99,7 +99,7 @@ The `v7.9.0` tag was never published; its content is released here.
   `workspace_id` of an existing CCP Monitor workspace. Needs the platform API
   of #2227.
 - New resource `ccp_monitor_workspace`: a CCP Monitor workspace
-  (cetic-cloud-platform#2226) — `name`, `region` (forces replacement),
+  (cetic-cloud-platform#2226): `name`, `region` (forces replacement),
   `description`, the three retentions (1 to 400 days, platform default 30),
   `daily_cap_cents` and `daily_cap_alert_pct` (default 80). Creation waits
   for `active` (`timeouts.create`, default `10m`) and reports the platform's
@@ -124,17 +124,17 @@ some attributes the API silently ignored now force replacement, and
 
 ### Added
 
-- `ccp_k8s_cluster`: `custom_dns` — domains resolved by your own DNS servers
+- `ccp_k8s_cluster`: `custom_dns`: domains resolved by your own DNS servers
   in the cluster's CoreDNS (at most 5, 1 or 2 servers in a subnet of the VPC,
   cetic-cloud-platform#2181). Authoritative like `oidc`: removing it removes
   the custom DNS. Sent with the creation request (an invalid line fails before
   anything is provisioned), then only when the list changes once normalised
   like the platform does, after waiting for an active cluster. No restart.
   **Upgrading**: on a cluster whose custom DNS was set outside Terraform
-  (console, CLI), a configuration without `custom_dns` plans its removal —
+  (console, CLI), a configuration without `custom_dns` plans its removal:
   add the list to the configuration before applying. Needs the platform API
   of #2181.
-- `ccp_k8s_cluster` resource and data source: computed `private_dns` — state
+- `ccp_k8s_cluster` resource and data source: computed `private_dns`: state
   of the private DNS (VPC zones and custom DNS, per zone and per domain,
   `pending_reason`, error). The data source also exposes `custom_dns`.
 
@@ -225,19 +225,19 @@ earlier versions plan no change (checked against a state written by v7.5.1).
 
 ### Added
 
-- `ccp_k8s_cluster`: `plan` — `starter`, `standard` or `pro` — the plan of
+- `ccp_k8s_cluster`: `plan` (`starter`, `standard` or `pro`) the plan of
   the control plane. `standard` ↔ `pro` is changed in place, `starter` ↔ a
   paid plan forces a replacement (the platform refuses it in place). Without
   `plan`, it follows `tier` (`dev` → `starter`, `prod` → `standard`, or the
   current `pro`) or keeps the current plan.
 - `ccp_k8s_cluster`: computed `etcd_volume_gb`, `node_ip_block_size` and
   `current_k8s_version` (the version the control plane actually runs).
-- `ccp_k8s_cluster`: `maintenance` — automatic updates (`auto_patch`,
+- `ccp_k8s_cluster`: `maintenance`: automatic updates (`auto_patch`,
   `auto_mineure`, `auto_majeure`), maintenance window (`fenetre`) and freeze
   periods (`dates_gel`). Optional and computed: without it the platform
   settings are read back and left alone; with it only the written fields are
   managed, and sent only when they change.
-- `ccp_k8s_cluster`: `oidc` — SSO OIDC of the apiserver (`issuer_url`,
+- `ccp_k8s_cluster`: `oidc`: SSO OIDC of the apiserver (`issuer_url`,
   `client_id`, claims, prefixes, `extra_scopes`, `ca_pem`). Removing it
   removes the SSO. A change restarts the apiserver, so it is only sent when
   the configuration actually changes once normalised like the platform does.
@@ -321,7 +321,7 @@ earlier versions plan no change (checked against a state written by v7.5.1).
   replaces a pool created without `disk_gb`.
 - `ccp_k8s_cluster`: a state refreshed by an earlier provider after a version
   upgrade holds the key rewritten by the platform (`kube-v1-34-9`); it no
-  longer plans a replacement — two keys of the `kube-vX-Y-Z` form are
+  longer plans a replacement: two keys of the `kube-vX-Y-Z` form are
   changed in place without any call.
 - `ccp_k8s_cluster`: an import rebuilds `initial_pool` from the oldest pool;
   the first plan no longer replaces an imported cluster.
@@ -369,7 +369,7 @@ cetic-cloud-platform v4.29.0, in production since 2026-11-14 (#1923).
 
 ### Added
 
-- `ccp_object_bucket`: optional `versioning` block — `status` (`Enabled` or
+- `ccp_object_bucket`: optional `versioning` block: `status` (`Enabled` or
   `Suspended`) and `noncurrent_version_expiration_days` (1–3650, kept as is
   when unset, 30 for a bucket never versioned) (cetic-cloud-platform#1923).
   Like `cors_rule`, it is opt-in: without the block a setting made from the
@@ -418,7 +418,7 @@ cetic-cloud-platform v4.30.0, in production since 2026-11-15
 ### Added
 
 - New resource `ccp_registry_cleanup_schedule`: scheduled cleanup of the images
-  of a `ccp_registry` (cetic-cloud-platform#1984) — repository and tag
+  of a `ccp_registry` (cetic-cloud-platform#1984): repository and tag
   patterns, a criterion (`all`, `older_than_days`, `keep_last_n` with `value`),
   an optional UTC `cron` (omitted: on demand only) and `enabled`. Up to 4 per
   registry; matching images go to the recycle bin, purged after the grace
@@ -730,15 +730,15 @@ leaving a schedule without its bound: a schedule just created is removed.
 
 ## v7.0.0 (2026-10-13)
 
-### Removed — BREAKING
+### Removed: BREAKING
 
 - **`ccp_ipaas_pool`** (resource and data source), not usable with tenant
   credentials. Remove it from your configuration and from the state
   (`terraform state rm`) before upgrading.
 - **`ccp_k8s_cluster.proxy_secondary_vmid`** and
   **`ccp_k8s_cluster.proxy_secondary_node`** (resource and data source).
-  `proxy_vip_vnet` — the private address the kubeconfig points at in HA
-  mode — is kept.
+  `proxy_vip_vnet`: the private address the kubeconfig points at in HA
+  mode: is kept.
 - **`ccp_block_volume.rbd_pool`** and **`ccp_block_volume.rbd_image`**
   (resource and data source).
 - **`ccp_vpc.vlan_id`** and **`ccp_vpc.sdn_type`** (resource and data source).
@@ -756,182 +756,179 @@ are dropped from the state on the next plan; no resource is replaced.
 
 ## v6.7.0 (2026-10-10)
 
-### Added — `type` sur `ccp_public_ip` (cetic-cloud-platform#1612)
+### Added: `type` on `ccp_public_ip` (cetic-cloud-platform#1612)
 
-`ccp_public_ip.type` (Optional + Computed) choisit comment l'IP publique arrive
-jusqu'à la ressource : `edge`, `firewall` ou `nat`. Les types proposés dépendent
-de la plateforme ; un type non proposé est refusé à la création. Sans `type`, le
-premier type proposé qui a encore des IP libres dans la région est pris et
-relu dans l'état. La data source
-`ccp_public_ip` expose aussi `type`.
+`ccp_public_ip.type` (Optional + Computed) chooses how the public IP reaches
+the resource: `edge`, `firewall` or `nat`. The offered types depend on the
+platform; a type that is not offered is rejected at creation. Without `type`,
+the first offered type that still has free IPs in the region is taken and
+read back into the state. The `ccp_public_ip` data source also exposes
+`type`.
 
-Changer un `type` **configuré** force le remplacement, mais seulement quand
-l'état en connaît déjà un. À la montée de version, les IP déjà allouées n'ont
-pas de `type` dans leur état : un `RequiresReplace` les aurait toutes
-détruites puis réallouées, et `RequiresReplaceIfConfigured` celle sur laquelle
-on ajoute `type` — l'adresse aurait été perdue dans les deux cas. Figé par
+Changing a **configured** `type` forces replacement, but only when the state
+already knows one. On upgrade, already allocated IPs have no `type` in their
+state: a `RequiresReplace` would have destroyed and reallocated all of them,
+and `RequiresReplaceIfConfigured` the one on which `type` is added; the
+address would have been lost in both cases. Pinned by
 `TestTypeChangeReplacesOnlyWhenConfigured`.
 
-Nécessite l'API #1612. Contre une API plus ancienne, une **création** avec
-`type` est refusée AVANT toute allocation (l'API ignorerait le champ et
-allouerait, facturée, une IP d'un autre type) ; sans `type`, rien ne change.
+Requires API #1612. Against an older API, a **creation** with `type` is
+rejected BEFORE any allocation (the API would ignore the field and allocate,
+and bill, an IP of another type); without `type`, nothing changes.
 
-### Added — load balancer et application gateway : alignement #1579 (#87)
+### Added: load balancer and application gateway: #1579 alignment (#87)
 
-- **Page d'indisponibilité** : `custom_error_page_html` (Optional) sur
-  `ccp_load_balancer` et `ccp_application_gateway`, servie à la place de la
-  page standard sur 502/503/504. Validée au plan (non vide, sans NUL, 7 Kio
-  UTF-8 max). Retirer l'attribut du HCL envoie `custom_error_page_html: null`
-  EXPLICITEMENT — une clé absente serait lue « inchangée » par l'API et le
-  diff ne convergerait jamais. Les espaces de bord retirés par le serveur
-  (saut de ligne final d'un heredoc ou de `file()`) ne créent pas de diff.
-- **Certificat client** : `acme_challenge = "custom"` + `tls_certificate_pem`
-  / `tls_private_key_pem` (Sensitive, write-only) sur les listeners de
-  `ccp_load_balancer` (https) et sur `ccp_appgw_listener`. Lecture seule :
-  `tls_cert_not_after`, `tls_cert_names`, `tls_cert_issuer`. Changer le
-  certificat ou la clé fait une **rotation en place** (`.../acme/retry`
-  côté LB, `.../renew-cert` côté AppGW) : ni le listener ni le load balancer
-  ne sont recréés. Cohérence vérifiée au plan.
-- **Cibles scale set dynamiques** : `container_scale_set_id` /
-  `vm_scale_set_id` sur les `backend` de `ccp_load_balancer` et sur
-  `ccp_appgw_target_group_member`. Une seule cible envoyée, jamais développée
-  en instances : les instances ajoutées plus tard reçoivent le trafic sans
-  nouvel apply. Exactement une cible exigée au plan (4 pour un backend LB, 5
-  pour un membre AppGW — l'API n'accepte pas `target_ip` sur un backend LB).
-- **Réseau** (Computed) : `vpc_id`, `vpc_name`, `vnet_name`, `vnet_cidr` sur
-  `ccp_load_balancer` (ressource et data source) ; `vpc_name`, `vnet_name`,
-  `vnet_cidr` sur `ccp_application_gateway` (ressource et data source),
-  `vpc_id` y existant déjà.
+- **Error page**: `custom_error_page_html` (Optional) on
+  `ccp_load_balancer` and `ccp_application_gateway`, served instead of the
+  standard page on 502/503/504. Validated at plan time (non-empty, no NUL,
+  7 KiB UTF-8 max). Removing the attribute from the HCL sends
+  `custom_error_page_html: null` EXPLICITLY: an absent key would be read as
+  "unchanged" by the API and the diff would never converge. Leading and
+  trailing whitespace trimmed by the server (final newline of a heredoc or of
+  `file()`) does not create a diff.
+- **Customer certificate**: `acme_challenge = "custom"` + `tls_certificate_pem`
+  / `tls_private_key_pem` (Sensitive, write-only) on the listeners of
+  `ccp_load_balancer` (https) and on `ccp_appgw_listener`. Read only:
+  `tls_cert_not_after`, `tls_cert_names`, `tls_cert_issuer`. Changing the
+  certificate or the key performs an **in-place rotation** (`.../acme/retry`
+  on the LB side, `.../renew-cert` on the AppGW side): neither the listener
+  nor the load balancer is recreated. Consistency checked at plan time.
+- **Dynamic scale set targets**: `container_scale_set_id` /
+  `vm_scale_set_id` on the `backend` blocks of `ccp_load_balancer` and on
+  `ccp_appgw_target_group_member`. A single target is sent, never expanded
+  into instances: instances added later receive traffic without a new
+  apply. Exactly one target required at plan time (4 for an LB backend, 5
+  for an AppGW member; the API does not accept `target_ip` on an LB backend).
+- **Network** (Computed): `vpc_id`, `vpc_name`, `vnet_name`, `vnet_cidr` on
+  `ccp_load_balancer` (resource and data source); `vpc_name`, `vnet_name`,
+  `vnet_cidr` on `ccp_application_gateway` (resource and data source),
+  where `vpc_id` already existed.
 
-### Fixed — `ccp_load_balancer` : blocs `dynamic` encore inconnus
+### Fixed: `ccp_load_balancer`: `dynamic` blocks still unknown
 
-La validation du certificat et des cibles décodait la configuration dans des
-listes Go, qui ne savent pas porter un bloc inconnu : un `dynamic "backend"`
-sur une variable (`terraform validate`) ou sur des ressources créées dans le
-même apply échouait avec « Received unknown value ». Le décodage tolère
-désormais ces valeurs (validation et plan). `ModifyPlan` avait déjà le même
-défaut en mise à jour ; il est corrigé aussi.
+The validation of the certificate and of the targets decoded the
+configuration into Go lists, which cannot carry an unknown block: a
+`dynamic "backend"` over a variable (`terraform validate`) or over resources
+created in the same apply failed with "Received unknown value". Decoding now
+tolerates these values (validation and plan). `ModifyPlan` had the same
+defect on update; it is fixed too.
 
-### À savoir en montant de version
+### Upgrade notes
 
-- `custom_error_page_html` est `Optional` : la configuration fait foi. Une
-  page posée depuis la console sur un load balancer ou une application gateway
-  dont le HCL ne porte pas l'attribut sera **retirée** au prochain apply.
-  Ajoutez-la au HCL pour la garder.
-- Après un `terraform import`, le premier apply d'un listener `custom` refait
-  une rotation du certificat : le PEM n'est jamais rendu par l'API, il n'est
-  donc pas dans l'état importé.
+- `custom_error_page_html` is `Optional`: the configuration is authoritative.
+  A page set from the console on a load balancer or an application gateway
+  whose HCL does not carry the attribute will be **removed** at the next
+  apply. Add it to the HCL to keep it.
+- After a `terraform import`, the first apply of a `custom` listener rotates
+  the certificate again: the PEM is never returned by the API, so it is not
+  in the imported state.
 
 ## v6.6.4 (2026-09-06)
 
-### Fixed — le delai de provisionnement des bases suit la taille du cluster (#85)
+### Fixed: the database provisioning timeout follows the cluster size (#85)
 
-Les quatre ressources `ccp_db_*_instance` attendaient 10 minutes, quel que soit
-le nombre de replicas. Un cluster PostgreSQL HA a 3 replicas depasse cette
-duree : mesure a 14 min 40 s entre `dbaas_provision_start` et
-`dbaas_service_ready`, redispatch plateforme compris. Terraform rendait donc la
-main pres de cinq minutes avant l'aboutissement, sur un provisionnement qui se
-deroulait normalement.
+The four `ccp_db_*_instance` resources waited 10 minutes, whatever the
+number of replicas. An HA PostgreSQL cluster with 3 replicas exceeds that
+duration: measured at 14 min 40 s between `dbaas_provision_start` and
+`dbaas_service_ready`, platform redispatch included. Terraform therefore
+returned nearly five minutes before completion, on a provisioning that was
+running normally.
 
-L'instance partait en `tainted` — correctement conservee dans le state depuis
-la v6.6.2 — et le `apply` suivant la detruisait pour relancer un
-provisionnement voue au meme sort. Un cluster HA etait ainsi inapplicable, en
-boucle.
+The instance ended up `tainted` (correctly kept in the state since v6.6.2)
+and the next `apply` destroyed it to start a provisioning doomed to the same
+fate. An HA cluster was thus impossible to apply, in a loop.
 
-Le delai vaut desormais 15 minutes pour une instance seule, plus 10 minutes par
-replica supplementaire : 35 minutes pour un cluster a 3 replicas. La valeur
-reste large au regard des 14 min 40 s observees, pour absorber un redispatch.
+The timeout is now 15 minutes for a single instance, plus 10 minutes per
+additional replica: 35 minutes for a 3-replica cluster. The value stays
+generous compared to the 14 min 40 s observed, to absorb a redispatch.
 
-Aucun changement de schema.
+No schema change.
 
 ## v6.6.3 (2026-09-06)
 
-### Fixed — l'ecriture precoce du state ne perd plus l'intention du practitioner
+### Fixed: the early state write no longer loses the practitioner's intent
 
-Regression introduite par la v6.6.2. L'ecriture du state posee avant l'attente
-de provisionnement projetait la reponse de creation dans `plan` lui-meme,
-ecrasant ce que le practitioner avait demande par ce que le backend rapportait
-a cet instant. Le code plus bas relit `plan` pour decider des appels de suite :
-cette intention devait survivre.
+Regression introduced by v6.6.2. The state write placed before the
+provisioning wait projected the creation response into `plan` itself,
+overwriting what the practitioner had asked for with what the backend
+reported at that moment. The code further down reads `plan` again to decide
+on the follow-up calls: that intent had to survive.
 
-`ccp_vnet` en faisait les frais. L'isolation n'est pas acceptee par
-`POST /vnets` — elle demande un appel dedie a `/firewall/isolation` — et la
-decision de le passer lit `plan.Isolated`. La projection le remettait a `false`,
-la bascule ne partait jamais, et l'apply se terminait sur :
+`ccp_vnet` paid the price. Isolation is not accepted by `POST /vnets` (it
+needs a dedicated call to `/firewall/isolation`) and the decision to make it
+reads `plan.Isolated`. The projection reset it to `false`, the switch never
+happened, and the apply ended with:
 
     Error: Provider produced inconsistent result after apply
     .isolated: was cty.True, but now cty.False
 
-La projection travaille desormais sur une copie. `plan` reste intact, et
-l'intention avec lui.
+The projection now works on a copy. `plan` stays intact, and the intent
+with it.
 
-Les autres ressources ont ete auditees : `ccp_k8s_cluster` et
-`ccp_load_balancer` ecrivaient deja dans une variable distincte ;
-`ccp_container_instance` et `ccp_vm_instance` ne lisent `plan.PublicIPID` que
-via une projection qui ne le touche que s'il est `unknown`, puis le relisent
-depuis l'API. Aucune autre n'etait affectee.
+The other resources were audited: `ccp_k8s_cluster` and
+`ccp_load_balancer` already wrote into a separate variable;
+`ccp_container_instance` and `ccp_vm_instance` read `plan.PublicIPID` only
+through a projection that touches it only when it is `unknown`, then read it
+again from the API. No other one was affected.
 
-Un test de non-regression verifie que l'ecriture precedant l'attente ne vise
-jamais `plan` — verifie dans les deux sens en reintroduisant le defaut.
+A non-regression test checks that the write preceding the wait never targets
+`plan`, verified both ways by reintroducing the defect.
 
 ## v6.6.2 (2026-09-06)
 
-### Fixed — une creation echouee n'abandonne plus la ressource hors du state (#82)
+### Fixed: a failed creation no longer leaves the resource outside the state (#82)
 
-Quand un provisionnement asynchrone echouait APRES que l'API ait cree l'objet,
-le provider retournait l'erreur sans jamais ecrire l'ID dans le state.
-Terraform n'en gardait aucune trace : la ressource restait sur la plateforme,
-n'etait ni detruite ni replanifiee, et le `apply` suivant en creait une
-seconde. A chaque tentative, une ressource de plus etait abandonnee — et
-facturee.
+When an asynchronous provisioning failed AFTER the API had created the
+object, the provider returned the error without ever writing the ID into the
+state. Terraform kept no trace of it: the resource stayed on the platform,
+was neither destroyed nor planned again, and the next `apply` created a
+second one. Each attempt abandoned one more resource, and billed it.
 
-Le state est desormais ecrit des que l'objet distant existe, avant l'attente.
-Terraform conserve alors la ressource, la marque `tainted`, et la remplace au
-prochain apply — en detruisant d'abord celle qui est cassee. C'est le contrat
-Terraform pour les creations partielles : des que la ressource distante
-existe, son identifiant doit etre persiste, quitte a ce que le reste du state
-soit incomplet.
+The state is now written as soon as the remote object exists, before the
+wait. Terraform then keeps the resource, marks it `tainted`, and replaces it
+at the next apply, destroying the broken one first. This is the Terraform
+contract for partial creations: as soon as the remote resource exists, its
+identifier must be persisted, even if the rest of the state is incomplete.
 
-La reponse de creation est projetee dans le modele, et non le plan brut : un
-state contenant des valeurs `unknown` serait rejete par Terraform. Sur le
-chemin nominal rien ne change, la seconde ecriture ecrase la premiere avec
-l'etat final.
+The creation response is projected into the model, not the raw plan: a
+state containing `unknown` values would be rejected by Terraform. On the
+nominal path nothing changes, the second write overwrites the first with the
+final state.
 
-Quinze ressources sont corrigees : `ccp_application_gateway`,
+Fifteen resources are fixed: `ccp_application_gateway`,
 `ccp_block_volume`, `ccp_container_instance`, `ccp_db_ferretdb_instance`,
 `ccp_db_mysql_instance`, `ccp_db_pg_instance`, `ccp_db_valkey_instance`,
 `ccp_k8s_cluster`, `ccp_load_balancer`, `ccp_object_bucket`, `ccp_registry`,
-`ccp_vm_instance`, `ccp_vnet`, `ccp_vpc`, `ccp_vpn_gateway`. `ccp_dns_zone` et
-`ccp_email_domain` respectaient deja ce contrat.
+`ccp_vm_instance`, `ccp_vnet`, `ccp_vpc`, `ccp_vpn_gateway`. `ccp_dns_zone` and
+`ccp_email_domain` already honoured this contract.
 
-Aucun changement de schema : la mise a jour ne demande aucune modification de
-configuration.
+No schema change: the upgrade requires no configuration change.
 
 ## v6.6.1 (2026-09-06)
 
-### Fixed — `ccp_object_bucket` n'interroge plus un endpoint qu'il sait refuse (#72)
+### Fixed: `ccp_object_bucket` no longer queries an endpoint it knows is refused (#72)
 
-`Read` appelait `GET /v1/buckets/{id}/credentials` a chaque plan, refresh et
-apply. Avec une cle d'API de scope `write` l'appel est refuse par construction :
-`bucket:GetCredentials` delivre la master key S3 du tenant et figure dans le
-`Deny` de `ReadOnlyAll`, dont aucun attachement de role supplementaire ne sort.
+`Read` called `GET /v1/buckets/{id}/credentials` at every plan, refresh and
+apply. With an API key of scope `write` the call is refused by design:
+`bucket:GetCredentials` hands out the tenant's S3 master key and is in the
+`Deny` of `ReadOnlyAll`, which no additional role assignment escapes.
 
-Chaque execution produisait donc une requete vouee a l'echec et un
-avertissement que le practitioner ne pouvait pas lever, sur deux attributs qui,
-dans cette configuration, ne sont jamais renseignes donc jamais references.
+Every run therefore produced a request doomed to fail and a warning the
+practitioner could not clear, on two attributes which, in this
+configuration, are never populated and therefore never referenced.
 
-`Read` saute desormais l'appel lorsque `access_key` et `secret_key` sont deja
-nuls en etat — la signature d'un refus permanent, etabli a la creation. Les
-autres cas sont inchanges : des credentials en etat sont toujours rafraichis,
-donc une cle qui PERD la permission reste signalee, et une cle qui la gagne les
-repeuple au prochain create, import ou remplacement. Le message emis a la
-creation est conserve : c'est la qu'il informe utilement.
+`Read` now skips the call when `access_key` and `secret_key` are already
+null in state: the signature of a permanent refusal, established at
+creation. The other cases are unchanged: credentials in state are still
+refreshed, so a key that LOSES the permission is still reported, and a key
+that gains it repopulates them at the next create, import or replacement.
+The message emitted at creation is kept: that is where it is useful.
 
-Aucun changement de schema, aucune migration d'etat.
+No schema change, no state migration.
 
 ## v6.6.0 (2026-09-05)
 
-### Added — `ccp_bucket_key`, and object storage keys work again (#78)
+### Added: `ccp_bucket_key`, and object storage keys work again (#78)
 
 `ccp_object_storage_key` could no longer create anything: since IAM S3 v2
 (2026-05-09) the platform stopped issuing tenant-wide keys, and
@@ -939,7 +936,7 @@ Aucun changement de schema, aucune migration d'etat.
 for creation, whatever the configuration.
 
 `ccp_bucket_key` targets `POST /v1/buckets/{bucket_id}/keys` and takes the same
-arguments — `label`, `access_level`, `expires_in_days` — plus the `bucket_id`
+arguments (`label`, `access_level`, `expires_in_days`) plus the `bucket_id`
 it is scoped to. It also exports `s3_bucket_name`, which differs from the
 displayed name and is the one external tools expect (Terraform S3 backend,
 `aws` CLI, `boto3`).
@@ -957,16 +954,16 @@ Three API behaviours shaped the design, and each is worth knowing:
 
 - **The reveal endpoint is single-use.** `GET .../keys/{id}/credentials` marks
   the key as revealed and every later call returns 410. The provider never
-  calls it — not on refresh, not on import — and keeps what creation returned.
+  calls it (not on refresh, not on import) and keeps what creation returned.
   An imported key therefore leaves `secret_key` **null**, permanently.
 - **A revoked key still answers 200.** Deletion is two-phase: the first DELETE
   sets `revoked_at`, the second removes the record. A read treats a revoked key
   as gone, so a revocation made outside Terraform no longer passes unnoticed.
-- **`access_level` changes in place** — the API exposes a PATCH for that field
+- **`access_level` changes in place**: the API exposes a PATCH for that field
   alone, so tightening or widening a key does not rotate its secret. `label` and
   `expires_in_days` force replacement: the API has no route to change them.
 
-### Changed — the legacy resource says what to do instead
+### Changed: the legacy resource says what to do instead
 
 `ccp_object_storage_key` now refuses creation **at plan time**, naming its
 replacement and showing the equivalent configuration, rather than letting a raw
@@ -975,17 +972,17 @@ created before 2026-05-09, so their lifecycle stays manageable.
 
 ## v6.5.0 (2026-09-05)
 
-### Added — a scale set's members are readable, so it can sit behind a gateway (#75)
+### Added: a scale set's members are readable, so it can sit behind a gateway (#75)
 
 `data.ccp_container_scale_set` now exposes `containers`, and
 `data.ccp_vm_scale_set` exposes `vms`. Each entry carries `id`, `name`,
-`status` and `ip_address` — exactly what an Application Gateway target group
+`status` and `ip_address`: exactly what an Application Gateway target group
 member or a load balancer backend needs.
 
 Nothing changed server-side: `GET /v1/container-scale-sets/{id}` already
 returned `containers` and `GET /v1/vm-scale-sets/{id}` already returned `vms`.
 The provider was calling those endpoints and discarding the information, which
-left **no declarative path at all** between a scale set and a gateway —
+left **no declarative path at all** between a scale set and a gateway:
 `ccp_appgw_target_group_member` only accepts `container_id`, `vm_instance_id`
 or `target_ip`.
 
@@ -1012,14 +1009,14 @@ and is therefore not in this release.
 ⚠️ Looking a scale set up by `(name, region)` goes through the list endpoint,
 whose payload has no members. The provider re-reads the detail in that case, so
 the attribute does not depend on the *form* of the lookup. A member with no
-address keeps `ip_address = null`, never the empty string — a backend pointed at
+address keeps `ip_address = null`, never the empty string: a backend pointed at
 `""` would be accepted and unreachable.
 
-### Fixed — the docs described attributes the provider does not ship
+### Fixed: the docs described attributes the provider does not ship
 
 `ccp_container_scale_set` was documented with `replicas`, `min_replicas`,
 `max_replicas` and `current_replicas`, while the provider ships
-`desired_instances`, `min_instances`, `max_instances` — and nothing for the
+`desired_instances`, `min_instances`, `max_instances`, and nothing for the
 fourth. The page's example failed as written, on `Unsupported argument`.
 
 `ccp_vnet_firewall_rule` described `src_cidr` / `dst_cidr` and
@@ -1028,14 +1025,14 @@ fourth. The page's example failed as written, on `Unsupported argument`.
 page reached the API and was refused.
 
 A new test compares, for **every** resource and data source, the documented
-attributes against the schema actually shipped — obtained by instantiating the
+attributes against the schema actually shipped: obtained by instantiating the
 components, not by reading the source. It found seven more pages in drift;
 they are listed as explicit debt rather than guessed at, since the right wording
 requires knowing what each page meant to say.
 
 ## v6.4.0 (2026-09-05)
 
-### Fixed — catalogue plans are reachable again (#71)
+### Fixed: catalogue plans are reachable again (#71)
 
 `ccp_container_instance`, `ccp_vm_instance` and `ccp_load_balancer` froze the
 plan list in the provider schema:
@@ -1045,7 +1042,7 @@ Attribute plan value must be one of: ["nano" "micro" "small" "medium" "large" "x
 ```
 
 The error was raised **at schema validation, before any API call**, so no plan
-added to the platform catalogue was reachable without a provider release — the
+added to the platform catalogue was reachable without a provider release: the
 `c-*` (CPU, 1 GB per vCPU) and `m-*` (memory) families included, as well as
 `tiny`, `small-plus`, `medium-plus` and `xxxlarge` in the balanced family.
 
@@ -1058,14 +1055,14 @@ enumerates the valid keys for the tenant.
 
 ⚠️ **Checked on every resource that takes a plan, and the answer differs.**
 `ccp_vpn_gateway` and `ccp_bastion` **keep** their validator: the API itself
-freezes `("small","medium","large")` and refuses anything else with a 422 —
+freezes `("small","medium","large")` and refuses anything else with a 422:
 removing it there would only move an identical refusal from plan time to apply
 time, losing the early feedback. `ccp_k8s_node_pool`, `ccp_k8s_cluster`,
 `ccp_application_gateway` and the `ccp_db_*` family already carried none. The
 `tier` attributes of `ccp_k8s_cluster` and `ccp_dns_zone` (`dev`/`prod`) are a
 genuine two-value enum, not a catalogue, and keep theirs.
 
-### Fixed — `ccp_object_bucket` no longer returns an unknown value after apply (#72)
+### Fixed: `ccp_object_bucket` no longer returns an unknown value after apply (#72)
 
 With a `write`-scoped API key the resource failed **every** apply:
 
@@ -1076,14 +1073,14 @@ Error: Provider returned invalid result object after apply
 ```
 
 `GET /v1/buckets/{id}/credentials` hands out the tenant's S3 **master key**, so
-the platform denies it to `write` keys by design — an explicit Deny beats any
+the platform denies it to `write` keys by design: an explicit Deny beats any
 Allow, and attaching another role changes nothing. Facing that 403 the provider
 left `access_key` and `secret_key` **unknown**, which the protocol forbids.
 
 They are now **null**, which is the truth: this key cannot read them. The bucket
 is created and fully usable; only two optional attributes are empty. The
 warning also tells a permanent refusal (403) apart from a transient one
-(404/409) — "re-run once provisioning settles" was sending users chasing a
+(404/409): "re-run once provisioning settles" was sending users chasing a
 latency that does not exist.
 
 `docs/resources/object_bucket.md` did not document those two attributes at all;
@@ -1092,7 +1089,7 @@ credentials rather than handing the master key to a configuration.
 
 ## v6.3.1 (2026-09-04)
 
-### Changed — an isolated subnet no longer refuses a startup script (#67)
+### Changed: an isolated subnet no longer refuses a startup script (#67)
 
 `snatvalidator` raised a **hard plan-time error** as soon as a
 `ccp_vm_instance`, `ccp_container_instance`, `ccp_vm_scale_set` or
@@ -1101,7 +1098,7 @@ credentials rather than handing the master key to a configuration.
 change:
 
 - An isolated subnet is a supported configuration, not a mistake. The check
-  never looked at the script — a `user_data` that writes a file, creates a user
+  never looked at the script: a `user_data` that writes a file, creates a user
   or starts software already present in the image needs no internet at all, and
   was refused anyway, with no escape hatch.
 - The check **failed open**: it returns silently on any lookup error, so the
@@ -1118,13 +1115,13 @@ Documented on `ccp_vnet.snat`, where the behaviour had never been written down.
 
 ## v6.3.0 (2026-09-04)
 
-### Added — private DNS (`ccp_dns_zone`, `ccp_dns_record`, #65)
+### Added: private DNS (`ccp_dns_zone`, `ccp_dns_record`, #65)
 
-A DNS zone answered **only inside the customer's own private network** — never
-published to the internet — and the records in it. The machines of the network
+A DNS zone answered **only inside the customer's own private network**: never
+published to the internet, and the records in it. The machines of the network
 receive its name server automatically, at their creation.
 
-- `ccp_dns_zone` — `name` and `vpc_id` (Required, ForceNew), `tier`
+- `ccp_dns_zone`: `name` and `vpc_id` (Required, ForceNew), `tier`
   (`dev`/`prod`, default `dev`, ForceNew), `default_ttl` and `dnssec_enabled`
   (ForceNew). Computed: `status`, `region`, `record_sets_count`,
   `error_message`, `resolver_addresses`, `resolver_endpoints`, `resolver_tier`,
@@ -1132,7 +1129,7 @@ receive its name server automatically, at their creation.
   `ownership_challenge`. Create polls until the zone is answered; delete polls
   until it is really gone, because the name server of the network goes with the
   last zone.
-- `ccp_dns_record` — `zone_id`, `name` and `type` (Required, ForceNew, no `NS`),
+- `ccp_dns_record`: `zone_id`, `name` and `type` (Required, ForceNew, no `NS`),
   `records` (Required **Set**), `ttl` (default 3600, changed in place).
   Computed: `fqdn`, `is_system_managed`. Imported by
   `<zone_id>/<name>/<type>`.
@@ -1152,16 +1149,16 @@ resources:
   a later apply checks the proof and waits. An internal suffix has nothing to
   prove and goes straight through.
 
-### Added — hosted email (`ccp_email_domain`, `ccp_email_account`, `ccp_email_alias`, #63)
+### Added: hosted email (`ccp_email_domain`, `ccp_email_account`, `ccp_email_alias`, #63)
 
-- `ccp_email_domain` — `name` (Required, ForceNew) and `wait_for_verification`.
+- `ccp_email_domain`: `name` (Required, ForceNew) and `wait_for_verification`.
   Computed: `status`, `verified_at`, `dkim_generated_at`, `externally_managed`,
   `accounts_count`, `aliases_count`, `verification`, `dns_records` and
   `client_config`. A domain is created **on hold**: `verification` carries the
   record that blocks activation, and `dns_records` the `MX`, SPF, DKIM and DMARC
   lines expected in the public zone, each with the state observed there.
-- `ccp_email_account` — `address` (Required, ForceNew) and `password` (Required,
-  Sensitive, **write only** — changing it resets the mailbox password). Optional
+- `ccp_email_account`: `address` (Required, ForceNew) and `password` (Required,
+  Sensitive, **write only**: changing it resets the mailbox password). Optional
   `quota_gb`, `enabled`, `enable_imap`, `enable_pop`, `comment`,
   `displayed_name`, `forward_enabled`, `forward_destination`, `forward_keep`.
   All of them are `Optional + Computed`: the platform's update route reads an
@@ -1171,14 +1168,14 @@ resources:
   Computed: `quota_bytes` (the billing basis), `usage_bytes`,
   `usage_updated_at`, `is_system_managed`, `send_as_any_address`,
   `send_as_pending`, `client_config`.
-- `ccp_email_alias` — `address` (Required, ForceNew) and `destinations`
+- `ccp_email_alias`: `address` (Required, ForceNew) and `destinations`
   (Required list), `wildcard`, `comment`. Declaring `*@domain` with
   `wildcard = false` is rejected at plan time: the two would be read
   differently by the platform and by the mail server.
 - Data sources `ccp_email_domain`, `ccp_email_domains`, `ccp_email_accounts`
   and `ccp_email_aliases`. No password appears in any of them.
 
-### Changed — isolated networks are documented, not refused (#64)
+### Changed: isolated networks are documented, not refused (#64)
 
 Since the platform preloads node images and serves name resolution from inside
 the network, a `ccp_k8s_cluster` runs in an **isolated** subnet. The provider
@@ -1193,22 +1190,22 @@ way.
   what it rules out (`apiserver_public_ip_id`, `ingress_public_ip_id`,
   `ingress_controller_scope = "external"`).
 
-### Changed — version pins in examples and docs
+### Changed: version pins in examples and docs
 
 All HCL examples, `README.md` and `docs/index.md` moved from `~> 5.0` to
 `~> 6.3`. They had been left behind by the `v6.x` releases, so a copy-pasted
 snippet pinned users to a line that does not contain these resources.
 
-### Added — resource scheduler (`ccp_schedule`)
+### Added: resource scheduler (`ccp_schedule`)
 
 New `ccp_schedule` resource (and `ccp_schedule` data source) to define recurring
 start/stop windows for a resource (VM, container, VM/container scale set, CCKS
 node pool, or managed database instance). The target is powered off during the
-weekly OFF windows and powered back on outside them — data and persistent storage
+weekly OFF windows and powered back on outside them: data and persistent storage
 are preserved (the resource is stopped, not destroyed).
 
 - Polymorphic target via `resource_type` + `resource_id` (both ForceNew).
-- `windows` — required list of weekly OFF intervals
+- `windows`: required list of weekly OFF intervals
   `{ start_day, start_hour, end_day, end_hour }` (day `0`=Monday..`6`, whole
   hours `0..24`, wrap-around across Sunday→Monday supported).
 - `timezone` (default `Europe/Paris`) and `enabled` (default `true`).
@@ -1222,7 +1219,7 @@ Additive, non-breaking. Released in v6.3.0.
 
 ## v5.5.0
 
-### Added — disk sizing (`disk_gb` / `storage_gb`, #577)
+### Added: disk sizing (`disk_gb` / `storage_gb`, #577)
 
 Explicit disk sizing on create, plus grow-only in-place resize where the API
 exposes a dedicated `resize-disk` endpoint:
@@ -1234,18 +1231,18 @@ exposes a dedicated `resize-disk` endpoint:
   equivalent) without recreating the resource. Shrinking is rejected by the
   provider with a diagnostic (the API and the underlying block storage do
   not support safe shrinking).
-- `ccp_registry.storage_gb` (new attribute, Optional + Computed) — the
+- `ccp_registry.storage_gb` (new attribute, Optional + Computed): the
   provisioned storage quota, distinct from the existing read-only
   `storage_used_gb` (actual blob usage). Mutable in place via
   `POST /v1/registries/{id}/resize-disk`, same grow-only semantics.
 - `ccp_container_scale_set.disk_gb`, `ccp_vm_scale_set.disk_gb`,
   `ccp_k8s_node_pool.disk_gb`, and `ccp_k8s_cluster.initial_pool.disk_gb`
-  (all new, Optional [+ Computed where the API echoes a value]) — no
+  (all new, Optional [+ Computed where the API echoes a value]): no
   dedicated resize endpoint exists for scale sets or node pools, so changing
   these forces replacement (ForceNew), consistent with how `plan`/`template`
   are already handled on those resources.
 
-Fully additive and backward-compatible — omitting the new attributes
+Fully additive and backward-compatible: omitting the new attributes
 preserves the exact prior behavior (plan-derived default disk size).
 
 ```hcl
@@ -1262,20 +1259,20 @@ resource "ccp_vm_instance" "app" {
 
 ## v5.2.0
 
-### Added — per-pool Kubernetes version (`k8s_version` on node pools)
+### Added: per-pool Kubernetes version (`k8s_version` on node pools)
 
 Worker node pools can now pin their own Kubernetes version, independent of the
 cluster control-plane version (`ccp_k8s_cluster.k8s_version`). Two surfaces:
 
-- `ccp_k8s_node_pool` gains a `k8s_version` attribute — **Optional + Computed**
+- `ccp_k8s_node_pool` gains a `k8s_version` attribute: **Optional + Computed**
   (omit it to inherit the control-plane version; the effective version is read
-  back into state, staying null when the pool inherits). It is **mutable** —
+  back into state, staying null when the pool inherits). It is **mutable**:
   changing it triggers a rolling upgrade of the pool's nodes (**NOT** ForceNew).
 - `ccp_k8s_cluster.initial_pool` gains an optional `k8s_version` so the initial
   pool can pin a worker version at create (and adjust it in place).
 
 The worker version must be `<=` the cluster control-plane version (the API
-returns `422` otherwise). Additive, non-breaking — existing pools keep
+returns `422` otherwise). Additive, non-breaking: existing pools keep
 inheriting the control-plane version.
 
 ```hcl
@@ -1294,12 +1291,12 @@ Client structs (`K8sNodePool`, `K8sNodePoolCreateRequest`,
 
 ## v5.1.0
 
-### Added — `ccp_k8s_cluster.os_image` (node OS family)
+### Added: `ccp_k8s_cluster.os_image` (node OS family)
 
 The `ccp_k8s_cluster` resource gains an `os_image` attribute selecting the
 operating-system family for the cluster nodes. Allowed values: `flatcar`
 (default), `ubuntu`, `rocky9`. The attribute is **Optional + Computed +
-ForceNew** — omit it to let the platform default to `flatcar` (the value is
+ForceNew**: omit it to let the platform default to `flatcar` (the value is
 read back into state), and changing it recreates the cluster (the node OS
 cannot be swapped in place).
 
@@ -1320,16 +1317,16 @@ family slug: `flatcar`, `ubuntu`, `rocky9`) on each template item.
 
 Backend contract (`POST /v1/k8s/clusters` `os_image`, cluster GET/list
 `os_image`, `GET /v1/k8s/templates` item `os`) is already live. Additive and
-non-breaking — existing configurations keep running on `flatcar`. GitHub
+non-breaking: existing configurations keep running on `flatcar`. GitHub
 issue #460.
 
 ## v5.0.0
 
-### Removed (BREAKING) — `ccp_windows_instance`
+### Removed (BREAKING): `ccp_windows_instance`
 
 The `ccp_windows_instance` resource is **removed**. It targeted the legacy
 `/v1/windows-instances` API (the dockur-based Windows stack), which no longer
-exists on the platform — Windows VMs are now native QEMU VMs managed through
+exists on the platform: Windows VMs are now native QEMU VMs managed through
 `ccp_vm_instance` (and `ccp_vm_scale_set`).
 
 **Migration:** replace any `ccp_windows_instance` block with a `ccp_vm_instance`
@@ -1348,12 +1345,12 @@ resource "ccp_vm_instance" "win" {
 }
 ```
 
-### Added — Windows support on `ccp_vm_instance` / `ccp_vm_scale_set`
+### Added: Windows support on `ccp_vm_instance` / `ccp_vm_scale_set`
 
 - `windows_license_consent` (Optional, Bool, Forces new resource): acknowledge
   that CETIC Cloud provides no Windows license. **Required `true`** when the
   template is a Windows system image (`win-*`) or a custom template captured
-  from a Windows VM — the API returns HTTP 422 otherwise. Windows instances
+  from a Windows VM: the API returns HTTP 422 otherwise. Windows instances
   also require a `medium`+ plan and a strong administrator password (≥ 12 chars,
   ≥ 3 of: lowercase, uppercase, digit, symbol).
 - `os_family` (Computed, String): `linux` or `windows`, derived from the
@@ -1368,74 +1365,74 @@ resource "ccp_vm_instance" "win" {
 
 ## v4.10.1
 
-### Fixed — `ccp_vpn_gateway` : le Create n'attendait pas l'état `active`
+### Fixed: `ccp_vpn_gateway`: Create did not wait for the `active` state
 
-Le `Create` de `ccp_vpn_gateway` poll désormais jusqu'à ce que la passerelle
-atteigne `active` avant de rendre la main (puis re-fetch l'enregistrement). Il
-rendait jusqu'ici la main en `provisioning`, ce qui provoquait deux problèmes :
+The `Create` of `ccp_vpn_gateway` now polls until the gateway reaches
+`active` before returning (then re-fetches the record). Until now it
+returned while still `provisioning`, which caused two problems:
 
-1. les `ccp_vpn_peer` dépendants partaient trop tôt et étaient rejetés en
-   `409 — La gateway VPN n'est pas encore prête` ;
-2. les attributs calculés `endpoint_host` / `endpoint_port` / `public_key` /
-   `public_ip_address` (peuplés seulement en fin de provisioning) restaient
-   nuls dans le state après le premier apply.
+1. the dependent `ccp_vpn_peer` resources started too early and were
+   rejected with `409: La gateway VPN n'est pas encore prête`;
+2. the computed attributes `endpoint_host` / `endpoint_port` / `public_key` /
+   `public_ip_address` (populated only at the end of provisioning) stayed
+   null in the state after the first apply.
 
-Décision de poll isolée dans une fonction pure `classifyGatewayProvision`,
-couverte par un test unitaire. Timeout de provisioning : 10 min.
+The polling decision is isolated in a pure function `classifyGatewayProvision`,
+covered by a unit test. Provisioning timeout: 10 min.
 
 ## v4.10.0
 
-### Added — ressource `ccp_windows_instance`
+### Added: `ccp_windows_instance` resource
 
-Ajout de la ressource `ccp_windows_instance` (instances Windows via dockur,
-consentement de licence obligatoire). Comme l'API Windows n'expose aucun
-endpoint PATCH, tous les attributs utilisateur sont `ForceNew`. L'attribut
-`license_consent` doit valoir `true` (CETIC Cloud ne fournit aucune licence
-Windows) — sinon le `ModifyPlan` rejette le plan dès la phase de planification.
+Adds the `ccp_windows_instance` resource (Windows instances via dockur,
+mandatory licence consent). Since the Windows API exposes no PATCH
+endpoint, every user attribute is `ForceNew`. The `license_consent`
+attribute must be `true` (CETIC Cloud provides no Windows licence);
+otherwise `ModifyPlan` rejects the plan at planning time.
 
-### Fixed — `ccp_vpc` : `terraform destroy` échouait sur un 409 transitoire « contient des VNets »
+### Fixed: `ccp_vpc`: `terraform destroy` failed on a transient 409 "contains VNets"
 
-Le `Delete` de `ccp_vpc` réessaie désormais l'appel `DELETE /v1/vpcs/{id}`
-tant qu'il reçoit un `409 Conflict` « Le VPC contient des VNets ». Lors d'un
-`terraform destroy`, chaque VNet enfant quitte la liste du VPC (404) dès qu'il
-passe en `deleting`, mais le teardown backend (détach NIC NAT GW + IPAM + zone
-SDN) qui lève la précondition « has vnets » côté VPC se termine un peu après —
-le `DELETE` du VPC tombait alors en erreur dure et imposait de relancer le
-destroy à la main. Le DELETE est maintenant retenté jusqu'à 120 s ; un 409 qui
-survit à ce budget (enfant réellement bloqué) est remonté verbatim, donc
-toujours actionnable.
+The `Delete` of `ccp_vpc` now retries the `DELETE /v1/vpcs/{id}` call as
+long as it receives a `409 Conflict` "Le VPC contient des VNets". During a
+`terraform destroy`, each child VNet leaves the VPC list (404) as soon as it
+moves to `deleting`, but the backend teardown (NAT GW NIC detach + IPAM + SDN
+zone) that lifts the "has vnets" precondition on the VPC side finishes a
+little later: the VPC `DELETE` then failed hard and forced a manual rerun of
+the destroy. The DELETE is now retried for up to 120 s; a 409 that outlives
+this budget (child really stuck) is surfaced verbatim, so it stays
+actionable.
 
-## [4.2.1] — unreleased
+## [4.2.1]: unreleased
 
-### Added — header `X-CCP-Client: terraform` sur toutes les requêtes API
+### Added: `X-CCP-Client: terraform` header on every API request
 
-Toutes les requêtes HTTP émises par le provider portent désormais le header
-`X-CCP-Client: terraform`. La plateforme l'utilise pour classer l'origine des
-actions dans son journal d'activité de façon **déterministe** (jusqu'ici le
-backend devait deviner via le User-Agent `terraform-provider-ccp/*`, qui
-reste envoyé en complément).
+Every HTTP request sent by the provider now carries the
+`X-CCP-Client: terraform` header. The platform uses it to classify the
+origin of actions in its activity log **deterministically** (until now the
+backend had to guess from the `terraform-provider-ccp/*` User-Agent, which
+is still sent as well).
 
-## [4.2.0] — 2026-06-02
+## [4.2.0]: 2026-06-02
 
-### Added — `ccp_public_ip` data source can now look up an IP by `label`
+### Added: `ccp_public_ip` data source can now look up an IP by `label`
 
 The `ccp_public_ip` data source can now look up an IP by `label` (in addition
 to `id` / `ip_address`). Provide exactly one of the three. Ambiguous labels
 (matching more than one public IP) raise an explicit error directing you to use
 `id` or `ip_address` instead.
 
-## [4.1.4] — 2026-06-02
+## [4.1.4]: 2026-06-02
 
-### Fixed — AppGW : les Read utilisaient des endpoints GET inexistants (HTTP 405)
+### Fixed: AppGW: Read used non-existent GET endpoints (HTTP 405)
 
-The API only exposes **list** endpoints for AppGW sub-resources — there is no
+The API only exposes **list** endpoints for AppGW sub-resources: there is no
 single-entity GET. Three client functions called non-existent endpoints, breaking
 `terraform plan`/`refresh` as soon as the resources existed in state:
 
 - `GetAppGWTargetGroup` called `GET /target-groups/{id}` → **405**. Now lists and
   filters client-side (same pattern as listeners).
 - `ListAppGWTargetGroupMembers` called `GET /target-groups/{id}/members` (does not
-  exist). Members are embedded in the target-group list response — now resolved
+  exist). Members are embedded in the target-group list response, now resolved
   from there.
 - `GetAppGWRoute` called `GET /routes/{id}` → **405**. Now lists and filters.
 
@@ -1446,9 +1443,9 @@ single-entity GET. Three client functions called non-existent endpoints, breakin
   taint the member to force a replace. Tracked for a follow-up (either API endpoint
   or RequiresReplace on those attributes).
 
-## [4.1.3] — 2026-06-02
+## [4.1.3]: 2026-06-02
 
-### Fixed — `ccp_appgw_target_group_member` : "Provider produced inconsistent result after apply" (.target_group_id)
+### Fixed: `ccp_appgw_target_group_member`: "Provider produced inconsistent result after apply" (.target_group_id)
 
 - Same class of bug as v4.1.2 (vpc_id), on the member resource: the API response
   (`AppgwTargetGroupMemberResponse`) does **not** include `target_group_id`, and the
@@ -1458,26 +1455,26 @@ single-entity GET. Three client functions called non-existent endpoints, breakin
 - With this fix, the full AppGW chain (gateway → listeners → target groups → members
   → routes) applies cleanly end-to-end.
 
-## [4.1.2] — 2026-06-02
+## [4.1.2]: 2026-06-02
 
-### Fixed — `ccp_application_gateway` : "Provider produced inconsistent result after apply" (.vpc_id)
+### Fixed: `ccp_application_gateway`: "Provider produced inconsistent result after apply" (.vpc_id)
 
 - The platform API response (`AppGwResponse`) does **not** include `vpc_id`. The provider
   unconditionally mapped that (absent) field onto the Terraform state, overwriting the
-  configured value with an empty string — every `terraform apply` creating a gateway
+  configured value with an empty string: every `terraform apply` creating a gateway
   failed with *Provider produced inconsistent result after apply: .vpc_id was X, but now ""*
   (the gateway itself WAS created server-side).
 - `applyToModel` now preserves the configured/known `vpc_id` when the API omits it.
 - Test fixtures no longer fake a `vpc_id` in API responses (they now mirror the real
   contract), and a regression test covers the preserve-on-omit behaviour.
 
-## [4.1.1] — 2026-06-02
+## [4.1.1]: 2026-06-02
 
-### Fixed — `ccp_application_gateway.plan` : validation client-side supprimée
+### Fixed: `ccp_application_gateway.plan`: client-side validation removed
 
 - The hardcoded `OneOf("small", "medium", "large")` validator on
   `ccp_application_gateway.plan` rejected every plan key the live API
-  actually accepts (`appgw-small`, `appgw-medium`, `appgw-large` — DB-driven
+  actually accepts (`appgw-small`, `appgw-medium`, `appgw-large`: DB-driven
   via `compute_plans`, kind=`appgw`). Net effect: **no application gateway
   could be created through Terraform at all** (client-side validation and
   server-side validation had an empty intersection).
@@ -1487,12 +1484,12 @@ single-entity GET. Three client functions called non-existent endpoints, breakin
   containers / VMs since platform v1.7.0).
 - Docs + example updated to use the canonical `appgw-*` keys.
 
-## [4.1.0] — 2026-06-01
+## [4.1.0]: 2026-06-01
 
-### Added — `ccp_public_ip` label + description
+### Added: `ccp_public_ip` label + description
 
 - **`ccp_public_ip.label`** (Optional, max 100 chars) and
-  **`ccp_public_ip.description`** (Optional) — client-facing annotations,
+  **`ccp_public_ip.description`** (Optional): client-facing annotations,
   mutable in-place via the backend PATCH endpoint (no detach / no replace).
 - The `ccp_public_ip` **data source** now exposes `label` and `description`.
 - Docs: allocating several IPs at once is done with Terraform's native
@@ -1500,7 +1497,7 @@ single-entity GET. Three client functions called non-existent endpoints, breakin
   --quantity`) and the `network/public-ip` module (variable `quantity`)
   wrap the same capability.
 
-### Added — Let's Encrypt (ACME) on `ccp_load_balancer` + `ccp_appgw_listener`
+### Added: Let's Encrypt (ACME) on `ccp_load_balancer` + `ccp_appgw_listener`
 
 - `ccp_load_balancer` listeners now support `protocol = "https"` with
   automatic Let's Encrypt certificates: `domain`, `acme_challenge`
@@ -1508,40 +1505,40 @@ single-entity GET. Three client functions called non-existent endpoints, breakin
   (sensitive), plus `health_check_enabled` / `health_check_path` and the
   computed `acme_status` / `acme_last_error`.
 - `ccp_appgw_listener` now supports `acme_challenge`, `acme_dns_provider`,
-  `acme_dns_credentials` (sensitive) — without `acme_challenge` the backend
+  `acme_dns_credentials` (sensitive), without `acme_challenge` the backend
   never issues a certificate.
-- New data source **`ccp_acme_dns_providers`** — catalog of supported
+- New data source **`ccp_acme_dns_providers`**: catalog of supported
   DNS-01 providers and their credential fields.
 
-### Fixed — `ccp_load_balancer` / `ccp_appgw_listener` schema corrections
+### Fixed: `ccp_load_balancer` / `ccp_appgw_listener` schema corrections
 
 The previous listener implementations were **non-functional** (they called
 endpoints that do not exist and sent fields the API ignores), so these
 corrections are shipped as fixes rather than a major bump:
 
 - LB listeners are now sent in the initial `POST /v1/load-balancers` call
-  (the API does not support adding listeners afterwards — any listener
+  (the API does not support adding listeners afterwards: any listener
   change now forces LB replacement). Backends remain reconcilable in-place.
 - LB listener fields renamed/aligned: `frontend_port` → `listen_port`,
   algorithm values are `roundrobin` | `leastconn` | `source`.
 - **Removed** `ccp_load_balancer` `listener.name` and `backend.scale_set_id`
   (never existed backend-side).
 - **Removed** `ccp_appgw_listener.custom_domain` (silently ignored by the
-  API — use `acme_challenge = "dns01"` for customer-owned domains).
+  API: use `acme_challenge = "dns01"` for customer-owned domains).
 
-## [0.22.0] — 2026-05-26
+## [0.22.0]: 2026-05-26
 
-### Added — `ccp_k8s_cluster` data source
+### Added: `ccp_k8s_cluster` data source
 
-- **`data "ccp_k8s_cluster"`** — new data source to look up an existing
+- **`data "ccp_k8s_cluster"`**: new data source to look up an existing
   CETIC Cloud Kubernetes (CCKS) cluster by `id` or by the unique
   `(name, region)` pair. Backfills the missing read-side counterpart of
   the `ccp_k8s_cluster` resource (every other resource in the provider
   already had one).
 - Exposes every Computed field of the resource counterpart, including
   the v0.21.0 additions:
-  - `tier` — `dev` / `prod` HA topology selector.
-  - `proxy_secondary_vmid`, `proxy_secondary_node`, `proxy_vip_vnet` —
+  - `tier`: `dev` / `prod` HA topology selector.
+  - `proxy_secondary_vmid`, `proxy_secondary_node`, `proxy_vip_vnet`:
     read-only HA proxy fields (null for `tier = "dev"`).
 - Lookup discriminator semantics match the rest of the provider:
   exactly one of `id` xor `(name + region)` must be set; conflicting
@@ -1558,28 +1555,28 @@ corrections are shipped as fixes rather than a major bump:
 
 ### Backend dependency
 
-- No new CCP API dependency — the data source reuses
+- No new CCP API dependency: the data source reuses
   `GET /v1/k8s/clusters` and `GET /v1/k8s/clusters/{id}`, both already
   consumed by the resource. Backward-compatible with any CCP API
   version that already supports the resource.
 
-## [0.21.0] — 2026-05-26
+## [0.21.0]: 2026-05-26
 
-### Added — CCKS HA tier (`dev` / `prod`)
+### Added: CCKS HA tier (`dev` / `prod`)
 
-- **`ccp_k8s_cluster.tier`** — new Optional+Computed attribute (default
+- **`ccp_k8s_cluster.tier`**: new Optional+Computed attribute (default
   `"dev"`) controlling the topology of the apiserver frontend:
-  - `dev` — single frontend (SPOF acceptable in dev/staging — current
+  - `dev`: single frontend (SPOF acceptable in dev/staging: current
     behaviour, preserved as the default for backward compatibility).
-  - `prod` — 2 frontends (primary + secondary) with a floating address,
+  - `prod`: 2 frontends (primary + secondary) with a floating address,
     providing HA at the frontend layer.
 
-  Validators enforce `OneOf("dev", "prod")`. The attribute is immutable —
+  Validators enforce `OneOf("dev", "prod")`. The attribute is immutable:
   changing the tier carries `RequiresReplace()` because the frontend
   topology is baked at provision time on the backend.
-- **`ccp_k8s_cluster.proxy_secondary_vmid`** / **`proxy_secondary_node`** —
+- **`ccp_k8s_cluster.proxy_secondary_vmid`** / **`proxy_secondary_node`**:
   new Computed (read-only) attributes (removed in v7.0.0).
-- **`ccp_k8s_cluster.proxy_vip_vnet`** — new Computed (read-only) String
+- **`ccp_k8s_cluster.proxy_vip_vnet`**: new Computed (read-only) String
   attribute exposing the floating address shared between the two
   frontends. Null for `tier = "dev"`.
 
@@ -1594,23 +1591,23 @@ corrections are shipped as fixes rather than a major bump:
 - Requires CCP API ≥ v2.6.9 (`tenant_k8s_clusters.tier` SAEnum +
   `proxy_secondary_*` + `proxy_vip_vnet` exposed on `GET /v1/k8s/clusters/{id}`).
 
-## [0.20.0] — 2026-05-23
+## [0.20.0]: 2026-05-23
 
-### Added — SSH key scope (visibility levels)
+### Added: SSH key scope (visibility levels)
 
-- **`ccp_ssh_key.scope`** — new Optional+Computed attribute (default
+- **`ccp_ssh_key.scope`**: new Optional+Computed attribute (default
   `"user"`) controlling who can see an SSH key once it is registered:
-  - `user` — visible only to its creator, survives org switches.
+  - `user`: visible only to its creator, survives org switches.
     Any organisation member can create.
-  - `org` — visible inside the currently active organization only.
+  - `org`: visible inside the currently active organization only.
     Org `admin`+ or `owner` required to create.
-  - `tenant` — visible across every org of the tenant and every invited
+  - `tenant`: visible across every org of the tenant and every invited
     member. Tenant `owner` only.
 
   Validators enforce `OneOf("user", "org", "tenant")`. The attribute is
-  immutable — changing the scope carries `RequiresReplace()` because the
+  immutable: changing the scope carries `RequiresReplace()` because the
   CETIC Cloud API has no PATCH endpoint for SSH keys.
-- **`ccp_ssh_key.created_by_tenant_id`** — new Computed (read-only)
+- **`ccp_ssh_key.created_by_tenant_id`**: new Computed (read-only)
   attribute exposing the UUID of the tenant the key was created from.
   Null on legacy keys predating the scoping migration.
 
@@ -1622,7 +1619,7 @@ corrections are shipped as fixes rather than a major bump:
 - `internal/client/types.go::SSHKey` gains `Scope string` and
   `CreatedByTenantID string` fields with `omitempty` JSON tags;
   `SSHKeyCreateRequest` gains an optional `Scope string` (omitted when
-  empty so the API default applies — keeps the wire format backwards
+  empty so the API default applies: keeps the wire format backwards
   compatible).
 
 ### Notes
@@ -1630,17 +1627,17 @@ corrections are shipped as fixes rather than a major bump:
 - Pairs with the backend migration that adds
   `ssh_keys.scope ENUM('user','org','tenant') NOT NULL DEFAULT 'user'`
   and `ssh_keys.created_by_tenant_id UUID NULL`.
-- Backward-compatible — existing HCL with no `scope` declaration keeps
+- Backward-compatible: existing HCL with no `scope` declaration keeps
   working: Terraform materialises the default `"user"` into state on
   the next apply. No drift, no destroy/recreate of existing keys.
 - The TF Modules repo will bump its provider constraint to `>= 0.20.0`
   in its next release.
 
-## [0.19.0] — 2026-05-21
+## [0.19.0]: 2026-05-21
 
-### Added — AppGW route `strip_prefix`
+### Added: AppGW route `strip_prefix`
 
-- **`ccp_appgw_route.strip_prefix`** — new Optional+Computed attribute
+- **`ccp_appgw_route.strip_prefix`**: new Optional+Computed attribute
   (default `false`). When `true` and `path_match` is non-empty in
   `prefix`/`exact` mode, the gateway strips the `path_match` prefix from
   the request URL before forwarding to the backend. E.g. with
@@ -1667,22 +1664,22 @@ corrections are shipped as fixes rather than a major bump:
   schema of `modules/managed/application-gateway` and
   `modules/exposure/web-app-with-appgw`.
 
-## [0.18.0] — 2026-05-20
+## [0.18.0]: 2026-05-20
 
-### Added — Load Balancer plan tiers
+### Added: Load Balancer plan tiers
 
-- **`ccp_load_balancer.plan`** — new Optional+Computed attribute (default
+- **`ccp_load_balancer.plan`**: new Optional+Computed attribute (default
   `"small"`) that controls the capacity of the LB instance pair. Three
   tiers are exposed by the platform's pricing families v3:
-  - `small`  — 1 vCPU / 512 MB —  4.99 €/month (default, current behaviour)
-  - `medium` — 2 vCPU /   1 GB — 11.99 €/month
-  - `large`  — 4 vCPU /   2 GB — 27.99 €/month
+  - `small`: 1 vCPU / 512 MB: 4.99 €/month (default, current behaviour)
+  - `medium`: 2 vCPU /   1 GB: 11.99 €/month
+  - `large`: 4 vCPU /   2 GB: 27.99 €/month
 
   Validators enforce `OneOf("small", "medium", "large")`. The attribute is
-  immutable — changing the plan carries `RequiresReplace()` since the
+  immutable: changing the plan carries `RequiresReplace()` since the
   platform does not support in-place resizing of the LB pair (would
   require a rebuild). Existing load balancers with no explicit `plan`
-  in HCL continue to default to `small`, matching the API default — no
+  in HCL continue to default to `small`, matching the API default: no
   drift, no breaking change.
 
 ### Changed
@@ -1703,39 +1700,39 @@ corrections are shipped as fixes rather than a major bump:
   surfaces a new `plan` variable on `modules/exposure/load-balancer`
   (cf. modules `v0.12.0`).
 
-## [0.17.0] — 2026-05-17
+## [0.17.0]: 2026-05-17
 
-### Added — Support plans
+### Added: Support plans
 
-- **`ccp_support_subscription`** resource — singleton-per-tenant
+- **`ccp_support_subscription`** resource: singleton-per-tenant
   managing the current support plan (Create = `POST /v1/support/subscribe`,
   Delete = `POST /v1/support/unsubscribe` which downgrades to the
   baseline). Read reflects whatever subscription is currently active
   on the tenant. Cf. CCP backend wave C6.
-- **`ccp_support_plan`** data source — exposes `display_name`,
+- **`ccp_support_plan`** data source: exposes `display_name`,
   `price_eur_month{,_cents}`, `sla_first_response_hours`,
   `sla_resolution_hours`, `max_priority`, `channels`, `is_default`,
   `is_active`, `features` for any of the published plans.
 
-## [0.16.0] — 2026-05-16
+## [0.16.0]: 2026-05-16
 
-### Added — Billing v2
+### Added: Billing v2
 
 - `ccp_pricing` data source for the live tariff catalog (`compute_plans`,
-  `db_plans`, public IPs, storage, network egress, …) — single round-trip,
+  `db_plans`, public IPs, storage, network egress, …): single round-trip,
   no hard-coded prices in HCL.
 - `ccp_promo_codes_available` data source listing promo codes the caller
   is eligible for.
-- `ccp_budget` resource — monthly cap in cents + alert thresholds + hard
+- `ccp_budget` resource: monthly cap in cents + alert thresholds + hard
   stop at 100%.
-- `ccp_commit` resource — yearly / monthly engagement with the platform's
+- `ccp_commit` resource: yearly / monthly engagement with the platform's
   discount tiers (-10% monthly, -20% yearly).
 
-## [0.15.0] — 2026-05-16
+## [0.15.0]: 2026-05-16
 
-### Added — Application Gateway L7 polish
+### Added: Application Gateway L7 polish
 
-- **`ccp_application_gateway.public_ip_status`** — new Computed attribute
+- **`ccp_application_gateway.public_ip_status`**: new Computed attribute
   exposing the lifecycle of the public IP attachment (`allocated` |
   `attaching` | `attached` | `detaching` | `error`, null when no IP is
   attached). Mirrors the standard `public_ip_status` helper already
@@ -1743,27 +1740,27 @@ corrections are shipped as fixes rather than a major bump:
   `ccp_container_instance` (cf. the platform `public_ip` UX convention,
   2026-05-02). The provider polls this field during apply so attach /
   detach blocks until the asynchronous IPaaS pipeline has converged.
-- **`ccp_application_gateway.public_ip_address`** — new Computed
+- **`ccp_application_gateway.public_ip_address`**: new Computed
   attribute mirroring the IPv4 string currently bound to the gateway.
   Saves users a `data "ccp_public_ip"` round-trip when they just need
   the address for an output / DNS record.
-- **Data source `ccp_application_gateway`** — same two attributes
+- **Data source `ccp_application_gateway`**: same two attributes
   surfaced for read-only lookups.
 
 ### Fixed
 
-- **`ccp_appgw_route.basic_auth_user.user`** — renamed nested block
+- **`ccp_appgw_route.basic_auth_user.user`**: renamed nested block
   attribute from `username` to `user` and aligned the JSON wire payload
   with the backend Pydantic schema (`AppgwBasicAuthUser.user`). The
   previous `"username"` key was silently dropped by Pydantic
   (`extra=ignore`), the required `user` field was missing, and every
   `POST /v1/app-gateways/{id}/routes` carrying `basic_auth_users`
   would have returned 422. **Breaking change for HCL** that declared
-  `basic_auth_user { username = ... }` — rename the attribute to
+  `basic_auth_user { username = ... }`: rename the attribute to
   `user` and re-apply. No state migration needed: the platform never
   stores plaintext (only `basic_auth_secret_ref`), so re-applying the
   same user/password pair is a no-op server-side.
-- **`AppGwStatus` enum** — removed the `updating` value from
+- **`AppGwStatus` enum**: removed the `updating` value from
   `internal/client/appgw_types.go`. The backend pipeline was
   reworked in v1.8.x to apply PATCHes in place and keep the row
   `active` throughout. No Go code branched on `AppGWStatusUpdating`
@@ -1779,7 +1776,7 @@ corrections are shipped as fixes rather than a major bump:
   the block on update preserves the existing configuration; passing an
   empty list explicitly clears it. The backend
   `_resolve_basic_auth_ref` helper already implements those three
-  cases — the docs now match.
+  cases: the docs now match.
 - Added wire-format guards in
   `internal/resources/appgwroute/appgwroute_test.go::TestCreateRoute_SendsAllFields`
   to assert `"user":"admin"` is on the wire and the legacy `username`
@@ -1793,17 +1790,17 @@ corrections are shipped as fixes rather than a major bump:
   `AppgwListenerCreate` schema has no such field, while ACME-related
   fields (`acme_challenge`, `acme_dns_provider`,
   `acme_dns_credentials`) supported by the backend are not yet
-  represented. Tracked as a separate gap — out of scope for this
+  represented. Tracked as a separate gap: out of scope for this
   release since it touches the immutable listener identity surface
   and warrants its own design pass (Sensitive nested attribute for
   the DNS credentials, `acme_status` polling, dropdown of providers
   surfaced via `GET /v1/appgw/acme-dns-providers`).
 
-## [0.14.0] — 2026-05-15
+## [0.14.0]: 2026-05-15
 
-### Added — Application Gateway v1 (L7)
+### Added: Application Gateway v1 (L7)
 
-- **`ccp_application_gateway`** resource — manages a CETIC Cloud
+- **`ccp_application_gateway`** resource: manages a CETIC Cloud
   Application Gateway (`ccp-appgw`), an L7 HTTP/HTTPS reverse proxy with
   TLS termination, SNI multi-cert, rate limiting, IP allow/deny and WAF
   presets. Each gateway is a highly available pair with a floating
@@ -1812,25 +1809,25 @@ corrections are shipped as fixes rather than a major bump:
   settings, global rate limit and CIDR allow/deny lists are mutable in
   place. The provider polls until status reaches `active` (typically
   3-5 minutes for the initial create).
-- **`ccp_appgw_listener`** resource — one hostname + Let's Encrypt cert
+- **`ccp_appgw_listener`** resource: one hostname + Let's Encrypt cert
   per listener. `hostname` and `custom_domain` are immutable (force
   replacement) to avoid leaving stale certs lying around.
-- **`ccp_appgw_target_group`** resource — a backend pool with
+- **`ccp_appgw_target_group`** resource: a backend pool with
   load-balancing algorithm (`roundrobin` / `leastconn` / `source`) and
   L7 health-check configuration. Cookie-based sticky sessions supported
   via `sticky_enabled` / `sticky_cookie_name`.
-- **`ccp_appgw_target_group_member`** resource — a single backend
+- **`ccp_appgw_target_group_member`** resource: a single backend
   inside a target group. Exactly one of `container_id`,
   `vm_instance_id` or `target_ip` must be set, enforced at plan-time
   via `ValidateConfig` (early-returns on Unknown to avoid spurious
   errors during `terraform validate`).
-- **`ccp_appgw_route`** resource — one L7 routing rule (path + headers
+- **`ccp_appgw_route`** resource: one L7 routing rule (path + headers
   + methods → target group) with per-route policies: rate limit,
   IP allow/deny, CORS, basic auth (`basic_auth_user.password` is
   Sensitive), WAF preset (`off` / `permissive` / `strict`), request
   and response header injection. Routes are evaluated in ascending
-  `priority` order — the first match wins.
-- **`ccp_application_gateway`** data source — look up an existing
+  `priority` order: the first match wins.
+- **`ccp_application_gateway`** data source: look up an existing
   gateway by `id` or by `(name, region)`. Returns the full gateway
   plus a read-only summary of attached listeners / target groups /
   routes for inventory queries.
@@ -1838,10 +1835,10 @@ corrections are shipped as fixes rather than a major bump:
 ### Notes
 
 - The 5 resources are split (rather than nesting listeners and routes
-  inside the gateway) to keep per-route HCL edits idempotent — a
+  inside the gateway) to keep per-route HCL edits idempotent: a
   rate-limit tweak on `ccp_appgw_route.api_v1` PATCHes that one row
   without re-validating the entire gateway.
-- `basic_auth_user` is a nested block of `{username, password}` —
+- `basic_auth_user` is a nested block of `{username, password}`:
   passwords are hashed server-side into a Secret Manager entry
   (`basic_auth_secret_ref`). After `terraform import`, the
   `basic_auth_user` blocks are empty in state; re-running `terraform
@@ -1852,21 +1849,21 @@ corrections are shipped as fixes rather than a major bump:
   block helpers (`applyToModel`) preserve plan-side intent for fields
   the API never echoes back (passwords).
 
-## [0.13.0] — 2026-05-13
+## [0.13.0]: 2026-05-13
 
-### Added — Secret Manager v1
+### Added: Secret Manager v1
 
-- **`ccp_secret`** resource — manages an encrypted key/value blob in the
+- **`ccp_secret`** resource: manages an encrypted key/value blob in the
   CETIC Cloud Secret Manager. `data` is `Sensitive` and persisted in the
   Terraform state (the API never re-emits plaintext outside the
   audit-logged reveal endpoint, so drift on `data` is **not** detected by
   the provider). `name` is immutable (force replacement); `description`
   and `tags` are mutable in place via `PATCH`; changing `data` triggers
   a server-side rotation (`POST /v1/secrets/{id}/rotate`) and bumps the
-  `version` counter. Secrets are K8s-type agnostic — the type is
+  `version` counter. Secrets are K8s-type agnostic: the type is
   specified in the `CCPSecret` CRD when syncing to K8s.
-- **`ccp_secret`** data source — looks up secret metadata by `id` or
-  `name`. **Never returns plaintext `data`** — data sources never reveal
+- **`ccp_secret`** data source: looks up secret metadata by `id` or
+  `name`. **Never returns plaintext `data`**: data sources never reveal
   secrets on this platform.
 
 ### Changed
@@ -1876,60 +1873,60 @@ corrections are shipped as fixes rather than a major bump:
   …). Tags are now a `list(string)` (e.g. `["env:prod", "team:platform"]`)
   rather than a `map(string)`.
 
-## [0.11.1] — 2026-05-12
+## [0.11.1]: 2026-05-12
 
 ### Fixed
 
-- **`ccp_registry` ValidateConfig** — the `at least one exposure must be
+- **`ccp_registry` ValidateConfig**: the `at least one exposure must be
   enabled` check fired spuriously during `terraform validate` of any
   consumer (modules, landing-zones) that omitted `expose_public` /
   `expose_private` to take the defaults. Both attributes are
-  Optional+Computed with `booldefault.StaticBool(...)` — at validate-time
+  Optional+Computed with `booldefault.StaticBool(...)`: at validate-time
   (before PlanModifiers apply), the framework surfaces them as Unknown.
   The validator now skips when either value is Null or Unknown; plan-time
   enforcement (resource logic) and the API CHECK constraint remain in
   place. Affects callers of `cetic-cloud-terraform-modules` v0.5.0+.
 
-## [0.11.0] — 2026-05-11
+## [0.11.0]: 2026-05-11
 
-### Added — IAM Roles v1
+### Added: IAM Roles v1
 
-- **`ccp_iam_role`** resource — manages a custom IAM role with an
+- **`ccp_iam_role`** resource: manages a custom IAM role with an
   AWS-style policy document. `policy_document_json` accepts any JSON
   produced by the `ccp_iam_policy_document` data source or hand-rolled.
   Computed `is_built_in` (always `false` for resource-managed roles) and
-  `policy_hash` (SHA-256 canonicalized — used for drift detection across
+  `policy_hash` (SHA-256 canonicalized: used for drift detection across
   re-applies). Mutable in place: `name`, `description`, `policy_document_json`.
-- **`ccp_iam_role_assignment`** resource — attaches a role to a
+- **`ccp_iam_role_assignment`** resource: attaches a role to a
   principal (`org_member`, `api_key`, `service_account`, `ccks_workload`).
   All attributes force replacement (revoke + reassign for changes).
   Optional `expires_at` (ISO 8601) auto-revokes after the deadline.
-- **`ccp_service_account`** resource — machine identity with rotating
+- **`ccp_service_account`** resource: machine identity with rotating
   token. `token` returned ONCE at Create (Sensitive, captured into state
   and explicitly preserved by Read). Same pattern as `ccp_api_key.token`
   and `ccp_registry_user.password`. To rotate, taint the resource.
 
-### Added — data sources
+### Added: data sources
 
-- **`ccp_iam_role`** — look up an existing role by `id` or by `(name,
+- **`ccp_iam_role`**: look up an existing role by `id` or by `(name,
   built_in)`. Built-ins (`AdminAll`, `ReadOnlyAll`, `Member`,
   `RegistryAdmin`, `RegistryReader`, `BucketReader`, `BucketWriter`,
   `K8sViewer`, `BillingReader`, `NetworkAdmin`) are looked up via
   `built_in = true`.
-- **`ccp_iam_policy_document`** — AWS-style helper that transforms
+- **`ccp_iam_policy_document`**: AWS-style helper that transforms
   repeatable `statement {}` blocks (with `effect`, `actions`,
   `resources`, optional `condition` and `sid`) into a canonicalized
   JSON string ready to pass to `ccp_iam_role.policy_document_json`. Pure
   HCL→JSON transformation, no API call.
 
-### Added — internals
+### Added: internals
 
 - New `internal/client/iam.go` + `iam_types.go` covering the 13
   `/v1/iam/*` endpoints (roles CRUD, role assignments CRUD, principals
   effective-permissions, simulate, resources/actions catalogs).
 - New `internal/client/serviceaccount.go` + types for the 6
   `/v1/service-accounts/*` endpoints (CRUD + rotate).
-- New `internal/iamarn` package — Go port of the API ARN parser/matcher
+- New `internal/iamarn` package: Go port of the API ARN parser/matcher
   (`apps/api/app/services/iam_arn.py`). 75 cases of the Python test
   suite re-implemented in Go (`iamarn_test.go`) for parity. Use this
   package for any pattern validation client-side.
@@ -1941,50 +1938,50 @@ corrections are shipped as fixes rather than a major bump:
 
 ### Notes
 
-- **Cohabitation with legacy RBAC** — `owner` / `admin` / `member` /
+- **Cohabitation with legacy RBAC**: `owner` / `admin` / `member` /
   `viewer` org-member roles continue to work without explicit IAM
   assignments (short-circuit in the API's `require_permission`). IAM
   assignments add fine-grained permissions on top.
-- **Cross-tenant isolation** — `ccp_iam_role` policy documents may only
+- **Cross-tenant isolation**: `ccp_iam_role` policy documents may only
   reference ARNs from the caller's tenant or wildcard `*`. The API
   rejects any cross-tenant ARN at Create/Update time.
-- **Self-elevation interdiction** — custom roles cannot contain
+- **Self-elevation interdiction**: custom roles cannot contain
   `iam:AttachRole`, `iam:CreateRole`, `iam:UpdateRole`, `iam:DeleteRole`,
   `iam:DetachRole` actions. Only `iam:Get*`, `iam:List*`,
   `iam:Simulate*`, `iam:GetEffectivePermissions` are allowed in custom
   roles. The built-in `AdminAll` is the only role with full `iam:*`.
 
-## [0.10.0] — 2026-05-09
+## [0.10.0]: 2026-05-09
 
-### Added — CETIC Container Registry (CCR, Phase 6)
+### Added: CETIC Container Registry (CCR, Phase 6)
 
-- **`ccp_registry`** resource — manages a per-tenant Distribution-based
+- **`ccp_registry`** resource: manages a per-tenant Distribution-based
   registry. Supports both `public` (HTTP-01 Let's Encrypt) and `private`
   (DNS-01) exposure modes. Provisioning is asynchronous; the
   provider polls until the registry reaches `active` status with a 20 min
   budget (DNS-01 propagation can stretch a few minutes past TLS issuance).
-  - One-shot `admin_password` returned by Create — captured into state,
+  - One-shot `admin_password` returned by Create: captured into state,
     never re-emitted by the API. Same pattern as `ccp_api_key.token`. To
     rotate, taint the resource.
   - Mutable in place: `name`, `gc_schedule_cron`, `image_tag`, `tags`,
     `public_ip_id` (attach/detach via dedicated endpoints).
-  - `image_tag` is `Optional + Computed` with `UseStateForUnknown` —
+  - `image_tag` is `Optional + Computed` with `UseStateForUnknown`:
     omitting it lets the platform default propagate (currently `2.8`)
     without diff drift on subsequent applies.
-- **`ccp_registry_user`** resource — non-admin users for `docker login`.
+- **`ccp_registry_user`** resource: non-admin users for `docker login`.
   `password` is delivered ONCE at Create() and explicitly preserved during
   Read() (the API never re-emits it). All attributes force replacement;
   rotate password by tainting.
-- **`ccp_registry_acl`** resource — grants users `pull`/`push`/`*` actions
+- **`ccp_registry_acl`** resource: grants users `pull`/`push`/`*` actions
   on a `repo_pattern`. Update is supported in place (PATCH).
-- **`ccp_registry`** data source — look up an existing registry by `id`
+- **`ccp_registry`** data source: look up an existing registry by `id`
   or by `(name, region)`.
 
-### Added — internals
+### Added: internals
 
 - New `internal/client/registry.go` + `registry_types.go` covering the 14
   `/v1/registries/*` methods.
-- New `internal/client/testutil` package — the first shared test helper of
+- New `internal/client/testutil` package: the first shared test helper of
   the repo, providing `NewTestServer(t, Routes)` for unit tests against a
   mocked HTTP backend. Supports stateful BodyFn fixtures, request
   recording, and pending-route tracking.
@@ -2000,8 +1997,8 @@ corrections are shipped as fixes rather than a major bump:
 ### Notes
 
 - Workload identity for in-cluster pulls (CCKS) is **not** exposed via
-  Terraform — it is handled transparently by the cluster-agent through
+  Terraform: it is handled transparently by the cluster-agent through
   SA-token exchange against `/v1/auth/ccks-registry-exchange`.
-- Custom domain support is backlogged — v1 only exposes `<slug>.cloud.cetic-group.com`.
+- Custom domain support is backlogged: v1 only exposes `<slug>.cloud.cetic-group.com`.
 
 [0.10.0]: https://github.com/cetic-group/terraform-provider-cetic-cloud-platform/releases/tag/v0.10.0

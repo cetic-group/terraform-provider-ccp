@@ -7,9 +7,9 @@ description: |-
 
 # ccp_vnet (Resource)
 
-Manages a VNet (Virtual Network / subnet) inside a VPC. Each VNet has a DHCP range for automatic IP assignment. When the first VNet is created in a VPC, a NAT Gateway is automatically provisioned to provide internet access for all instances. Additional VNets in the same VPC are automatically routed through the same NAT Gateway — no peering configuration required.
+Manages a VNet (Virtual Network / subnet) inside a VPC. Each VNet has a DHCP range for automatic IP assignment. When the first VNet is created in a VPC, a NAT Gateway is automatically provisioned to provide internet access for all instances. Additional VNets in the same VPC are automatically routed through the same NAT Gateway: no peering configuration required.
 
-~> **Note:** VNet creation is asynchronous — the provider polls until the VNet reaches `active` status. The first VNet in a VPC triggers NAT Gateway provisioning, which may take up to 2 minutes.
+~> **Note:** VNet creation is asynchronous: the provider polls until the VNet reaches `active` status. The first VNet in a VPC triggers NAT Gateway provisioning, which may take up to 2 minutes.
 
 ## Example Usage
 
@@ -42,12 +42,12 @@ resource "ccp_vnet" "db" {
 ### Optional
 
 - `snat` - (Optional, Computed) Outbound mode of the subnet, and the one setting that distinguishes an isolated network:
-  - `true` — resources in this subnet reach the internet, and a public address can be attached to them. Their traffic leaves through the shared egress of the platform (outbound TCP port 25 blocked), or through the VPC's own IP when the VPC has [`dedicated_egress_ip = true`](vpc.md#dedicated-egress-ip). A `snat = true` VNet takes no public IP of its own;
-  - `false` (the default) — **isolated subnet**: no outbound internet access, and **no public address can be attached** to anything in it. The platform rejects the attachment rather than creating an address that would never answer.
+  - `true`: resources in this subnet reach the internet, and a public address can be attached to them. Their traffic leaves through the shared egress of the platform (outbound TCP port 25 blocked), or through the VPC's own IP when the VPC has [`dedicated_egress_ip = true`](vpc.md#dedicated-egress-ip). A `snat = true` VNet takes no public IP of its own;
+  - `false` (the default): **isolated subnet**: no outbound internet access, and **no public address can be attached** to anything in it. The platform rejects the attachment rather than creating an address that would never answer.
 
-  Changed in place. Turning it off is rejected while public addresses are still attached to resources of this subnet — detach them first. A [`ccp_k8s_cluster`](k8s_cluster.md) runs in an isolated subnet: its nodes no longer need internet access to start.
+  Changed in place. Turning it off is rejected while public addresses are still attached to resources of this subnet: detach them first. A [`ccp_k8s_cluster`](k8s_cluster.md) runs in an isolated subnet: its nodes no longer need internet access to start.
 
-  ~> A `ccp_vm_instance`, `ccp_container_instance` or scale set started in an isolated subnet **with** a `user_data` script gets a plan-time **warning**, not a refusal. Whatever the script downloads will not resolve and the machine finishes starting without it — the failure shows in its own boot logs. A script that only writes files, creates users or starts software already present in the image runs exactly as it would elsewhere.
+  ~> A `ccp_vm_instance`, `ccp_container_instance` or scale set started in an isolated subnet **with** a `user_data` script gets a plan-time **warning**, not a refusal. Whatever the script downloads will not resolve and the machine finishes starting without it: the failure shows in its own boot logs. A script that only writes files, creates users or starts software already present in the image runs exactly as it would elsewhere.
 - `tags` - (Optional) List of free-form tags (max 60, max 50 chars each).
 
 ## Attributes Reference

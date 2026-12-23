@@ -11,7 +11,7 @@ import (
 
 // Blocs encore inconnus : `dynamic "backend"` sur une variable au validate, ou
 // sur des ressources créées dans le même apply. Décoder la config dans des
-// slices Go échouait (« target type cannot handle unknown values ») — sur
+// slices Go échouait (« target type cannot handle unknown values »): sur
 // TOUTE config de ce genre, dès la montée de version.
 
 func lbObjectType(t *testing.T) (resource.SchemaResponse, tftypes.Object) {

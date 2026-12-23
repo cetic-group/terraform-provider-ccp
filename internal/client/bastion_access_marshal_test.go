@@ -35,7 +35,7 @@ func TestBastionAccessMarshalsOnCreateRequests(t *testing.T) {
 }
 
 // TestBastionAccessOmittedWhenFalse : false (défaut) ne doit PAS apparaître sur
-// le fil — omitempty laisse le backend appliquer son défaut.
+// le fil: omitempty laisse le backend appliquer son défaut.
 func TestBastionAccessOmittedWhenFalse(t *testing.T) {
 	reqs := []any{
 		VMInstanceCreateRequest{Name: "x", Region: "RNN", Plan: "small"},

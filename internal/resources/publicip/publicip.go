@@ -1,7 +1,7 @@
 // Package publicip implements the ccp_public_ip Terraform resource.
 //
 // A public IP in CETIC Cloud is allocated from a regional pool. Allocation and
-// release are synchronous — the API returns 201 with the full PublicIP record
+// release are synchronous: the API returns 201 with the full PublicIP record
 // and 204 on release. Attach/detach may complete asynchronously, so the
 // provider polls GetPublicIP after every attach/detach until the IP reaches a
 // quiescent status.
@@ -74,7 +74,7 @@ type publicIPResourceModel struct {
 // uuidPattern is a permissive RFC 4122 matcher for CETIC Cloud resource IDs.
 var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
-// noEdgeWhitespace rejects values with leading/trailing whitespace — the API
+// noEdgeWhitespace rejects values with leading/trailing whitespace: the API
 // trims them server-side, which would otherwise cause a perma-diff between
 // the configured and stored value.
 var noEdgeWhitespace = regexp.MustCompile(`^\S(.*\S)?$`)
@@ -83,7 +83,7 @@ var noEdgeWhitespace = regexp.MustCompile(`^\S(.*\S)?$`)
 //
 //   - attachPollTimeout: time we wait for `allocated` → `attached` (or vice
 //     versa on detach). Attaches converge asynchronously on the platform side.
-//     60s was too tight under load — convergence can take more than a minute,
+//     60s was too tight under load: convergence can take more than a minute,
 //     surfacing as a spurious timeout even though the attach succeeds.
 const (
 	pollInterval      = 5 * time.Second
@@ -129,7 +129,7 @@ func (r *publicIPResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 					"exposed or not by your own firewall; usable on every resource) " +
 					"or `nat` (1:1 translation, the " +
 					"resource keeps its private address). Which types are offered " +
-					"depends on the platform — `firewall` is never offered on the " +
+					"depends on the platform: `firewall` is never offered on the " +
 					"public cloud; an unavailable type is rejected at creation. If " +
 					"omitted, the first offered type that still has free IPs in the " +
 					"region is used and reported back here. Changing a configured " +
@@ -190,7 +190,7 @@ func (r *publicIPResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 			"attached_to_type": schema.StringAttribute{
 				MarkdownDescription: "Type of the resource referenced by `attached_to_id`. " +
 					"One of `container` or `vm_instance`. Required when `attached_to_id` " +
-					"is set explicitly. `load_balancer` is intentionally not accepted — " +
+					"is set explicitly. `load_balancer` is intentionally not accepted: " +
 					"use the `ccp_load_balancer` resource's IP attachment instead. " +
 					"Optional+Computed; mirrors the active back-reference when omitted.",
 				Optional: true,
@@ -205,7 +205,7 @@ func (r *publicIPResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 			"label": schema.StringAttribute{
 				MarkdownDescription: "Optional display name for the IP (e.g. " +
 					"`passerelle-prod`, `ip-fixe-api`). Max 100 characters. " +
-					"Mutable in-place — changing it does not detach or recreate the IP.",
+					"Mutable in-place: changing it does not detach or recreate the IP.",
 				Optional: true,
 				Validators: []validator.String{
 					stringvalidator.LengthAtMost(100),
@@ -254,7 +254,7 @@ func (r *publicIPResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 			},
 			"load_balancer_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of the load balancer this IP is attached to, if any. " +
-					"Read-only — set via the load-balancer resource.",
+					"Read-only: set via the load-balancer resource.",
 				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
@@ -287,7 +287,7 @@ func (r *publicIPResource) Configure(_ context.Context, req resource.ConfigureRe
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}
@@ -529,7 +529,7 @@ func (r *publicIPResource) Delete(ctx context.Context, req resource.DeleteReques
 	if state.Status.ValueString() == client.PublicIPStatusReserved {
 		resp.Diagnostics.AddError(
 			"Cannot release a reserved public IP",
-			fmt.Sprintf("Public IP %s is in `reserved` state — these are locked by CETIC "+
+			fmt.Sprintf("Public IP %s is in `reserved` state: these are locked by CETIC "+
 				"and cannot be released by tenants. Contact support to unlock the IP "+
 				"before destroying it from Terraform.", id),
 		)

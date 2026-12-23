@@ -12,7 +12,7 @@ import (
 
 // Régression : `terraform destroy` échouait avec
 //
-//	HTTP 409 — Le VPC contient des VNets — supprimez-les d'abord
+//	HTTP 409 (Le VPC contient des VNets) supprimez-les d'abord
 //
 // alors que les VNets enfants venaient d'être supprimés. Le Delete du VNet
 // poll bien jusqu'au 404 dans la liste du VPC, mais le teardown backend
@@ -24,7 +24,7 @@ func TestClassifyVPCDeleteAttempt(t *testing.T) {
 		StatusCode: http.StatusConflict,
 		Method:     http.MethodDelete,
 		Path:       "/v1/vpcs/abc",
-		Detail:     "Le VPC contient des VNets — supprimez-les d'abord",
+		Detail:     "Le VPC contient des VNets: supprimez-les d'abord",
 	}
 	notFound := &client.APIError{StatusCode: http.StatusNotFound, Method: http.MethodDelete, Path: "/v1/vpcs/abc"}
 	serverErr := &client.APIError{StatusCode: http.StatusInternalServerError, Method: http.MethodDelete, Path: "/v1/vpcs/abc"}

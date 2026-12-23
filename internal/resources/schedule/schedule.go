@@ -1,25 +1,25 @@
-// Package schedule implements the ccp_schedule Terraform resource — a
+// Package schedule implements the ccp_schedule Terraform resource: a
 // start/stop planner that powers a resource off during declared weekly
 // windows and back on outside of them (cost saver for non-production
 // workloads: turn a VM, container, scale set, Kubernetes node pool or
 // database instance off nights and week-ends).
 //
 // The target is addressed polymorphically by (resource_type, resource_id).
-// Both are immutable — re-pointing a schedule at a different resource forces
+// Both are immutable: re-pointing a schedule at a different resource forces
 // a replace (destroy + create). Everything else (name, timezone, enabled,
 // windows) is mutable in place via PATCH.
 //
 // Powering off never destroys the target: it is stopped, not deleted. For a
-// database instance the storage is kept — only the compute is scaled to zero.
+// database instance the storage is kept, only the compute is scaled to zero.
 //
 // CRUD semantics :
-//   - Create : POST /v1/schedules — the platform validates the windows and
+//   - Create : POST /v1/schedules: the platform validates the windows and
 //     rejects flapping schedules with a business 422 (message surfaced as-is).
 //   - Read   : GET /v1/schedules/{id}. 404 ⇒ removed from state.
 //   - Update : PATCH /v1/schedules/{id} (name / timezone / enabled / windows /
 //     starts_on / ends_on). Removing a bound from the configuration sends an
 //     explicit null so the platform clears it.
-//   - Delete : DELETE /v1/schedules/{id} — powers the target back on. 404 ⇒
+//   - Delete : DELETE /v1/schedules/{id}: powers the target back on. 404 ⇒
 //     idempotent no-op.
 package schedule
 
@@ -107,17 +107,17 @@ func (r *scheduleResource) Metadata(_ context.Context, _ resource.MetadataReques
 
 func (r *scheduleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a CETIC Cloud start/stop schedule — a weekly planner that powers a " +
+		MarkdownDescription: "Manages a CETIC Cloud start/stop schedule: a weekly planner that powers a " +
 			"resource **off** during the declared windows and back **on** outside of them. Typical use: " +
 			"turn a non-production VM, container, scale set, Kubernetes node pool or database instance off " +
 			"at night and over week-ends to save on compute.\n\n" +
 			"~> **Stopping is not destroying.** A scheduled-off resource is powered down, never deleted. " +
-			"For a database instance the stored data is kept — only the compute is scaled to zero — so you " +
+			"For a database instance the stored data is kept (only the compute is scaled to zero) so you " +
 			"keep paying for storage while compute charges pause.\n\n" +
 			"~> **`resource_type` and `resource_id` are immutable.** Re-pointing a schedule at a different " +
 			"target forces a destroy + create.\n\n" +
 			"~> **Windows are validated to prevent flapping.** The platform rejects windows shorter than " +
-			"one hour, more than two on/off cycles per day, or overlapping windows with a clear error — " +
+			"one hour, more than two on/off cycles per day, or overlapping windows with a clear error: " +
 			"short or frequent toggles bring no saving because usage is billed by the hour.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -133,7 +133,7 @@ func (r *scheduleResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 			"resource_type": schema.StringAttribute{
 				MarkdownDescription: "Kind of resource the schedule drives: `vm`, `container`, `vm_scale_set`, " +
 					"`container_scale_set`, `ccks_node_pool` (a single Kubernetes node pool, not the whole " +
-					"cluster) or `db_instance`. **Immutable** — changing forces replacement.",
+					"cluster) or `db_instance`. **Immutable**: changing forces replacement.",
 				Required: true,
 				Validators: []validator.String{
 					stringvalidator.OneOf(resourceTypes...),
@@ -142,7 +142,7 @@ func (r *scheduleResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 			},
 			"resource_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of the target resource. For `ccks_node_pool` this is the node pool " +
-					"id (`ccp_k8s_node_pool.id`), not the cluster id. **Immutable** — changing forces replacement.",
+					"id (`ccp_k8s_node_pool.id`), not the cluster id. **Immutable**: changing forces replacement.",
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
@@ -244,7 +244,7 @@ func (r *scheduleResource) Configure(_ context.Context, req resource.ConfigureRe
 	c, ok := req.ProviderData.(*client.Client)
 	if !ok {
 		resp.Diagnostics.AddError("Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData))
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData))
 		return
 	}
 	r.client = c
@@ -429,7 +429,7 @@ func (r *scheduleResource) Update(ctx context.Context, req resource.UpdateReques
 	// so Update should never see them change.
 	if !plan.ResourceType.Equal(state.ResourceType) || !plan.ResourceID.Equal(state.ResourceID) {
 		resp.Diagnostics.AddError("target is immutable",
-			"Changing `resource_type` or `resource_id` should have triggered a replace — please file a bug.")
+			"Changing `resource_type` or `resource_id` should have triggered a replace: please file a bug.")
 		return
 	}
 

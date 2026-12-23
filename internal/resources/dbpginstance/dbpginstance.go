@@ -1,6 +1,6 @@
 // Package dbpginstance implements the ccp_db_pg_instance Terraform resource.
 //
-// Instance PostgreSQL managée. Provisioning asynchrone — Create poll jusqu'à
+// Instance PostgreSQL managée. Provisioning asynchrone: Create poll jusqu'à
 // status=active. Seuls les réglages d'extensions se modifient en place
 // (extensions.go) ; le reste force un replace ou est refusé en Update.
 package dbpginstance
@@ -70,7 +70,7 @@ func (r *dbpgResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "CETIC Cloud managed PostgreSQL instance. Provisioning is async " +
 			"(~5-10 min). Extension settings (`allowed_extensions`, `preload_libraries`, " +
-			"`cron_database`) are updated in place; the other attributes cannot change — " +
+			"`cron_database`) are updated in place; the other attributes cannot change: " +
 			"to scale, recreate the instance.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -102,7 +102,7 @@ func (r *dbpgResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				Required: true,
 			},
 			"replicas": schema.Int64Attribute{
-				MarkdownDescription: "1 (dev) ou 3 (prod, HA). Forces replacement.",
+				MarkdownDescription: "1 (dev) or 3 (prod, HA). Forces replacement.",
 				Optional:            true,
 				Computed:            true,
 				PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
@@ -112,7 +112,7 @@ func (r *dbpgResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"engine_version": schema.StringAttribute{
-				MarkdownDescription: "Major version (default '16'). Versions exposées sont gérées via le backoffice CETIC.",
+				MarkdownDescription: "Major version (default '16'). The available versions are managed in the CETIC backoffice.",
 				Optional:            true,
 				Computed:            true,
 				// UseStateForUnknown AVANT RequiresReplace : sans lui, une valeur
@@ -438,7 +438,7 @@ func (r *dbpgResource) ImportState(ctx context.Context, req resource.ImportState
 // several minutes on top. The former flat 10 minutes was shorter than a
 // 3-replica HA cluster actually takes: measured at 14m40s from provision_start
 // to service_ready, so an apply timed out on a provisioning that was
-// progressing normally — and left the instance tainted for no good reason.
+// progressing normally, and left the instance tainted for no good reason.
 func provisionTimeout(replicas types.Int64) time.Duration {
 	n := int64(1)
 	if !replicas.IsNull() && !replicas.IsUnknown() && replicas.ValueInt64() > 1 {

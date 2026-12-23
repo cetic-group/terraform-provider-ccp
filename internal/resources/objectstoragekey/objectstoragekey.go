@@ -2,7 +2,7 @@
 //
 // Clé S3 scopée pour un tenant CETIC Cloud.
 // Les credentials (access_key, secret_key) sont retournés UNIQUEMENT à la
-// création — ils sont stockés sensibles dans l'état Terraform.
+// création: ils sont stockés sensibles dans l'état Terraform.
 // Immutable : toute modification force la recréation.
 package objectstoragekey
 
@@ -46,9 +46,9 @@ func (r *keyResource) Metadata(_ context.Context, req resource.MetadataRequest, 
 
 func (r *keyResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Clé S3 scopée pour un tenant CETIC Cloud. " +
-			"Les credentials ne sont disponibles qu'à la création — les stocker dans Vault ou autre KMS.\n\n" +
-			"Immutable — toute modification force la recréation.",
+		MarkdownDescription: "Scoped S3 key for a CETIC Cloud tenant. " +
+			"The credentials are only available at creation: store them in Vault or another KMS.\n\n" +
+			"Immutable: any change forces replacement.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:      true,
@@ -69,28 +69,28 @@ func (r *keyResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 			},
 			"expires_in_days": schema.Int64Attribute{
 				Optional:            true,
-				MarkdownDescription: "Durée de validité en jours (1–3650). Omis = pas d'expiration.",
+				MarkdownDescription: "Validity in days (1-3650). Omitted = no expiration.",
 			},
 			"access_key_prefix": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "Préfixe visible de la clé d'accès (8 premiers caractères).",
+				MarkdownDescription: "Visible prefix of the access key (first 8 characters).",
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"access_key": schema.StringAttribute{
 				Computed:            true,
 				Sensitive:           true,
-				MarkdownDescription: "Clé d'accès S3 complète. Retournée une seule fois à la création.",
+				MarkdownDescription: "Full S3 access key. Returned only once, at creation.",
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"secret_key": schema.StringAttribute{
 				Computed:            true,
 				Sensitive:           true,
-				MarkdownDescription: "Clé secrète S3. Retournée une seule fois à la création.",
+				MarkdownDescription: "S3 secret key. Returned only once, at creation.",
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"endpoint_url": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "URL S3 endpoint pour cette région.",
+				MarkdownDescription: "S3 endpoint URL for this region.",
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"created_at": schema.StringAttribute{
@@ -128,7 +128,7 @@ func (r *keyResource) Create(ctx context.Context, req resource.CreateRequest, re
 		"`ccp_object_storage_key` can no longer create a key: the platform "+
 			"replaced tenant-wide keys with bucket-scoped ones (IAM S3 v2), and "+
 			"its creation endpoint now returns 410 Gone.\n\n"+
-			"Use `ccp_bucket_key` instead — same `label`, `access_level` and "+
+			"Use `ccp_bucket_key` instead: same `label`, `access_level` and "+
 			"`expires_in_days`, plus the `bucket_id` it is scoped to:\n\n"+
 			"    resource \"ccp_bucket_key\" \"backup\" {\n"+
 			"      bucket_id       = ccp_object_bucket.backup.id\n"+

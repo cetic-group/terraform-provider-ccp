@@ -1,4 +1,4 @@
-# `examples/monitor-ingestion-key` — CCP Monitor, a key to send data
+# `examples/monitor-ingestion-key`: CCP Monitor, a key to send data
 
 Creates a key that sends metrics, logs and traces to a CCP Monitor workspace,
 and rotates it at the first apply run more than 90 days after the last one.

@@ -57,7 +57,7 @@ func (d *pgDataSource) Metadata(_ context.Context, req datasource.MetadataReques
 
 func (d *pgDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Look up a PostgreSQL database instance by `id` or `name`. Credentials are NOT surfaced — use `ccp_db_pg_credentials`.",
+		MarkdownDescription: "Look up a PostgreSQL database instance by `id` or `name`. Credentials are NOT surfaced: use `ccp_db_pg_credentials`.",
 		Attributes: map[string]schema.Attribute{
 			"id":                schema.StringAttribute{Optional: true, Computed: true},
 			"name":              schema.StringAttribute{Optional: true, Computed: true},

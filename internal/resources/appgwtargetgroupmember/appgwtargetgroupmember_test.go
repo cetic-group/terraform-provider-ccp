@@ -1,4 +1,4 @@
-// Tests unitaires ccp_appgw_target_group_member — régression sur le mapping
+// Tests unitaires ccp_appgw_target_group_member: régression sur le mapping
 // de la réponse API (qui ne renvoie ni appgw_id ni target_group_id).
 package appgwtargetgroupmember
 
@@ -12,7 +12,7 @@ import (
 
 func TestApplyToModel_PreservesTargetGroupIDWhenAPIOmitsIt(t *testing.T) {
 	// La vraie API (AppgwTargetGroupMemberResponse) ne renvoie pas target_group_id.
-	// applyToModel ne doit jamais écraser la valeur configurée par une chaîne vide —
+	// applyToModel ne doit jamais écraser la valeur configurée par une chaîne vide:
 	// sinon Terraform échoue avec "Provider produced inconsistent result after apply"
 	// (fix v4.1.3).
 	containerID := "00000000-0000-0000-0000-00000000c001"
@@ -26,7 +26,7 @@ func TestApplyToModel_PreservesTargetGroupIDWhenAPIOmitsIt(t *testing.T) {
 		Port:        8000,
 		Weight:      100,
 		Enabled:     true,
-		// TargetGroupID volontairement absent (zero value) — comme la vraie réponse API.
+		// TargetGroupID volontairement absent (zero value): comme la vraie réponse API.
 	}
 	applyToModel(mm, &m)
 
@@ -41,7 +41,7 @@ func TestApplyToModel_PreservesTargetGroupIDWhenAPIOmitsIt(t *testing.T) {
 	}
 }
 
-// #1579 — exactement une cible parmi les cinq, scale sets compris.
+// #1579: exactement une cible parmi les cinq, scale sets compris.
 func TestTargetCountError(t *testing.T) {
 	n, v := types.StringNull(), types.StringValue("x")
 	mk := func(ct, vm, ip, ctss, vmss types.String) memberResourceModel {

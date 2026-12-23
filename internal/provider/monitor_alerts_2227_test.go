@@ -21,7 +21,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// cetic-cloud-platform#2227 — ccp_monitor_action_group, ccp_monitor_alert_rule
+// cetic-cloud-platform#2227: ccp_monitor_action_group, ccp_monitor_alert_rule
 // et ccp_monitor_alert_templates contre une API simulée qui suit le contrat
 // (docs/superpowers/specs/2026-12-09-2227-monitor-alertes-design.md) : URL de
 // récepteur jamais rendue (url_hint seul), signing_secret rendu à la seule
@@ -294,7 +294,7 @@ func (h *harness117) cycle(prior, cfg tftypes.Value) tftypes.Value {
 	got, diags := h.applyDiags(prior, p.planned, cfg)
 	h.fail("apply", diags)
 	for _, e := range inconsistencies(h.typeName, p.planned, got) {
-		h.t.Errorf("Provider produced inconsistent result after apply — %s", e)
+		h.t.Errorf("Provider produced inconsistent result after apply: %s", e)
 	}
 	refreshed := h.read(got)
 	h.noDiff(refreshed, cfg)
@@ -379,7 +379,7 @@ func createAG(t *testing.T, h *harness117, cfg tftypes.Value) tftypes.Value {
 	got, diags := h.applyDiags(h.nullState(), p.planned, cfg)
 	h.fail("apply create", diags)
 	for _, e := range inconsistencies(agType, p.planned, got) {
-		t.Errorf("Provider produced inconsistent result after apply — %s", e)
+		t.Errorf("Provider produced inconsistent result after apply: %s", e)
 	}
 	return got
 }
@@ -613,7 +613,7 @@ func TestMonitorAlertRuleLifecycle_2227(t *testing.T) {
 	st, diags := h.applyDiags(h.nullState(), p.planned, cfg)
 	h.fail("apply create", diags)
 	for _, e := range inconsistencies(ruleType, p.planned, st) {
-		t.Errorf("Provider produced inconsistent result after apply — %s", e)
+		t.Errorf("Provider produced inconsistent result after apply: %s", e)
 	}
 	a := attrsOf(st)
 	if s := strOf(a["sync_status"]); s != "synced" {

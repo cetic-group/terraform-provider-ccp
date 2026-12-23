@@ -1,4 +1,4 @@
-# End-to-end example for IAM Roles v1 — composes a custom registry-admin
+# End-to-end example for IAM Roles v1: composes a custom registry-admin
 # role from an ergonomic policy document, provisions a service account
 # for CI/CD, attaches the role to it, and looks up the built-in
 # BillingReader role for a separate API-key principal.
@@ -101,12 +101,12 @@ resource "ccp_iam_role_assignment" "finance_billing" {
 
 output "registry_role_id" {
   value       = ccp_iam_role.registry_admin.id
-  description = "UUID of the custom role — useful for further assignments."
+  description = "UUID of the custom role: useful for further assignments."
 }
 
 output "registry_policy_hash" {
   value       = ccp_iam_role.registry_admin.policy_hash
-  description = "SHA-256 of the canonical policy — compare to detect drift."
+  description = "SHA-256 of the canonical policy: compare to detect drift."
 }
 
 output "billing_reader_built_in_id" {

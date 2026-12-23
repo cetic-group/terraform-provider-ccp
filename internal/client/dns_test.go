@@ -126,7 +126,7 @@ func recordSets() []map[string]any {
 	}
 }
 
-// The API exposes no `GET /records/{id}` — only the collection. Assuming
+// The API exposes no `GET /records/{id}`, only the collection. Assuming
 // otherwise yields a 405 on the FIRST refresh, long after Create looked fine
 // (provider pitfall #6). The client must list and filter, and it must
 // synthesise the 404 that Read relies on to drop the resource from state.
@@ -161,7 +161,7 @@ func TestGetDNSRecordSet_MissingIsNotFound(t *testing.T) {
 }
 
 // Import resolves a record by its identity, the (fully qualified name, type)
-// couple — not by a UUID the user does not have.
+// couple, not by a UUID the user does not have.
 func TestFindDNSRecordSet_MatchesNameAndType(t *testing.T) {
 	srv := testutil.NewTestServer(t, testutil.Routes{
 		{Method: "GET", Path: "/v1/dns/zones/z-1/records", Status: http.StatusOK, Body: recordSets()},
@@ -183,7 +183,7 @@ func TestFindDNSRecordSet_MatchesNameAndType(t *testing.T) {
 	}
 }
 
-// `records` REPLACES the value list — the API rewrites the couple whole, which
+// `records` REPLACES the value list: the API rewrites the couple whole, which
 // is exactly Terraform's model. The test reads what was SENT, not only what
 // came back: a client that computed a delta would pass a response-only check.
 func TestUpdateDNSRecordSet_SendsTheWholeValueSet(t *testing.T) {

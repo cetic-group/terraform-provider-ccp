@@ -4,7 +4,7 @@
 // pattern (e.g. `myapp/*`). It's a thin wrapper over one rule in the
 // cesanta/docker_auth `acl` list.
 //
-// Update is fully supported in-place — both `repo_pattern` and `actions`
+// Update is fully supported in-place, both `repo_pattern` and `actions`
 // are mutable. Only `registry_id` and `user_id` force replacement.
 package registryacl
 
@@ -53,7 +53,7 @@ func (r *registryACLResource) Metadata(_ context.Context, req resource.MetadataR
 }
 
 // repoPatternRE accepts repo names made of lowercase letters, digits, `-`,
-// `_`, `/` and the wildcard `*` — same character set as Docker repo names
+// `_`, `/` and the wildcard `*`: same character set as Docker repo names
 // plus glob wildcard for cesanta/docker_auth.
 func repoPatternRE() *regexp.Regexp {
 	return regexp.MustCompile(`^[a-z0-9_*/-]+$`)

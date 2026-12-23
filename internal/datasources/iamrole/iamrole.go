@@ -3,7 +3,7 @@
 // Looks up an IAM role by `id`, or by `(name, built_in)`. The 10 platform
 // built-in roles (AdminAll, ReadOnlyAll, Member, RegistryAdmin,
 // RegistryReader, BucketReader, BucketWriter, K8sViewer, BillingReader,
-// NetworkAdmin) are exposed read-only via this data source — they are
+// NetworkAdmin) are exposed read-only via this data source: they are
 // seeded server-side and have no tenant_id, so the only stable lookup
 // key is `(name, built_in=true)`.
 package iamrole

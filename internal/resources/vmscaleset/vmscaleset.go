@@ -2,7 +2,7 @@
 //
 // Le scale set fait grandir/réduire un pool de VMs identiques selon
 // `desired_instances` (entre min et max). Les VMs individuelles sont
-// gérées par CL en interne — pas exposées en TF state pour éviter les drifts
+// gérées par CL en interne: pas exposées en TF state pour éviter les drifts
 // avec l'auto-repair / auto-scale.
 package vmscaleset
 
@@ -70,7 +70,7 @@ func (r *vmssResource) Metadata(_ context.Context, req resource.MetadataRequest,
 
 func (r *vmssResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a CETIC Cloud VM Scale Set — a pool of identical VMs " +
+		MarkdownDescription: "Manages a CETIC Cloud VM Scale Set: a pool of identical VMs " +
 			"with min/max bounds and `desired_instances` for hot scaling. Auto-repair re-creates failed containers " +
 			"when enabled.",
 		Attributes: map[string]schema.Attribute{
@@ -106,13 +106,13 @@ func (r *vmssResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"ssh_key_ids": schema.ListAttribute{
-				MarkdownDescription: "List of SSH key UUIDs injected into every replica at boot via cloud-init. Write-only — the API does not return this field on read, so changes force replacement of the whole scale set.",
+				MarkdownDescription: "List of SSH key UUIDs injected into every replica at boot via cloud-init. Write-only: the API does not return this field on read, so changes force replacement of the whole scale set.",
 				ElementType:         types.StringType,
 				Optional:            true,
 				PlanModifiers:       []planmodifier.List{listplanmodifier.RequiresReplace(), listplanmodifier.UseStateForUnknown()},
 			},
 			"user_data": schema.StringAttribute{
-				MarkdownDescription: "Cloud-init user-data injected into every replica at boot. Write-only — the API does not return this field on read, so changes force replacement.",
+				MarkdownDescription: "Cloud-init user-data injected into every replica at boot. Write-only: the API does not return this field on read, so changes force replacement.",
 				Optional:            true,
 				Sensitive:           true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace(), stringplanmodifier.UseStateForUnknown()},
@@ -153,7 +153,7 @@ func (r *vmssResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 			"bastion_access": schema.BoolAttribute{
 				MarkdownDescription: "Allow SSH access to every replica through the tenant Bastion " +
-					"(opt-in, default false). Write-only — the API does not return this field on " +
+					"(opt-in, default false). Write-only: the API does not return this field on " +
 					"read, so changes force replacement.",
 				Optional:      true,
 				PlanModifiers: []planmodifier.Bool{boolplanmodifier.RequiresReplace()},
@@ -162,17 +162,17 @@ func (r *vmssResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				MarkdownDescription: "Acknowledge that CETIC Cloud provides no Windows license: " +
 					"you are responsible for acquiring and holding a valid Windows license for " +
 					"each member instance. **Required (`true`) when `template` is a Windows system " +
-					"image (`win-*`) or a custom template captured from a Windows VM** — the API " +
+					"image (`win-*`) or a custom template captured from a Windows VM**: the API " +
 					"rejects the create with HTTP 422 otherwise. Windows scale sets also require a " +
 					"strong administrator password (≥ 12 characters, ≥ 3 of: lowercase, uppercase, " +
 					"digit, symbol) and a plan of `medium` or larger. Ignored for Linux templates. " +
-					"Write-only — not returned on read, so changes force replacement.",
+					"Write-only, not returned on read, so changes force replacement.",
 				Optional:      true,
 				PlanModifiers: []planmodifier.Bool{boolplanmodifier.RequiresReplace()},
 			},
 			"disk_gb": schema.Int64Attribute{
 				MarkdownDescription: "Root disk size (GB) applied to every replica. " +
-					"Optional — defaults to the selected plan's disk size when omitted. " +
+					"Optional: defaults to the selected plan's disk size when omitted. " +
 					"No resize endpoint exists for scale sets, so changing this value " +
 					"forces replacement of the whole scale set.",
 				Optional: true,
@@ -209,7 +209,7 @@ func (r *vmssResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 	}
 }
 
-// ModifyPlan warns — it does not refuse — when the scale set carries a
+// ModifyPlan warns (it does not refuse) when the scale set carries a
 // `user_data` script in an isolated subnet. Every cloned VM runs the same
 // script, so whatever in it reaches outside fails identically on all of them.
 // Isolated subnets are a supported configuration and plenty of scripts need no

@@ -1,5 +1,5 @@
 // Package applicationgateway implements the ccp_application_gateway
-// data source — look up an existing Application Gateway by `id` or by
+// data source: look up an existing Application Gateway by `id` or by
 // `(name, region)`.
 package applicationgateway
 
@@ -223,7 +223,7 @@ func (d *appgwDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 	switch {
 	case hasID && (hasName || hasRegion):
 		resp.Diagnostics.AddError("Conflicting lookup arguments",
-			"Provide either `id`, or both `name` and `region` — not both.")
+			"Provide either `id`, or both `name` and `region`, not both.")
 		return
 	case !hasID && !(hasName && hasRegion):
 		resp.Diagnostics.AddError("Missing lookup arguments",

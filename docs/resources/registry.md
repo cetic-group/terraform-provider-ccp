@@ -2,12 +2,12 @@
 page_title: "ccp_registry Resource - ccp"
 subcategory: "Registry"
 description: |-
-  Manages a CETIC Container Registry (CCR) — a private OCI artifact registry hosted in your tenant.
+  Manages a CETIC Container Registry (CCR): a private OCI artifact registry hosted in your tenant.
 ---
 
 # ccp_registry (Resource)
 
-Manages a CETIC Container Registry (CCR) — a Distribution-based, OCI-compliant
+Manages a CETIC Container Registry (CCR): a Distribution-based, OCI-compliant
 container/Helm/OCI artifact registry hosted in a dedicated per-tenant instance.
 Each registry exposes a single hostname
 `<slug>-<id8>.registry-<region>.cloud.cetic-group.com` (custom domains are
@@ -18,7 +18,7 @@ backlogged) and is reachable via standard `docker login` /
 the registry reaches `active` status, which typically takes 5 to 10 minutes
 (TLS issuance plus, for `private` exposure, DNS-01 propagation).
 
-~> **Important — `admin_password`:** The `admin_password` attribute is
+~> **Important: `admin_password`:** The `admin_password` attribute is
 returned **only at creation** by the API. It is written to the Terraform
 state and cannot be retrieved afterwards. Treat your state file as
 sensitive (encrypted backend, restricted IAM). To rotate the password,
@@ -100,7 +100,7 @@ resource "ccp_registry" "public" {
   a plan warning, never by a replacement.
 - `storage_gb` - (Optional, Computed) Provisioned storage quota in GB, distinct
   from `storage_used_gb` (actual blob usage). Defaults to the platform-managed
-  default when omitted. **Mutable in place** — growing this value resizes the
+  default when omitted. **Mutable in place**: growing this value resizes the
   quota via the API. Shrinking is rejected with a diagnostic.
 - `tags` - (Optional, Computed) Free-form tags (max 60, max 50 chars each).
 
@@ -129,6 +129,6 @@ Registries can be imported using their UUID:
 terraform import ccp_registry.private <registry_id>
 ```
 
-~> **Note:** After import, `admin_password` is unset in state — it cannot be
+~> **Note:** After import, `admin_password` is unset in state: it cannot be
 retrieved from the API. To recover credentials, taint the resource (which
 re-creates it and issues a new password).

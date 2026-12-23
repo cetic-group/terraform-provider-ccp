@@ -7,11 +7,11 @@ description: |-
 
 # ccp_vnet_peering (Resource)
 
-Manages an L3 peering connection between two VNets — same tenant, **either intra-VPC or inter-VPC**. Once active, instances on both sides can reach each other on private IPs without traversing the public internet.
+Manages an L3 peering connection between two VNets: same tenant, **either intra-VPC or inter-VPC**. Once active, instances on both sides can reach each other on private IPs without traversing the public internet.
 
 ~> **Note:** CETIC Cloud doesn't expose a "VPC peering" abstraction that would federate all VNets of two VPCs in one resource. To peer multiple VNet couples, declare one `ccp_vnet_peering` per couple.
 
-~> **Order at create-time is free:** the backend stores `vnet_a_id < vnet_b_id` (canonical order), but the provider canonicalizes the pair before sending it to the API, so you can write the UUIDs in any order in HCL. The state preserves whatever order you wrote. **Once stored, swapping `vnet_a_id` and `vnet_b_id` in HCL forces a replace** — Terraform sees it as an attribute change. Pick an order at create-time and stick with it.
+~> **Order at create-time is free:** the backend stores `vnet_a_id < vnet_b_id` (canonical order), but the provider canonicalizes the pair before sending it to the API, so you can write the UUIDs in any order in HCL. The state preserves whatever order you wrote. **Once stored, swapping `vnet_a_id` and `vnet_b_id` in HCL forces a replace**: Terraform sees it as an attribute change. Pick an order at create-time and stick with it.
 
 ## Example Usage
 

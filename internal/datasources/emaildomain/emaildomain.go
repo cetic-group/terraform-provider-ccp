@@ -1,4 +1,4 @@
-// Package emaildomain implements the ccp_email_domain data source — look up a
+// Package emaildomain implements the ccp_email_domain data source: look up a
 // hosted mail domain by `id` or by `name`.
 //
 // The reason to reach for it is `verification` and `dns_records`: the records
@@ -52,11 +52,11 @@ func dnsRecordAttributes() map[string]schema.Attribute {
 	return map[string]schema.Attribute{
 		"type":  schema.StringAttribute{Computed: true, MarkdownDescription: "Record type: `MX`, `TXT`, `CNAME` or `TLSA`."},
 		"name":  schema.StringAttribute{Computed: true, MarkdownDescription: "Name of the record to publish."},
-		"value": schema.StringAttribute{Computed: true, MarkdownDescription: "Exact value to publish, complete — a `MX` includes its priority."},
+		"value": schema.StringAttribute{Computed: true, MarkdownDescription: "Exact value to publish, complete: a `MX` includes its priority."},
 		"status": schema.StringAttribute{
 			Computed: true,
 			MarkdownDescription: "State observed in the public zone: `ok`, `missing`, `mismatch`, " +
-				"`conflict` (several SPF records — merge them) or `over_lookup_limit` (the value is " +
+				"`conflict` (several SPF records: merge them) or `over_lookup_limit` (the value is " +
 				"right but the zone exceeds the SPF lookup budget).",
 		},
 		"hostname":             schema.StringAttribute{Computed: true, MarkdownDescription: "For a `MX`, the server alone. Paired with `priority`; null for other types."},
@@ -77,7 +77,7 @@ func endpointAttributes() map[string]schema.Attribute {
 
 func (d *emailDomainDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Look up a hosted mail domain by `id` **or** by `name` — exactly one " +
+		MarkdownDescription: "Look up a hosted mail domain by `id` **or** by `name`: exactly one " +
 			"of the two.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -98,7 +98,7 @@ func (d *emailDomainDataSource) Schema(_ context.Context, _ datasource.SchemaReq
 			"aliases_count":      schema.Int64Attribute{Computed: true, MarkdownDescription: "Number of aliases on the domain."},
 			"created_at":         schema.StringAttribute{Computed: true, MarkdownDescription: "RFC 3339 creation timestamp."},
 			"verification": schema.SingleNestedAttribute{
-				MarkdownDescription: "The `TXT` record proving you own the domain — the only one that blocks activation.",
+				MarkdownDescription: "The `TXT` record proving you own the domain: the only one that blocks activation.",
 				Computed:            true,
 				Attributes:          dnsRecordAttributes(),
 			},

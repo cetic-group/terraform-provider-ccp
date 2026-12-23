@@ -1,4 +1,4 @@
-// Package supportsubscription provides the ccp_support_subscription resource —
+// Package supportsubscription provides the ccp_support_subscription resource:
 // manages the current tenant's subscription to a CETIC support plan (vague C6).
 //
 // Lifecycle:
@@ -10,7 +10,7 @@
 //   `base` plan. The resource is removed from state but the tenant keeps the
 //   base plan (which is gratuit and is the implicit default).
 //
-// Only ONE active subscription per tenant — the resource is meant to be a
+// Only ONE active subscription per tenant: the resource is meant to be a
 // singleton per workspace.
 package supportsubscription
 

@@ -1,4 +1,4 @@
-// Package budget provides the ccp_budget resource — manages a tenant's
+// Package budget provides the ccp_budget resource: manages a tenant's
 // monthly budget cap + alert thresholds.
 package budget
 
@@ -44,7 +44,7 @@ func (r *budgetResource) Metadata(_ context.Context, req resource.MetadataReques
 
 func (r *budgetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Monthly budget for the current tenant, with email alerts at configurable thresholds and an optional hard-stop at 100% that blocks resource creation. The actual billing remains hourly — this only adds visibility + safeguards.",
+		Description: "Monthly budget for the current tenant, with email alerts at configurable thresholds and an optional hard-stop at 100% that blocks resource creation. The actual billing remains hourly: this only adds visibility + safeguards.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:      true,

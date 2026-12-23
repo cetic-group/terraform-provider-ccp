@@ -214,7 +214,7 @@ func (r *objectBucketResource) Schema(_ context.Context, _ resource.SchemaReques
 			},
 			"access_key": schema.StringAttribute{
 				MarkdownDescription: "S3 access key for this bucket's tenant in the " +
-					"region. Tenant-region-wide master key — every bucket of the " +
+					"region. Tenant-region-wide master key: every bucket of the " +
 					"same `(tenant, region)` shares it. Sensitive.",
 				Computed:  true,
 				Sensitive: true,
@@ -256,7 +256,7 @@ func (r *objectBucketResource) Configure(_ context.Context, req resource.Configu
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}
@@ -481,7 +481,7 @@ func (r *objectBucketResource) Read(ctx context.Context, req resource.ReadReques
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
-// Update handles the single mutable axis — is_public — via the synchronous
+// Update handles the single mutable axis (is_public) via the synchronous
 // PATCH endpoint. Any tags drift would have triggered RequiresReplace; if
 // it somehow gets here, we surface a defensive diagnostic.
 func (r *objectBucketResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -502,7 +502,7 @@ func (r *objectBucketResource) Update(ctx context.Context, req resource.UpdateRe
 			"Object bucket tags cannot be updated in place",
 			"The CETIC Cloud API does not expose an endpoint to mutate bucket "+
 				"tags. Changing `tags` should force replacement; reaching this "+
-				"branch indicates a provider bug — please report it.",
+				"branch indicates a provider bug: please report it.",
 		)
 		return
 	}
@@ -709,13 +709,13 @@ func (r *objectBucketResource) ImportState(ctx context.Context, req resource.Imp
 // refreshCredentials calls GET /v1/buckets/{id}/credentials and patches the
 // `access_key` / `secret_key` fields of dst. Returns an error if the call
 // fails so the caller can choose to surface a warning vs. abort. When src
-// is non-active the call is skipped and the function returns nil — callers
+// is non-active the call is skipped and the function returns nil: callers
 // that care should pre-check src.Status.
 // blankCredentials pins `access_key` / `secret_key` to NULL.
 //
 // ⚠️ **The whole point of #72.** These two attributes are Computed, so before
 // apply Terraform holds them as *unknown*. When the credentials endpoint
-// refuses, leaving them untouched keeps them unknown — and the protocol
+// refuses, leaving them untouched keeps them unknown, and the protocol
 // forbids that after apply:
 //
 //	Error: Provider returned invalid result object after apply
@@ -724,11 +724,11 @@ func (r *objectBucketResource) ImportState(ctx context.Context, req resource.Imp
 //	  the provider […]
 //
 // Null is not a fallback here, it is the truth: this API key cannot read them.
-// The bucket itself is fully usable — only two optional attributes are empty.
+// The bucket itself is fully usable, only two optional attributes are empty.
 // credentialsWorthRefreshing reports whether re-reading `/credentials` can
 // change anything.
 //
-// Both attributes null means the previous read was denied — a permanent IAM
+// Both attributes null means the previous read was denied: a permanent IAM
 // decision for `write`-scoped keys, not a transient failure. Skipping the call
 // keeps the steady state silent and saves a request that is known to fail. A
 // key that gains the permission repopulates them on the next create, import or
@@ -750,7 +750,7 @@ func blankCredentials(dst *objectBucketResourceModel) {
 // `GET /v1/buckets/{id}/credentials` hands out the tenant's S3 **master key**,
 // so `bucket:GetCredentials` sits in the platform's
 // READ_ONLY_ALL_SENSITIVE_DISCLOSURE_DENY list. A `write` key inherits both
-// `Member` and `ReadOnlyAll`, and an explicit Deny beats any Allow — attaching
+// `Member` and `ReadOnlyAll`, and an explicit Deny beats any Allow: attaching
 // another role changes nothing.
 //
 // Telling the user to "re-run once provisioning settles" on that path sends
@@ -760,7 +760,7 @@ func credentialsUnavailableDetail(id string, err error) string {
 		return fmt.Sprintf(
 			"Bucket %s is active, but this API key is not allowed to read its "+
 				"S3 credentials: %s\n\n"+
-				"This is a permanent IAM decision, not a transient failure — the "+
+				"This is a permanent IAM decision, not a transient failure: the "+
 				"credentials endpoint hands out the tenant's master key, so it is "+
 				"denied to `write`-scoped keys and re-running apply will not help. "+
 				"`access_key` and `secret_key` are therefore null; the bucket "+
@@ -794,7 +794,7 @@ func (r *objectBucketResource) refreshCredentials(ctx context.Context, dst *obje
 // pollForActive polls GetObjectBucket every pollInterval up to timeout,
 // stopping when the bucket reaches `active`. Reaching `error` is treated as
 // a hard failure and surfaces error_message. The 404 case is also a hard
-// failure here — the caller should not be polling for a deleted bucket.
+// failure here: the caller should not be polling for a deleted bucket.
 func pollForActive(ctx context.Context, c *client.Client, id string, timeout time.Duration) error {
 	return client.Poll(ctx, pollInterval, timeout, func(ctx context.Context) (bool, error) {
 		cur, err := c.GetObjectBucket(ctx, id)
@@ -822,7 +822,7 @@ func pollForActive(ctx context.Context, c *client.Client, id string, timeout tim
 // `nil` API response and an empty list both produce an empty list in state
 // (avoids spurious diffs against an Optional+Computed list attribute).
 //
-// `access_key` / `secret_key` are deliberately NOT touched here — they are
+// `access_key` / `secret_key` are deliberately NOT touched here: they are
 // fetched from a separate endpoint by refreshCredentials.
 func applyBucketToModel(ctx context.Context, src *client.ObjectBucket, dst *objectBucketResourceModel) diag.Diagnostics {
 	dst.ID = types.StringValue(src.ID)
@@ -871,7 +871,7 @@ func stringsFromList(ctx context.Context, list types.List) ([]string, diag.Diagn
 }
 
 // int64UseStateForUnknown is a tiny helper that returns a planmodifier.Int64
-// equivalent to stringplanmodifier.UseStateForUnknown — the framework does
+// equivalent to stringplanmodifier.UseStateForUnknown: the framework does
 // not expose one for Int64 in older versions of the helpers, so we wrap the
 // modifier inline. With v1.13+ the dedicated helper is available; using a
 // thin shim keeps this file self-contained and compatible across the

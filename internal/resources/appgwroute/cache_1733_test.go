@@ -74,7 +74,7 @@ func TestCacheCookieOrderIsNotPartOfState(t *testing.T) {
 	}
 }
 
-// #104 — `cache_bypass_cookies` est Optional+Computed sans valeur par défaut. Sans
+// #104: `cache_bypass_cookies` est Optional+Computed sans valeur par défaut. Sans
 // UseStateForUnknown, une route qui ne le configure pas voit l'attribut passer à
 // « known after apply » à chaque plan qui touche un AUTRE champ ; Update comparait
 // alors un inconnu à l'état, voyait une différence et envoyait la liste vide au

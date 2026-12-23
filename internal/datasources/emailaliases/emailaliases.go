@@ -1,4 +1,4 @@
-// Package emailaliases implements the ccp_email_aliases data source — the mail
+// Package emailaliases implements the ccp_email_aliases data source: the mail
 // aliases of the organisation, optionally restricted to one domain.
 package emailaliases
 

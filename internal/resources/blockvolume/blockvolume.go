@@ -14,7 +14,7 @@
 //   - name              RequiresReplace (no rename API)
 //   - region            RequiresReplace
 //   - tags              RequiresReplace (no PATCH endpoint for tags)
-//   - size_gb           grow only — shrinking is rejected with a diagnostic
+//   - size_gb           grow only: shrinking is rejected with a diagnostic
 //   - attached_to_id    mutable (attach / detach / re-attach)
 //   - attached_to_type  mutable (carried alongside attached_to_id)
 package blockvolume
@@ -147,7 +147,7 @@ func (r *blockVolumeResource) Schema(_ context.Context, _ resource.SchemaRequest
 			"size_gb": schema.Int64Attribute{
 				MarkdownDescription: "Volume size in GB (1–16384). Mutable in place: " +
 					"the API supports growing the volume via `/resize`. Shrinking " +
-					"is rejected by the provider with a diagnostic — a volume " +
+					"is rejected by the provider with a diagnostic: a volume " +
 					"never shrinks safely.",
 				Required: true,
 				Validators: []validator.Int64{
@@ -234,7 +234,7 @@ func (r *blockVolumeResource) Configure(_ context.Context, req resource.Configur
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}
@@ -403,8 +403,8 @@ func (r *blockVolumeResource) Read(ctx context.Context, req resource.ReadRequest
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
-// Update handles the three mutable axes — size_gb, attached_to_id and
-// attached_to_type — in this order: resize first (changes the underlying
+// Update handles the three mutable axes: size_gb, attached_to_id and
+// attached_to_type: in this order: resize first (changes the underlying
 // image while attachment, if any, stays put), then attachment changes.
 func (r *blockVolumeResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state blockVolumeResourceModel
@@ -665,7 +665,7 @@ func (r *blockVolumeResource) detachAndPoll(ctx context.Context, id string) diag
 // pollForStatus polls GetBlockVolume every pollInterval up to timeout,
 // stopping when the volume reaches `target`. Reaching `error` is treated as
 // a hard failure and surfaces error_message. The 404 case is also a hard
-// failure here — the caller should not be polling for a deleted volume.
+// failure here: the caller should not be polling for a deleted volume.
 func pollForStatus(ctx context.Context, c *client.Client, id string, timeout time.Duration, target string) error {
 	return client.Poll(ctx, pollInterval, timeout, func(ctx context.Context) (bool, error) {
 		cur, err := c.GetBlockVolume(ctx, id)

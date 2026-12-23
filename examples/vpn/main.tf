@@ -8,7 +8,7 @@ terraform {
 }
 
 provider "ccp" {
-  # api_key depuis env CCP_API_KEY
+  # api_key from env CCP_API_KEY
 }
 
 # ─── Network pre-requisite ────────────────────────────────────────────────────
@@ -42,7 +42,7 @@ resource "ccp_vpn_gateway" "ops" {
 }
 
 # ─── Peer A: server generates the keypair (Model B) ──────────────────────────
-# `config` contains the private key — treat it as a secret.
+# `config` contains the private key: treat it as a secret.
 
 resource "ccp_vpn_peer" "laptop" {
   gateway_id        = ccp_vpn_gateway.ops.id
@@ -63,7 +63,7 @@ resource "ccp_vpn_peer" "router" {
 # ─── Peer C: site-to-site (connect a remote network) ─────────────────────────
 # `peer_type = "site"` terminates a tunnel to a remote router; `site_cidrs`
 # lists the remote subnets reachable through it. `config` is the WireGuard
-# configuration to load onto that remote router — treat it as a secret.
+# configuration to load onto that remote router: treat it as a secret.
 
 resource "ccp_vpn_peer" "branch_site" {
   gateway_id = ccp_vpn_gateway.ops.id

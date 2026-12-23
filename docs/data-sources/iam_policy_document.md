@@ -2,18 +2,18 @@
 page_title: "ccp_iam_policy_document Data Source - ccp"
 subcategory: "Identity"
 description: |-
-  Renders a CETIC Cloud IAM PolicyDocument (Roles v1) from ergonomic HCL blocks — pure local transformation, no API call.
+  Renders a CETIC Cloud IAM PolicyDocument (Roles v1) from ergonomic HCL blocks: pure local transformation, no API call.
 ---
 
 # ccp_iam_policy_document (Data Source)
 
 Renders a CETIC Cloud IAM PolicyDocument from ergonomic HCL `statement {}`
 and `condition {}` blocks. The output `json` attribute is a canonical JSON
-string (sorted keys, UTF-8, no extra whitespace) — bit-for-bit reproducible
+string (sorted keys, UTF-8, no extra whitespace): bit-for-bit reproducible
 across runs given identical input. It plugs directly into
 [`ccp_iam_role.policy_document_json`](../resources/iam_role.md).
 
-This data source is a **pure local transformation** — no API call is
+This data source is a **pure local transformation**: no API call is
 performed, so it does not require the provider to be reachable.
 
 ~> **Supported condition operators (v1):** `StringEquals`,
@@ -108,7 +108,7 @@ data "ccp_iam_policy_document" "office_only_push" {
   - `resources` - (Required) List of resource ARN patterns. `*` is
     allowed as a global wildcard.
   - `condition` - (Optional, repeatable) Each condition has `test`,
-    `variable`, `values` — combined via the standard AWS-style semantics
+    `variable`, `values`: combined via the standard AWS-style semantics
     (`{ <test>: { <variable>: [<values>] } }`). Multiple conditions
     inside a statement are AND-combined.
 
@@ -116,5 +116,5 @@ data "ccp_iam_policy_document" "office_only_push" {
 
 - `json` - Canonical JSON representation of the PolicyDocument. Stable
   across runs.
-- `json_sha256` - Hex SHA-256 of the canonical JSON — useful as a stable
+- `json_sha256` - Hex SHA-256 of the canonical JSON: useful as a stable
   identifier for the policy content (e.g. as a Terraform key).

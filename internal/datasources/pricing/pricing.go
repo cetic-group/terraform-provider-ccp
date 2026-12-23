@@ -1,4 +1,4 @@
-// Package pricing provides the ccp_pricing data source — reads the live
+// Package pricing provides the ccp_pricing data source: reads the live
 // pricing grid from the platform (admin-edited via backoffice).
 package pricing
 

@@ -2,7 +2,7 @@
 page_title: "ccp_custom_template Resource - ccp"
 subcategory: "Compute"
 description: |-
-  Manages a custom template — a reusable snapshot of an existing container or VM.
+  Manages a custom template: a reusable snapshot of an existing container or VM.
 ---
 
 # ccp_custom_template (Resource)

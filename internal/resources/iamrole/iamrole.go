@@ -3,7 +3,7 @@
 // A role groups one or more policy statements (Allow/Deny on action × resource
 // ARN) that can be assigned to principals (org members, API keys, service
 // accounts, CCKS workloads) via `ccp_iam_role_assignment`. Custom tenant-scoped
-// roles only — the 10 platform built-ins are seeded server-side and exposed
+// roles only: the 10 platform built-ins are seeded server-side and exposed
 // via the `ccp_iam_role` data source.
 //
 // `policy_document_json` is a raw JSON string (single attribute, JSON-encoded
@@ -65,8 +65,8 @@ func (r *iamRoleResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"`ccp_iam_role_assignment`. The 10 platform built-in roles (`AdminAll`, `ReadOnlyAll`, " +
 			"`Member`, `RegistryAdmin`, `RegistryReader`, `BucketReader`, `BucketWriter`, `K8sViewer`, " +
 			"`BillingReader`, `NetworkAdmin`) are seeded server-side and not manageable through this " +
-			"resource — use the `ccp_iam_role` data source to look them up.\n\n" +
-			"~> **Policy document layout** — the API canonicalises the document using a JCS " +
+			"resource: use the `ccp_iam_role` data source to look them up.\n\n" +
+			"~> **Policy document layout**: the API canonicalises the document using a JCS " +
 			"RFC 8785-equivalent algorithm and may return keys in a different order than your input. " +
 			"The provider uses a `JSONNormalizeEqual` plan modifier on `policy_document_json` to " +
 			"suppress spurious diffs when state and plan are semantically equivalent.",
@@ -87,7 +87,7 @@ func (r *iamRoleResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Validators:          []validator.String{stringvalidator.LengthAtMost(512)},
 			},
 			"policy_document_json": schema.StringAttribute{
-				MarkdownDescription: "PolicyDocument as a JSON string (AWS IAM-style — version + statements). " +
+				MarkdownDescription: "PolicyDocument as a JSON string (AWS IAM-style: version + statements). " +
 					"Use the `ccp_iam_policy_document` data source to author it ergonomically. The API " +
 					"canonicalises and computes a SHA-256 hash (`policy_hash`).",
 				Required: true,
@@ -102,7 +102,7 @@ func (r *iamRoleResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				PlanModifiers: []planmodifier.Bool{},
 			},
 			"policy_hash": schema.StringAttribute{
-				MarkdownDescription: "SHA-256 hex of the canonicalised PolicyDocument — useful for drift " +
+				MarkdownDescription: "SHA-256 hex of the canonicalised PolicyDocument: useful for drift " +
 					"detection (e.g. checking that two roles encode the same policy).",
 				Computed:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
@@ -135,7 +135,7 @@ func (r *iamRoleResource) Configure(_ context.Context, req resource.ConfigureReq
 // setStateFromAPI maps an API Role onto the model. policy_document_json is
 // overwritten with the canonical JSON returned by the API, but the plan
 // modifier JSONNormalizeEqual will preserve the state value when they are
-// semantically equal — preventing perma-diffs from key reordering.
+// semantically equal: preventing perma-diffs from key reordering.
 func setStateFromAPI(m *iamRoleResourceModel, p *client.Role) {
 	m.ID = types.StringValue(p.ID)
 	m.Name = types.StringValue(p.Name)

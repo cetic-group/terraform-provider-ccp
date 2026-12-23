@@ -1,5 +1,5 @@
 // Package applicationgateway implements the ccp_application_gateway
-// Terraform resource — the L7 Application Gateway, a managed
+// Terraform resource: the L7 Application Gateway, a managed
 // reverse proxy with TLS termination, SNI multi-cert, rate limiting and WAF presets.
 //
 // Listeners, target groups, target group members and routes are managed
@@ -90,7 +90,7 @@ func (r *appgwResource) Metadata(_ context.Context, req resource.MetadataRequest
 
 func (r *appgwResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a CETIC Cloud Application Gateway (ccp-appgw) — an L7 HTTP/HTTPS " +
+		MarkdownDescription: "Manages a CETIC Cloud Application Gateway (ccp-appgw): an L7 HTTP/HTTPS " +
 			"reverse proxy with TLS termination, SNI multi-cert, rate limiting, IP allow/deny lists, " +
 			"CORS, basic auth and WAF presets.\n\n" +
 			"Each gateway provisions a highly-available pair of containers (default) or a single one " +
@@ -123,7 +123,7 @@ func (r *appgwResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				Validators:          []validator.String{stringvalidator.LengthBetween(1, 100)},
 			},
 			"region": schema.StringAttribute{
-				MarkdownDescription: "Region code (e.g. `RNN`, `PAR`, `ABJ`). **Immutable** — forces replacement.",
+				MarkdownDescription: "Region code (e.g. `RNN`, `PAR`, `ABJ`). **Immutable**: forces replacement.",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
@@ -137,7 +137,7 @@ func (r *appgwResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 
 			"plan": schema.StringAttribute{
 				MarkdownDescription: "Capacity plan key, e.g. `appgw-small`, `appgw-medium`, `appgw-large`. " +
-					"Validated server-side against the live plan catalog (`compute_plans`, kind=`appgw`) — " +
+					"Validated server-side against the live plan catalog (`compute_plans`, kind=`appgw`): " +
 					"no hardcoded list, so backoffice-defined plans are accepted without a provider release.",
 				Required: true,
 			},
@@ -170,14 +170,14 @@ func (r *appgwResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 			"custom_error_page_html": schema.StringAttribute{
 				MarkdownDescription: "Your own HTML page, served instead of the default one when no backend can " +
 					"answer (HTTP 502, 503 and 504). At most 7 KiB (UTF-8 bytes) once leading/trailing " +
-					"whitespace is trimmed — inline the styles and host images elsewhere. Updated in place; " +
+					"whitespace is trimmed: inline the styles and host images elsewhere. Updated in place; " +
 					"removing the attribute restores the default page.",
 				Optional:   true,
 				Validators: []validator.String{errorpage.Validator()},
 			},
 			"public_ip_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of a `ccp_public_ip` to attach as the public entrypoint. " +
-					"Set to attach, remove to detach. Attach/detach is asynchronous — the provider " +
+					"Set to attach, remove to detach. Attach/detach is asynchronous: the provider " +
 					"polls until `public_ip_status` stabilises.",
 				Optional: true,
 			},
@@ -197,7 +197,7 @@ func (r *appgwResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 			},
 			"vip_address": schema.StringAttribute{
 				MarkdownDescription: "Private virtual IP address within the VNet. Optional: when omitted, the platform " +
-					"picks a free address. Set it to pin the address — reserve it first with " +
+					"picks a free address. Set it to pin the address: reserve it first with " +
 					"`ccp_vnet_ip_reservation` (a reservation of your own is accepted, an address already " +
 					"in use is rejected). Changing it forces a new resource.",
 				Optional:   true,
@@ -297,7 +297,7 @@ func (r *appgwResource) Configure(_ context.Context, req resource.ConfigureReque
 
 // applyToModel maps an API ApplicationGateway onto the Terraform model.
 // CALLERS must preserve any plan-side intent (e.g. tags lists that the
-// API normalised) BEFORE invoking this helper — see provider pitfall #3.
+// API normalised) BEFORE invoking this helper: see provider pitfall #3.
 func applyToModel(ctx context.Context, gw *client.ApplicationGateway, m *appgwResourceModel) []string {
 	m.L7Policy = appgwpolicy.FromL7(m.L7Policy, gw.L7Policy)
 	m.SecurityRevision = types.Int64PointerValue(gw.SecurityRevision)
@@ -808,7 +808,7 @@ func (r *appgwResource) ImportState(ctx context.Context, req resource.ImportStat
 
 // pollUntilReady polls GetApplicationGateway until status == active, or
 // stops on error/deleting. The backend only ever surfaces creating →
-// active → error → deleting (no `updating` since v1.8.x — patches are
+// active → error → deleting (no `updating` since v1.8.x: patches are
 // applied in-place and the row stays `active` throughout).
 func pollUntilReady(ctx context.Context, c *client.Client, id string, timeout time.Duration) (*client.ApplicationGateway, error) {
 	deadline := time.Now().Add(timeout)

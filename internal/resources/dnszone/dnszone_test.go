@@ -107,7 +107,7 @@ func TestStateFrom_AbsentResolverStaysNull(t *testing.T) {
 }
 
 // The ownership challenge exists only while a public domain name is on hold. It
-// is the only thing that says what to publish, so it must survive the mapping —
+// is the only thing that says what to publish, so it must survive the mapping:
 // and it must be null when there is nothing to prove.
 func TestStateFrom_OwnershipChallenge(t *testing.T) {
 	m, _ := stateFrom(context.Background(), servedZone("active", "dev"), types.BoolValue(false))
@@ -121,7 +121,7 @@ func TestStateFrom_OwnershipChallenge(t *testing.T) {
 	}
 	m, _ = stateFrom(context.Background(), z, types.BoolValue(false))
 	if m.OwnershipChallenge.IsNull() {
-		t.Fatal("challenge dropped — the operator would have nothing to publish")
+		t.Fatal("challenge dropped: the operator would have nothing to publish")
 	}
 	got := m.OwnershipChallenge.Attributes()
 	if got["record_value"].(types.String).ValueString() != "ccp=abc" {

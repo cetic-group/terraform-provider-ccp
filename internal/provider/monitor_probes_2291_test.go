@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// cetic-cloud-platform#2291 — `ccp_monitor_probe` à travers le vrai serveur du
+// cetic-cloud-platform#2291: `ccp_monitor_probe` à travers le vrai serveur du
 // provider, contre une API simulée qui suit app/api/v1/monitor_sondes.py :
 // champ inconnu refusé (422), adresse normalisée, PATCH sans null, pas de GET
 // unitaire, testeur créé après coup.
@@ -185,7 +185,7 @@ func probePrivee(extra map[string]any) map[string]any {
 	return m
 }
 
-// Sans `scope`, la requête est celle d'avant #2291 — y compris face à une API
+// Sans `scope`, la requête est celle d'avant #2291: y compris face à une API
 // qui ne connaît pas encore les adresses privées.
 func TestMonitorProbePublique(t *testing.T) {
 	for _, ancienne := range []bool{true, false} {

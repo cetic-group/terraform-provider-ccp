@@ -1,4 +1,4 @@
-// IAM Roles v1 types — POJOs for `/v1/iam/*` and `/v1/service-accounts/*`.
+// IAM Roles v1 types: POJOs for `/v1/iam/*` and `/v1/service-accounts/*`.
 //
 // Mirrors the API schemas. Policy
 // document version is figée at "2026-05-10".

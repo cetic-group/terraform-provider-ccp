@@ -9,7 +9,7 @@
 // We poll GetVNet (list-and-filter under the parent VPC) every 5 s up to 90 s
 // until the VNet reaches `active` (or `error`).
 //
-// Deletion is asynchronous as well — the VNet enters `deleting` until the
+// Deletion is asynchronous as well: the VNet enters `deleting` until the
 // network + IPAM cleanup completes, then disappears from the list. We
 // poll for 404 up to 60 s; if the timeout elapses we surface a warning rather
 // than a hard error so Terraform still removes the resource from state.
@@ -85,11 +85,11 @@ type vnetResourceModel struct {
 // specific version. Used to fail fast on obviously-wrong vpc_id values
 // before we even hit the API.
 //
-// cidrPattern accepts a dotted-quad followed by /16..28 — the API rejects
+// cidrPattern accepts a dotted-quad followed by /16..28: the API rejects
 // anything outside that range so we mirror the constraint client-side for
 // quicker feedback. Octet ranges are NOT enforced here (the API does that).
 //
-// ipv4Pattern is a loose dotted-quad check used for dhcp_start/dhcp_end —
+// ipv4Pattern is a loose dotted-quad check used for dhcp_start/dhcp_end:
 // the authoritative range validation (must lie inside the CIDR, start <= end)
 // is performed by the API.
 var (
@@ -99,7 +99,7 @@ var (
 	ipv4Pattern          = regexp.MustCompile(`^([0-9]{1,3}\.){3}[0-9]{1,3}$`)
 )
 
-// Polling parameters — Create waits up to 90 s for the VNet to leave the
+// Polling parameters: Create waits up to 90 s for the VNet to leave the
 // transitional state, Delete waits up to 60 s for the resource to disappear.
 const (
 	createPollInterval = 5 * time.Second
@@ -156,8 +156,8 @@ func (r *vnetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 			"cidr": schema.StringAttribute{
 				MarkdownDescription: "Private IPv4 CIDR for the VNet (`/16` to `/28`, e.g. " +
-					"`10.0.0.0/24`). Optional — auto-allocated by the platform from a free " +
-					"private range when omitted. Immutable after creation — changing it forces " +
+					"`10.0.0.0/24`). Optional: auto-allocated by the platform from a free " +
+					"private range when omitted. Immutable after creation: changing it forces " +
 					"replacement.",
 				Optional: true,
 				Computed: true,
@@ -175,7 +175,7 @@ func (r *vnetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			"dhcp_start": schema.StringAttribute{
 				MarkdownDescription: "First IPv4 address of the DHCP range (must lie inside `cidr`). " +
 					"Optional; if omitted the API picks defaults. Must be paired with `dhcp_end`. " +
-					"Immutable — change forces replacement.",
+					"Immutable: change forces replacement.",
 				Optional: true,
 				Computed: true,
 				Validators: []validator.String{
@@ -191,7 +191,7 @@ func (r *vnetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 			"dhcp_end": schema.StringAttribute{
 				MarkdownDescription: "Last IPv4 address of the DHCP range (must lie inside `cidr` " +
-					"and be >= `dhcp_start`). Optional; pair with `dhcp_start`. Immutable — change " +
+					"and be >= `dhcp_start`). Optional; pair with `dhcp_start`. Immutable: change " +
 					"forces replacement.",
 				Optional: true,
 				Computed: true,
@@ -214,14 +214,14 @@ func (r *vnetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				// published on the Terraform Registry.
 				MarkdownDescription: "Outbound mode of the subnet, and the one setting that " +
 					"distinguishes an isolated network:\n\n" +
-					"- `true` — resources in this subnet reach the internet, and a public address " +
+					"- `true`: resources in this subnet reach the internet, and a public address " +
 					"can be attached to them;\n" +
-					"- `false` (the default) — **isolated subnet**: no outbound internet access, " +
+					"- `false` (the default), **isolated subnet**: no outbound internet access, " +
 					"and **no public address can be attached** to anything in it. The platform " +
 					"rejects the attachment rather than creating an address that would never " +
 					"answer.\n\n" +
 					"Changed in place. Turning it off is rejected while public addresses are still " +
-					"attached to resources of this subnet — detach them first.\n\n" +
+					"attached to resources of this subnet: detach them first.\n\n" +
 					"A `ccp_k8s_cluster` runs in an isolated subnet: its nodes no longer need " +
 					"internet access to start. See its documentation for what that costs you.\n\n" +
 					"A machine started here with a `user_data` script gets a plan-time **warning**, " +
@@ -254,7 +254,7 @@ func (r *vnetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				},
 			},
 			"isolated": schema.BoolAttribute{
-				MarkdownDescription: "Whether VNet isolation is enabled. When `true`, the global firewall switch on this VNet is on — DROP applies by default to inter-VNet traffic and ACCEPT rules from `ccp_vnet_firewall_rule` are required to allow specific flows. The provider toggles this via the dedicated `PUT /v1/vnets/{id}/firewall/isolation` endpoint after the VNet is created (mutable in place).",
+				MarkdownDescription: "Whether VNet isolation is enabled. When `true`, the global firewall switch on this VNet is on: DROP applies by default to inter-VNet traffic and ACCEPT rules from `ccp_vnet_firewall_rule` are required to allow specific flows. The provider toggles this via the dedicated `PUT /v1/vnets/{id}/firewall/isolation` endpoint after the VNet is created (mutable in place).",
 				Optional:            true,
 				Computed:            true,
 				PlanModifiers: []planmodifier.Bool{
@@ -289,7 +289,7 @@ func (r *vnetResource) Configure(_ context.Context, req resource.ConfigureReques
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}
@@ -472,7 +472,7 @@ func (r *vnetResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 // attribute carries RequiresReplace, so the framework triggers destroy+create
 // for them and Update is never called with those changes.
 //
-// We diff plan vs prior state and only send fields that actually changed —
+// We diff plan vs prior state and only send fields that actually changed:
 // PATCH with no fields would still be valid but pointless, and sending the
 // old value of `snat` could spuriously trigger the public-IP attachment 409 check.
 func (r *vnetResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -615,7 +615,7 @@ func (r *vnetResource) Delete(ctx context.Context, req resource.DeleteRequest, r
 // `terraform import ccp_vnet.example <vpc_id>:<vnet_id>`.
 //
 // We need both the parent VPC ID and the VNet ID because the API has no
-// flat GET endpoint — every read goes through /v1/vpcs/{vpc_id}/vnets.
+// flat GET endpoint: every read goes through /v1/vpcs/{vpc_id}/vnets.
 // Read fills the rest of the state from the API.
 func (r *vnetResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	parts := strings.SplitN(req.ID, ":", 2)
@@ -637,12 +637,12 @@ func (r *vnetResource) ImportState(ctx context.Context, req resource.ImportState
 // authoritative server view.
 //
 // Pointer fields on the API struct (Gateway, DHCPStart, DHCPEnd) collapse to
-// null framework values when nil — the API leaves them unset for VNets that
+// null framework values when nil: the API leaves them unset for VNets that
 // haven't been provisioned far enough yet, or when the client didn't request
 // a DHCP range explicitly.
 //
 // Tags are normalised so a `nil` API response and an empty list both produce
-// an empty list in state — avoids spurious diffs against an Optional+Computed
+// an empty list in state: avoids spurious diffs against an Optional+Computed
 // list attribute.
 func applyVNetToModel(ctx context.Context, src *client.VNet, dst *vnetResourceModel) diag.Diagnostics {
 	dst.ID = types.StringValue(src.ID)

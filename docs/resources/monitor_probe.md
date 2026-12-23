@@ -7,7 +7,7 @@ description: |-
 
 # ccp_monitor_probe (Resource)
 
-Watches the availability of an address — a web site or a TCP port — from a
+Watches the availability of an address (a web site or a TCP port) from a
 `ccp_monitor_workspace`, every minute or every 5 minutes:
 
 - a **public** address (default) is tested from the Internet;

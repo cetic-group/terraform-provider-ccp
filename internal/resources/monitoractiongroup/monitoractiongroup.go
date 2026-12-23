@@ -4,17 +4,17 @@
 // rules of the same CCP Monitor workspace point at.
 //
 // Write-only values:
-//   - receiver `url` — the API stores it encrypted and only returns a
+//   - receiver `url`: the API stores it encrypted and only returns a
 //     `url_hint` (`https://hooks.example.com/…`). The provider keeps the
 //     configured URL in state and reports drift only when the hint no longer
 //     matches it (another URL was set outside Terraform).
-//   - `signing_secret` — HMAC secret of the group's webhooks, returned once by
+//   - `signing_secret`: HMAC secret of the group's webhooks, returned once by
 //     the create call and kept in state.
 //
 // CRUD semantics:
 //   - Create : POST   /v1/monitor/workspaces/{ws}/action-groups
 //   - Read   : GET    …/action-groups/{id}. 404 ⇒ removed from state.
-//   - Update : PATCH  …/action-groups/{id} — `receivers` replaces the whole
+//   - Update : PATCH  …/action-groups/{id}: `receivers` replaces the whole
 //     list, URLs included.
 //   - Delete : DELETE …/action-groups/{id}. 404 ⇒ no-op; 409 while an alert
 //     rule still references the group.
@@ -94,7 +94,7 @@ func (r *actionGroupResource) Metadata(_ context.Context, _ resource.MetadataReq
 func (r *actionGroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a CCP Monitor **action group**: the receivers notified when an alert " +
-			"rule of the same workspace fires or resolves — CCP e-mail to any address, " +
+			"rule of the same workspace fires or resolves: CCP e-mail to any address, " +
 			"signed webhook, Slack or Microsoft Teams. Up to 20 groups per workspace, 10 receivers per group.\n\n" +
 			"~> **Receiver URLs are write-only.** The platform stores them encrypted and only returns " +
 			"`url_hint`. The configured URL is kept in state (sensitive); drift is detected only when " +
@@ -109,7 +109,7 @@ func (r *actionGroupResource) Schema(_ context.Context, _ resource.SchemaRequest
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"workspace_id": schema.StringAttribute{
-				MarkdownDescription: "UUID of the CCP Monitor workspace. **Immutable** — changing forces replacement.",
+				MarkdownDescription: "UUID of the CCP Monitor workspace. **Immutable**: changing forces replacement.",
 				Required:            true,
 				Validators:          []validator.String{stringvalidator.LengthAtLeast(1)},
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
@@ -196,14 +196,14 @@ func (r *actionGroupResource) Configure(_ context.Context, req resource.Configur
 	c, ok := req.ProviderData.(*client.Client)
 	if !ok {
 		resp.Diagnostics.AddError("Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData))
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData))
 		return
 	}
 	r.client = c
 }
 
 // ValidateConfig enforces the receiver shape: `address` for email, `url` for
-// the others — never both.
+// the others: never both.
 func (r *actionGroupResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 	var list types.List
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("receivers"), &list)...)
@@ -262,8 +262,8 @@ func receiversFromModel(ctx context.Context, list types.List) ([]receiverModel, 
 
 // HintMatches tells whether the API `url_hint` still describes `u`. The hint
 // is the URL cut short and ended by an ellipsis (`https://host/…`): same
-// scheme, host and effective port, and — when the hint keeps part of the
-// path — a path starting with it. An empty hint proves nothing: it matches.
+// scheme, host and effective port, and, when the hint keeps part of the
+// path: a path starting with it. An empty hint proves nothing: it matches.
 func HintMatches(hint, u string) bool {
 	h := strings.TrimSpace(hint)
 	h = strings.TrimSuffix(h, "…")

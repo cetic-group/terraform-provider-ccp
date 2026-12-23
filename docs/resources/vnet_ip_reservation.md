@@ -7,7 +7,7 @@ description: |-
 
 # ccp_vnet_ip_reservation (Resource)
 
-Manages a private IP reservation within a VNet. Reservations set aside specific IP addresses or contiguous ranges (via `range_end`) for dedicated use — useful for databases, load balancers, gateways, or any service that requires a stable, well-known private address.
+Manages a private IP reservation within a VNet. Reservations set aside specific IP addresses or contiguous ranges (via `range_end`) for dedicated use: useful for databases, load balancers, gateways, or any service that requires a stable, well-known private address.
 
 ~> **Note:** All arguments are immutable. Any change forces a new reservation to be created and the old one to be released.
 

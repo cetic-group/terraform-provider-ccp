@@ -8,7 +8,7 @@ description: |-
 # ccp_dns_records (Data Source)
 
 Every record of a private DNS zone. Records maintained by the platform are listed too, flagged with
-`is_system_managed` — they are read only, and they are what answers the apex of the zone.
+`is_system_managed`: they are read only, and they are what answers the apex of the zone.
 
 ## Example Usage
 

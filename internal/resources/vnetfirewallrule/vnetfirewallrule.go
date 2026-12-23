@@ -57,8 +57,8 @@ func (r *fwResource) Metadata(_ context.Context, req resource.MetadataRequest, r
 
 func (r *fwResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Règle de firewall d'un VNet CETIC Cloud. " +
-			"Nécessite que l'isolation soit activée sur le VNet.",
+		MarkdownDescription: "Firewall rule of a CETIC Cloud VNet. " +
+			"Requires isolation to be enabled on the VNet.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:      true,
@@ -70,18 +70,18 @@ func (r *fwResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 			},
 			"direction": schema.StringAttribute{
 				Required:            true,
-				MarkdownDescription: "`in`, `out` ou `forward`.",
+				MarkdownDescription: "`in`, `out` or `forward`.",
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"action": schema.StringAttribute{
 				Required:            true,
-				MarkdownDescription: "`ACCEPT`, `DROP` ou `REJECT`.",
+				MarkdownDescription: "`ACCEPT`, `DROP` or `REJECT`.",
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"proto": schema.StringAttribute{
 				Optional: true,
-				MarkdownDescription: "Protocole : `tcp`, `udp`, `icmp`, `icmpv6`, `esp`, `ah`, `gre`. " +
-					"Omis = tous les protocoles (`any` est refusé par l'API).",
+				MarkdownDescription: "Protocol: `tcp`, `udp`, `icmp`, `icmpv6`, `esp`, `ah`, `gre`. " +
+					"Omitted = all protocols (`any` is rejected by the API).",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"source_cidr": schema.StringAttribute{
@@ -94,7 +94,7 @@ func (r *fwResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 			},
 			"dport": schema.StringAttribute{
 				Optional:            true,
-				MarkdownDescription: "Port de destination, ex : `80`, `443`, `8000-9000`.",
+				MarkdownDescription: "Destination port, e.g. `80`, `443`, `8000-9000`.",
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			// L'API n'a pas de PATCH pour une règle (seuls création, suppression
@@ -109,9 +109,9 @@ func (r *fwResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 			"position": schema.Int64Attribute{
 				Optional: true,
 				Computed: true,
-				MarkdownDescription: "Priorité de la règle à la création (ordre d'évaluation croissant). " +
-					"Ensuite, l'ordre se règle dans la console (réordonnancement par pas de 10) : un écart " +
-					"est signalé, jamais par une recréation.",
+				MarkdownDescription: "Priority of the rule at creation (ascending evaluation order). " +
+					"Afterwards, the order is set in the console (reordering in steps of 10): a drift " +
+					"is reported, never resolved by a replacement.",
 				// Pas de RequiresReplace : le réordonnancement de la console renumérote
 				// toutes les règles ; chaque règle à position fixée aurait été recréée
 				// au plan suivant (revue de terraform-provider-ccp#121).

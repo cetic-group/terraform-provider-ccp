@@ -7,13 +7,13 @@ description: |-
 
 # ccp_ssh_key (Resource)
 
-Manages an SSH public key registered on CETIC Cloud. Keys registered here can be injected into container instances and VM instances at creation time by referencing their UUID in the `ssh_key_ids` argument. Keys are stored as their public key only — the private key never leaves your machine.
+Manages an SSH public key registered on CETIC Cloud. Keys registered here can be injected into container instances and VM instances at creation time by referencing their UUID in the `ssh_key_ids` argument. Keys are stored as their public key only: the private key never leaves your machine.
 
-The visibility of a key is controlled by `scope` — three values (`user`, `org`, `tenant`) trade off reach for the permission level required to create the key:
+The visibility of a key is controlled by `scope`: three values (`user`, `org`, `tenant`) trade off reach for the permission level required to create the key:
 
 | Scope     | Visibility                                                                 | Required role for create     |
 |-----------|----------------------------------------------------------------------------|------------------------------|
-| `user`    | Only the creator. Survives org switches — useful for personal CI tokens.   | Any member (default).        |
+| `user`    | Only the creator. Survives org switches: useful for personal CI tokens.   | Any member (default).        |
 | `org`     | Every member of the **currently active** organization.                     | Org `admin` or `owner`.      |
 | `tenant`  | Every org **and** every invited member of the tenant.                      | Tenant `owner` only.         |
 
@@ -22,20 +22,20 @@ The visibility of a key is controlled by `scope` — three values (`user`, `org`
 ## Example Usage
 
 ```hcl
-# Load from a local file — defaults to scope = "user" (personal).
+# Load from a local file: defaults to scope = "user" (personal).
 resource "ccp_ssh_key" "ops_team" {
   name       = "ops-team-ed25519"
   public_key = file("~/.ssh/id_ed25519.pub")
 }
 
-# Inline key shared across an organization — admin+/owner required.
+# Inline key shared across an organization: admin+/owner required.
 resource "ccp_ssh_key" "ci_deploy" {
   name       = "ci-deploy"
   public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBQqn0OHfSEwi1FfbxLFz9e3M+B4N/kd0aeGFRfxKlXa ci@acme.example.com"
   scope      = "org"
 }
 
-# Tenant-wide platform key — owner-only, visible across every org.
+# Tenant-wide platform key: owner-only, visible across every org.
 resource "ccp_ssh_key" "platform_master" {
   name       = "platform-master"
   public_key = file("~/.ssh/platform_master.pub")
@@ -81,4 +81,4 @@ SSH keys can be imported using their UUID:
 terraform import ccp_ssh_key.ops_team <ssh_key_id>
 ```
 
-After import, the `public_key` attribute will appear as drift on the next plan (the API never returns the raw key body) — re-apply once to reconcile state, or set `lifecycle { ignore_changes = [public_key] }` if you do not own the original material.
+After import, the `public_key` attribute will appear as drift on the next plan (the API never returns the raw key body): re-apply once to reconcile state, or set `lifecycle { ignore_changes = [public_key] }` if you do not own the original material.

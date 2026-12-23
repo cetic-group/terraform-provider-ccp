@@ -1,4 +1,4 @@
-# `examples/monitor-probes` — CCP Monitor, watched addresses
+# `examples/monitor-probes`: CCP Monitor, watched addresses
 
 Watches a public web site from the Internet, and a private TCP port from the
 inside of its VPC (`scope = "private"`).

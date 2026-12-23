@@ -1,4 +1,4 @@
-# End-to-end example for ccp_registry — VPC + VNet + registry
+# End-to-end example for ccp_registry: VPC + VNet + registry
 # + 2 users (admin/ci-pull) + 2 ACLs.
 
 terraform {
@@ -31,11 +31,11 @@ resource "ccp_vnet" "registry" {
 #
 # Exposure is two independent switches, not one mode: `expose_public` opens the
 # registry to the internet, `expose_private` serves it inside the tenant's own
-# networks — the VNet above and anything peered with it. Both can be on; both
+# networks: the VNet above and anything peered with it. Both can be on; both
 # off is refused.
 #
 # The registry is not attached to a VNet: there is no `vpc_id` or `vnet_id` on
-# this resource, and no public IP to reserve — the platform provisions and
+# this resource, and no public IP to reserve: the platform provisions and
 # renews the certificate for `<slug>.cloud.cetic-group.com` itself.
 
 resource "ccp_registry" "main" {
@@ -49,13 +49,13 @@ resource "ccp_registry" "main" {
 
 # ─── Users ─────────────────────────────────────────────────────────────────
 
-# Human admin user — full access.
+# Human admin user: full access.
 resource "ccp_registry_user" "alice" {
   registry_id = ccp_registry.main.id
   username    = "alice"
 }
 
-# CI/CD pipeline — push to a single namespace, no admin.
+# CI/CD pipeline: push to a single namespace, no admin.
 resource "ccp_registry_user" "ci_pull" {
   registry_id = ccp_registry.main.id
   username    = "ci-pull"
@@ -81,7 +81,7 @@ resource "ccp_registry_acl" "ci_push_myapp" {
 #
 # Every night at 03:00 UTC, keep the 5 most recent pre-release tags of each
 # `myapp/*` repository. Matching images go to the registry's recycle bin and
-# are only purged after its grace period — restorable until then.
+# are only purged after its grace period: restorable until then.
 #
 # A scheduled run condemns images WITHOUT a prior simulation: simulate a new
 # schedule (console or API) before giving it a cron. Omit `cron` for a
@@ -109,7 +109,7 @@ output "registry_admin_username" {
 }
 
 output "registry_admin_password" {
-  description = "One-shot admin password — captured at creation, never re-emitted by the API."
+  description = "One-shot admin password: captured at creation, never re-emitted by the API."
   value       = ccp_registry.main.admin_password
   sensitive   = true
 }

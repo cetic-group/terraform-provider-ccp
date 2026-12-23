@@ -8,9 +8,9 @@ import (
 // SSHKey represents an SSH key resource (synchronous).
 //
 // Scope is one of "user" (visible only to its creator, survives org switches),
-// "org" (visible inside the currently active organization — admin+/owner
+// "org" (visible inside the currently active organization: admin+/owner
 // create) or "tenant" (visible to every org and every invited member of the
-// tenant — owner-only create). Defaults server-side to "user" when omitted.
+// tenant: owner-only create). Defaults server-side to "user" when omitted.
 // CreatedByTenantID is the UUID of the tenant the key was created from; the
 // field is null on legacy rows predating the scoping migration.
 type SSHKey struct {
@@ -25,7 +25,7 @@ type SSHKey struct {
 type SSHKeyCreateRequest struct {
 	Name      string `json:"name"`
 	PublicKey string `json:"public_key"`
-	// Scope is optional — defaults to "user" server-side when empty.
+	// Scope is optional: defaults to "user" server-side when empty.
 	Scope string `json:"scope,omitempty"`
 }
 
@@ -55,7 +55,7 @@ type VPC struct {
 type VPCCreateRequest struct {
 	Name   string `json:"name"`
 	Region string `json:"region"`
-	// CIDR is optional — when nil the platform auto-allocates a /16.
+	// CIDR is optional, when nil the platform auto-allocates a /16.
 	CIDR *string  `json:"cidr,omitempty"`
 	Tags []string `json:"tags,omitempty"`
 	// DedicatedEgressIP asks for a dedicated public egress IP (#1734). Always
@@ -63,7 +63,7 @@ type VPCCreateRequest struct {
 	DedicatedEgressIP bool `json:"dedicated_egress_ip"`
 }
 
-// VPCUpdateRequest — PATCH /v1/vpcs/{id}. A nil field is left out of the
+// VPCUpdateRequest: PATCH /v1/vpcs/{id}. A nil field is left out of the
 // body and the API keeps its current value. `name`, `tags` and
 // `dedicated_egress_ip` are changed in place by the provider.
 type VPCUpdateRequest struct {
@@ -97,7 +97,7 @@ type VNetCreateRequest struct {
 	Tags      []string `json:"tags,omitempty"`
 }
 
-// VNetUpdateRequest — only name + snat are mutable per API spec.
+// VNetUpdateRequest, only name + snat are mutable per API spec.
 type VNetUpdateRequest struct {
 	Name *string `json:"name,omitempty"`
 	SNAT *bool   `json:"snat,omitempty"`
@@ -113,7 +113,7 @@ type Region struct {
 	Available bool   `json:"available"`
 }
 
-// Status helpers — VPC/VNet share these values.
+// Status helpers: VPC/VNet share these values.
 const (
 	StatusActive   = "active"
 	StatusDeleting = "deleting"
@@ -164,7 +164,7 @@ type ContainerCreateRequest struct {
 	// (hidden from the regular container listing, meant to be converted into a
 	// custom template then deleted).
 	IsTemplateSource bool `json:"is_template_source,omitempty"`
-	// DiskGB overrides the root disk size (GB). Optional — defaults to the
+	// DiskGB overrides the root disk size (GB). Optional: defaults to the
 	// plan's disk size when omitted; must be >= the plan's minimum (#577).
 	DiskGB *int `json:"disk_gb,omitempty"`
 }
@@ -175,7 +175,7 @@ type ContainerActionRequest struct {
 }
 
 // ContainerResizeDiskRequest is sent to POST /v1/containers/{id}/resize-disk.
-// Grow-only — the API rejects a size smaller than the current disk (#577).
+// Grow-only: the API rejects a size smaller than the current disk (#577).
 type ContainerResizeDiskRequest struct {
 	DiskGB int `json:"disk_gb"`
 }
@@ -334,7 +334,7 @@ type BucketCorsUpdateRequest struct {
 
 // BucketVersioning is the versioning of a bucket (cetic-cloud-platform#1923).
 // Status: Enabled | Suspended, nil for a bucket that was never versioned.
-// SyncStatus: none | unmanaged | pending | applied | error — same contract as
+// SyncStatus: none | unmanaged | pending | applied | error: same contract as
 // the CORS status; `unmanaged` means versioning was set outside the platform.
 type BucketVersioning struct {
 	Status                          *string `json:"status"`
@@ -353,7 +353,7 @@ type BucketVersioningUpdateRequest struct {
 
 // ObjectBucketCredentials returned by GET /v1/buckets/{id}/credentials.
 // Master S3 key is tenant-region-wide (covers all buckets of the tenant in
-// the region). Sensitive — never store in Terraform state.
+// the region). Sensitive: never store in Terraform state.
 type ObjectBucketCredentials struct {
 	BucketID    string `json:"bucket_id"`
 	BucketName  string `json:"bucket_name"`
@@ -411,27 +411,27 @@ type VMInstanceCreateRequest struct {
 	// BastionAccess opts the VM into SSH access through the tenant Bastion (#307).
 	BastionAccess bool `json:"bastion_access,omitempty"`
 	// WindowsLicenseConsent acknowledges that CETIC Cloud provides no Windows
-	// license. Required (true) when the template is a Windows image — the API
+	// license. Required (true) when the template is a Windows image: the API
 	// returns 422 otherwise. Ignored for Linux templates.
 	WindowsLicenseConsent bool `json:"windows_license_consent,omitempty"`
-	// DiskGB overrides the root disk size (GB). Optional — defaults to the
+	// DiskGB overrides the root disk size (GB). Optional: defaults to the
 	// plan's disk size when omitted; must be >= the plan's minimum (#577).
 	DiskGB *int `json:"disk_gb,omitempty"`
 }
 
 // VMInstanceResizeDiskRequest is sent to POST /v1/vm-instances/{id}/resize-disk.
-// Grow-only — the API rejects a size smaller than the current disk (#577).
+// Grow-only: the API rejects a size smaller than the current disk (#577).
 type VMInstanceResizeDiskRequest struct {
 	DiskGB int `json:"disk_gb"`
 }
 
-// VMInstanceUpdateRequest — only metadata mutable (name + tags).
+// VMInstanceUpdateRequest, only metadata mutable (name + tags).
 type VMInstanceUpdateRequest struct {
 	Name *string  `json:"name,omitempty"`
 	Tags []string `json:"tags,omitempty"`
 }
 
-// VMActionRequest — action ∈ {start, stop, shutdown, reboot}.
+// VMActionRequest: action ∈ {start, stop, shutdown, reboot}.
 type VMActionRequest struct {
 	Action string `json:"action"`
 }
@@ -487,7 +487,7 @@ type LoadBalancer struct {
 	ErrorMessage    *string      `json:"error_message,omitempty"`
 	Tags            []string     `json:"tags"`
 	Listeners       []LBListener `json:"listeners"`
-	// Page d'indisponibilité du client (#1579) — nil = page standard.
+	// Page d'indisponibilité du client (#1579): nil = page standard.
 	CustomErrorPageHTML *string `json:"custom_error_page_html,omitempty"`
 	CreatedAt           string  `json:"created_at"`
 	UpdatedAt           string  `json:"updated_at"`
@@ -509,7 +509,7 @@ type LBListener struct {
 	AcmeDNSProvider *string `json:"acme_dns_provider,omitempty"`
 	AcmeIssuedAt    *string `json:"acme_issued_at,omitempty"`
 	AcmeRenewAfter  *string `json:"acme_renew_after,omitempty"`
-	// Certificat fourni par le client (#1579) — métadonnées seulement, le
+	// Certificat fourni par le client (#1579): métadonnées seulement, le
 	// certificat et la clé ne sont jamais renvoyés.
 	TLSCertNotAfter *string `json:"tls_cert_not_after,omitempty"`
 	TLSCertNames    *string `json:"tls_cert_names,omitempty"`
@@ -562,7 +562,7 @@ type ListenerCertificateUpload struct {
 // NullableString sérialise TOUJOURS sa clé quand le pointeur qui la porte est
 // non nil : `null` si Value est nil, la chaîne sinon. Sert aux PATCH où la
 // PRÉSENCE de la clé vaut écriture et où `null` efface (#1579 :
-// custom_error_page_html) — un `*string` en `omitempty` ne sait pas envoyer
+// custom_error_page_html): un `*string` en `omitempty` ne sait pas envoyer
 // `null`, et retirer l'attribut du HCL ne convergerait jamais.
 type NullableString struct {
 	Value *string
@@ -635,13 +635,13 @@ type ContainerScaleSet struct {
 	ErrorMessage     *string  `json:"error_message,omitempty"`
 	Tags             []string `json:"tags"`
 	// DiskGB is the root disk size (GB) applied to every member. Nil when the
-	// API does not echo it back — the provider then preserves the configured
+	// API does not echo it back: the provider then preserves the configured
 	// value rather than surfacing an inconsistent plan (#577).
 	DiskGB    *int      `json:"disk_gb,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 	// Containers lists the scale set's members. Only
-	// `GET /v1/container-scale-sets/{id}` carries it — the list endpoint does
+	// `GET /v1/container-scale-sets/{id}` carries it: the list endpoint does
 	// not, so it is nil there rather than empty (#75).
 	Containers []Container `json:"containers,omitempty"`
 }
@@ -666,7 +666,7 @@ type ContainerScaleSetCreateRequest struct {
 	// members are hardened against host-topology leakage.
 	Docker bool `json:"docker,omitempty"`
 	// DiskGB overrides the root disk size (GB) applied to every member.
-	// Optional — defaults to the plan's disk size when omitted. No
+	// Optional: defaults to the plan's disk size when omitted. No
 	// dedicated resize endpoint exists for scale sets, so the provider
 	// treats changes as ForceNew (#577).
 	DiskGB *int `json:"disk_gb,omitempty"`
@@ -719,13 +719,13 @@ type VMScaleSet struct {
 	// OSFamily is the OS family of the scale set template: "linux" or "windows".
 	OSFamily string `json:"os_family"`
 	// DiskGB is the root disk size (GB) applied to every member. Nil when the
-	// API does not echo it back — the provider then preserves the configured
+	// API does not echo it back: the provider then preserves the configured
 	// value rather than surfacing an inconsistent plan (#577).
 	DiskGB    *int      `json:"disk_gb,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 	// VMs lists the scale set's members. Only `GET /v1/vm-scale-sets/{id}`
-	// carries it — the list endpoint does not, so it is nil there rather than
+	// carries it: the list endpoint does not, so it is nil there rather than
 	// empty (#75).
 	VMs []VMInstance `json:"vms,omitempty"`
 }
@@ -747,11 +747,11 @@ type VMScaleSetCreateRequest struct {
 	// BastionAccess opts members into SSH access through the tenant Bastion (#307).
 	BastionAccess bool `json:"bastion_access,omitempty"`
 	// WindowsLicenseConsent acknowledges that CETIC Cloud provides no Windows
-	// license. Required (true) when the template is a Windows image — the API
+	// license. Required (true) when the template is a Windows image: the API
 	// returns 422 otherwise. Ignored for Linux templates.
 	WindowsLicenseConsent bool `json:"windows_license_consent,omitempty"`
 	// DiskGB overrides the root disk size (GB) applied to every member.
-	// Optional — defaults to the plan's disk size when omitted. No
+	// Optional: defaults to the plan's disk size when omitted. No
 	// dedicated resize endpoint exists for scale sets, so the provider
 	// treats changes as ForceNew (#577).
 	DiskGB *int `json:"disk_gb,omitempty"`
@@ -797,11 +797,11 @@ type K8sCluster struct {
 	IngressPublicIPID        *string `json:"ingress_public_ip_id,omitempty"`
 	IngressPublicIPAddress   *string `json:"ingress_public_ip_address,omitempty"`
 	IngressInternalIP        *string `json:"ingress_internal_ip,omitempty"`
-	// Tier — `dev` (single apiserver frontend) or `prod` (HA frontends + floating address).
+	// Tier: `dev` (single apiserver frontend) or `prod` (HA frontends + floating address).
 	// Immutable on the backend; provider exposes it as Optional+Computed+ForceNew.
 	Tier string `json:"tier"`
 	// Plan of the control plane (cetic-cloud-platform#2143): `starter`,
-	// `standard` or `pro`. Empty on an API older than #2143 — the provider then
+	// `standard` or `pro`. Empty on an API older than #2143: the provider then
 	// derives it from Tier.
 	Plan string `json:"plan"`
 	// EtcdVolumeGB is the effective etcd volume (GiB), never shrunk.
@@ -839,7 +839,7 @@ type K8sInitialPool struct {
 	Replicas int               `json:"replicas"`
 	Labels   map[string]string `json:"labels,omitempty"`
 	Taints   []NodePoolTaint   `json:"taints,omitempty"`
-	// Autoscaler — min/max (NULL = pool exclu de l'autoscale). Parité avec les
+	// Autoscaler: min/max (NULL = pool exclu de l'autoscale). Parité avec les
 	// node pools additionnels.
 	MinSize *int `json:"min_size,omitempty"`
 	MaxSize *int `json:"max_size,omitempty"`
@@ -847,7 +847,7 @@ type K8sInitialPool struct {
 	// NULL inherits the cluster control-plane version. Must be <= control-plane.
 	K8sVersion *string `json:"k8s_version,omitempty"`
 	// DiskGB overrides the root disk size (GB) of every node in the initial
-	// pool. Optional — defaults to the plan's disk size when omitted. No
+	// pool. Optional: defaults to the plan's disk size when omitted. No
 	// resize endpoint exists for node pools, so the provider treats a change
 	// as ForceNew (recreates the cluster) (#577).
 	DiskGB *int `json:"disk_gb,omitempty"`
@@ -878,12 +878,12 @@ type K8sClusterCreateRequest struct {
 	// Apiserver IP (optionnel, auto-attaché après provisioning)
 	ApiserverPublicIPID *string `json:"apiserver_public_ip_id,omitempty"`
 	ApiserverInternalIP *string `json:"apiserver_internal_ip,omitempty"`
-	// Tier — DEPRECATED (#2143), derived from Plan. The provider sends it next
+	// Tier: DEPRECATED (#2143), derived from Plan. The provider sends it next
 	// to Plan (always consistent) so an API older than #2143 keeps the topology.
 	Tier string `json:"tier,omitempty"`
-	// Plan — `starter`, `standard` or `pro` (#2143).
+	// Plan: `starter`, `standard` or `pro` (#2143).
 	Plan string `json:"plan,omitempty"`
-	// CustomDNS — same rules as `PUT …/custom-dns`, validated before any
+	// CustomDNS: same rules as `PUT …/custom-dns`, validated before any
 	// provisioning (422).
 	CustomDNS []K8sCustomDNSEntry `json:"custom_dns,omitempty"`
 }
@@ -898,15 +898,15 @@ type K8sClusterUpdateRequest struct {
 	IngressControllerClass           *string  `json:"ingress_controller_class,omitempty"`
 	IngressPublicIPID                *string  `json:"ingress_public_ip_id,omitempty"`
 	IngressInternalIP                *string  `json:"ingress_internal_ip,omitempty"`
-	// Plan — Standard ↔ Pro in place; Starter ↔ paid plan answers 409
+	// Plan: Standard ↔ Pro in place; Starter ↔ paid plan answers 409
 	// `ccks_plan_change_requires_recreation` (#2143).
 	Plan *string `json:"plan,omitempty"`
-	// OsImage — default OS of new node pools (cetic-cloud-platform#2155).
+	// OsImage: default OS of new node pools (cetic-cloud-platform#2155).
 	// The pools that inherited it are pinned on their current OS first.
 	OsImage *string `json:"os_image,omitempty"`
 }
 
-// K8sUpgradeVersionRequest — `POST /v1/k8s/clusters/{id}/upgrade-version`.
+// K8sUpgradeVersionRequest: `POST /v1/k8s/clusters/{id}/upgrade-version`.
 // Since #2143 it upgrades the CONTROL PLANE only: pools that inherited the
 // version are pinned on the previous one and are upgraded one by one through
 // `POST …/node-pools/{pool_id}/upgrade`.
@@ -914,12 +914,12 @@ type K8sUpgradeVersionRequest struct {
 	K8sVersion string `json:"k8s_version"`
 }
 
-// K8sNodePoolUpgradeRequest — `POST …/node-pools/{pool_id}/upgrade` (#2143).
+// K8sNodePoolUpgradeRequest: `POST …/node-pools/{pool_id}/upgrade` (#2143).
 type K8sNodePoolUpgradeRequest struct {
 	K8sVersion string `json:"k8s_version"`
 }
 
-// K8sPatchDisponible — newest Kubernetes patch available for a cluster (#2143).
+// K8sPatchDisponible: newest Kubernetes patch available for a cluster (#2143).
 type K8sPatchDisponible struct {
 	Version             string   `json:"version"`
 	Os                  string   `json:"os"`
@@ -929,7 +929,7 @@ type K8sPatchDisponible struct {
 	DureeEstimeeMinutes int      `json:"duree_estimee_minutes"`
 }
 
-// K8sUpgradeOperation — upgrade running or waiting on a cluster (#2143), and
+// K8sUpgradeOperation: upgrade running or waiting on a cluster (#2143), and
 // one row of `GET …/upgrades` (ErrorMessage only filled there).
 type K8sUpgradeOperation struct {
 	ID            string  `json:"id"`
@@ -948,7 +948,7 @@ const (
 	K8sUpgradeStatutEchec    = "echec"
 )
 
-// K8sClusterOIDC — SSO OIDC of the apiserver, `PUT /v1/k8s/clusters/{id}/oidc`
+// K8sClusterOIDC: SSO OIDC of the apiserver, `PUT /v1/k8s/clusters/{id}/oidc`
 // body and `oidc` field of the cluster response (#2143). Every field is sent
 // explicitly: `groups_claim` null disables groups, `ca_pem` null uses the
 // system trust store.
@@ -963,7 +963,7 @@ type K8sClusterOIDC struct {
 	CaPEM          *string  `json:"ca_pem"`
 }
 
-// K8sCustomDNSEntry — one domain resolved by 1 or 2 DNS servers of the
+// K8sCustomDNSEntry: one domain resolved by 1 or 2 DNS servers of the
 // client, in a subnet of the cluster's VPC (cetic-cloud-platform#2181). With
 // two servers, the first is the primary and the second a fallback.
 type K8sCustomDNSEntry struct {
@@ -971,13 +971,13 @@ type K8sCustomDNSEntry struct {
 	Servers []string `json:"servers"`
 }
 
-// K8sClusterCustomDNSUpdate — `PUT /v1/k8s/clusters/{id}/custom-dns` body: it
+// K8sClusterCustomDNSUpdate: `PUT /v1/k8s/clusters/{id}/custom-dns` body: it
 // replaces the WHOLE list (empty = removal).
 type K8sClusterCustomDNSUpdate struct {
 	CustomDNS []K8sCustomDNSEntry `json:"custom_dns"`
 }
 
-// K8sClusterPrivateDNS — state of the private DNS in the cluster's CoreDNS
+// K8sClusterPrivateDNS: state of the private DNS in the cluster's CoreDNS
 // (`private_dns` of the cluster response, #2181).
 type K8sClusterPrivateDNS struct {
 	Status        string                      `json:"status"` // applied | pending | error | unsupported
@@ -1009,7 +1009,7 @@ type K8sPrivateDNSCustomDomain struct {
 	Reason  *string  `json:"reason,omitempty"`
 }
 
-// K8sMaintenanceFenetre — maintenance window: an automatic upgrade only
+// K8sMaintenanceFenetre: maintenance window: an automatic upgrade only
 // STARTS inside it. Days are ISO (1 = Monday … 7 = Sunday).
 type K8sMaintenanceFenetre struct {
 	Jours       []int  `json:"jours"`
@@ -1018,13 +1018,13 @@ type K8sMaintenanceFenetre struct {
 	Fuseau      string `json:"fuseau"`
 }
 
-// K8sMaintenanceGel — freeze period, bounds included (YYYY-MM-DD).
+// K8sMaintenanceGel: freeze period, bounds included (YYYY-MM-DD).
 type K8sMaintenanceGel struct {
 	Debut string `json:"debut"`
 	Fin   string `json:"fin"`
 }
 
-// K8sMaintenance — `GET/PUT /v1/k8s/clusters/{id}/maintenance` (#2143). Only
+// K8sMaintenance: `GET/PUT /v1/k8s/clusters/{id}/maintenance` (#2143). Only
 // the fields the provider manages; the response carries more (next run,
 // notifications…).
 type K8sMaintenance struct {
@@ -1036,7 +1036,7 @@ type K8sMaintenance struct {
 	Personnalise bool                  `json:"personnalise"`
 }
 
-// K8sMaintenanceUpdateRequest — partial PUT: an absent field keeps its value,
+// K8sMaintenanceUpdateRequest: partial PUT: an absent field keeps its value,
 // `fenetre` is a whole block, `dates_gel` replaces the list (`[]` empties it).
 type K8sMaintenanceUpdateRequest struct {
 	AutoPatch   *bool                  `json:"auto_patch,omitempty"`
@@ -1087,7 +1087,7 @@ type K8sNodePool struct {
 	K8sVersionEffective   *string `json:"k8s_version_effective,omitempty"`
 	MachineDeploymentName *string `json:"machine_deployment_name,omitempty"`
 	// DiskGB is the root disk size (GB) of every node in the pool. Nil when
-	// the API does not echo it back — the provider then preserves the
+	// the API does not echo it back: the provider then preserves the
 	// configured value rather than surfacing an inconsistent plan (#577).
 	DiskGB       *int      `json:"disk_gb,omitempty"`
 	Status       string    `json:"status"`
@@ -1107,7 +1107,7 @@ type K8sNodePoolCreateRequest struct {
 	// K8sVersion pins the worker Kubernetes version (NULL inherits control-plane).
 	K8sVersion *string `json:"k8s_version,omitempty"`
 	// DiskGB overrides the root disk size (GB) of every node in the pool.
-	// Optional — defaults to the plan's disk size when omitted. No resize
+	// Optional: defaults to the plan's disk size when omitted. No resize
 	// endpoint exists for node pools, so the provider treats a change as
 	// ForceNew (#577).
 	DiskGB *int `json:"disk_gb,omitempty"`
@@ -1456,7 +1456,7 @@ type ObjectStorageKey struct {
 	Label           string `json:"label"`
 	AccessLevel     string `json:"access_level"` // read|write|readwrite|full
 	AccessKeyPrefix string `json:"access_key_prefix"`
-	// Credentials — only returned at creation time.
+	// Credentials, only returned at creation time.
 	AccessKey   string  `json:"access_key,omitempty"`
 	SecretKey   string  `json:"secret_key,omitempty"`
 	EndpointURL string  `json:"endpoint_url,omitempty"`
@@ -1678,7 +1678,7 @@ const (
 //     returns a ready-to-use `config` containing the private key. `config` is
 //     therefore returned ONLY at create time and must be treated as a secret.
 //
-// There is no single-peer GET endpoint — Read lists the gateway's peers and
+// There is no single-peer GET endpoint: Read lists the gateway's peers and
 // filters by id, so `config`/`model` are preserved from state rather than
 // re-fetched (the list response omits them).
 // A peer is also one of two types, selected by `peer_type`:
@@ -1708,7 +1708,7 @@ type VPNPeerCreateRequest struct {
 	SiteCidrs       []string `json:"site_cidrs,omitempty"`
 }
 
-// VPNPolicy is the access policy of a VPN gateway — a singleton per gateway.
+// VPNPolicy is the access policy of a VPN gateway: a singleton per gateway.
 //
 // It maps peer client names to logical groups (`groups`) and lists firewall
 // rules (`rules`) gating which groups may reach which CIDRs on which ports.
@@ -1833,7 +1833,7 @@ type BucketKey struct {
 
 	// ⚠️ Les trois champs suivants ne sont renseignés QUE par la réponse de
 	// création. L'API ne les rend jamais en lecture : `GET .../credentials`
-	// existe mais il est à USAGE UNIQUE — le second appel rend 410 Gone pour
+	// existe mais il est à USAGE UNIQUE: le second appel rend 410 Gone pour
 	// toujours. Le provider ne l'appelle donc pas, et conserve ce qu'il a reçu
 	// à la création.
 	AccessKey   string `json:"access_key,omitempty"`

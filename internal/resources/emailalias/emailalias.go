@@ -1,4 +1,4 @@
-// Package emailalias implements the ccp_email_alias resource — one source
+// Package emailalias implements the ccp_email_alias resource: one source
 // address rewritten to N destinations at delivery time.
 //
 // An alias stores nothing and costs nothing: it is also the group mechanism
@@ -37,14 +37,14 @@ func New() resource.Resource { return &emailAliasResource{} }
 
 type emailAliasResource struct{ client *client.Client }
 
-// Deliberately loose — one shape check, `local@domain`, and nothing more.
+// Deliberately loose: one shape check, `local@domain`, and nothing more.
 //
 // Destinations very often point OUTSIDE the platform, at addresses whose local
 // part is perfectly legal and looks exotic (`a+b`, `x!y`, `f/g`). A stricter
 // pattern here would refuse an address the platform itself accepts, and the
 // operator would have no way to tell which of the two was wrong. The platform
 // is the authority on what a valid address is; the provider only catches the
-// mistake worth catching at plan time — a value that is not an address at all.
+// mistake worth catching at plan time: a value that is not an address at all.
 //
 // It also accepts a `*` local part, which is what a catch-all source looks
 // like. Whether that is allowed HERE is not a regex question: see
@@ -67,7 +67,7 @@ func (r *emailAliasResource) Metadata(_ context.Context, _ resource.MetadataRequ
 func (r *emailAliasResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a mail alias: one source address, rewritten to one or more " +
-			"destinations at delivery. An alias stores nothing — it is not a mailbox — and several " +
+			"destinations at delivery. An alias stores nothing (it is not a mailbox) and several " +
 			"destinations make it a distribution group.\n\n" +
 			"`address` forces replacement: changing it is a different alias.",
 		Attributes: map[string]schema.Attribute{
@@ -78,7 +78,7 @@ func (r *emailAliasResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			},
 			"address": schema.StringAttribute{
 				MarkdownDescription: "Source address, e.g. `contact@example.com`, or " +
-					"`*@example.com` for a catch-all — which also requires `wildcard = true`. " +
+					"`*@example.com` for a catch-all, which also requires `wildcard = true`. " +
 					"Forces replacement.",
 				Required: true,
 				Validators: []validator.String{
@@ -88,7 +88,7 @@ func (r *emailAliasResource) Schema(_ context.Context, _ resource.SchemaRequest,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"destinations": schema.ListAttribute{
-				MarkdownDescription: "Addresses mail is delivered to — inside or outside the " +
+				MarkdownDescription: "Addresses mail is delivered to: inside or outside the " +
 					"platform. 1 to 100 entries. Changed in place; the list replaces the previous " +
 					"one whole.",
 				Required:    true,
@@ -102,7 +102,7 @@ func (r *emailAliasResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			},
 			"wildcard": schema.BoolAttribute{
 				MarkdownDescription: "Catch-all: takes every message addressed to an address of the " +
-					"domain that does not exist. Off by default, and deliberately opt-in — it also " +
+					"domain that does not exist. Off by default, and deliberately opt-in: it also " +
 					"takes dictionary spam, and it hides for good the typos that should have " +
 					"bounced.",
 				Optional: true,
@@ -115,7 +115,7 @@ func (r *emailAliasResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			// old text — and every plan would propose the same change forever.
 			"comment": schema.StringAttribute{
 				MarkdownDescription: "Free-form note about the alias (max 255 characters). " +
-					"Removing the attribute keeps the current note — set it to `\"\"` to clear it.",
+					"Removing the attribute keeps the current note: set it to `\"\"` to clear it.",
 				Optional:      true,
 				Computed:      true,
 				Validators:    []validator.String{stringvalidator.LengthAtMost(255)},

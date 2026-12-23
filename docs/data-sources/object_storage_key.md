@@ -9,7 +9,7 @@ description: |-
 
 Look up an Object Storage key by `id`. Lookup by label is not supported.
 
-~> The secret access key is NEVER exposed — only returned once at creation time on the `ccp_object_storage_key` resource.
+~> The secret access key is NEVER exposed, only returned once at creation time on the `ccp_object_storage_key` resource.
 
 ## Attributes Reference
 

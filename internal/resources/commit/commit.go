@@ -1,4 +1,4 @@
-// Package commit provides the ccp_commit resource — manages a tenant's
+// Package commit provides the ccp_commit resource: manages a tenant's
 // monthly, yearly, two-year or three-year discount commitment.
 package commit
 
@@ -177,7 +177,7 @@ func remplacementPrevu(plan, state commitModel) bool {
 }
 
 func (r *commitResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	// La seule chose mutable côté API est l'autorenew — pas exposé en PATCH.
+	// La seule chose mutable côté API est l'autorenew: pas exposé en PATCH.
 	// On read-back simplement pour matcher l'état.
 	var plan, prior commitModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)

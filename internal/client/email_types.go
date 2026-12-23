@@ -58,7 +58,7 @@ type EmailClientConfig struct {
 }
 
 // EmailDomain is a hosted mail domain. `Verification`, `Records` and
-// `ClientConfig` are only populated by the single-domain GET — the list shape
+// `ClientConfig` are only populated by the single-domain GET: the list shape
 // omits them (provider pitfall #5).
 type EmailDomain struct {
 	ID              string  `json:"id"`
@@ -68,7 +68,7 @@ type EmailDomain struct {
 	DKIMGeneratedAt *string `json:"dkim_generated_at"`
 	// True when the domain is driven from infrastructure code: the CCP console
 	// then goes read-only on it. Set by the platform operator, never by this
-	// provider — two control planes on one domain always diverge.
+	// provider: two control planes on one domain always diverge.
 	ExternallyManaged bool   `json:"externally_managed"`
 	CreatedAt         string `json:"created_at"`
 	AccountsCount     *int64 `json:"accounts_count"`
@@ -87,7 +87,7 @@ type EmailDomainCreateRequest struct {
 type EmailAccount struct {
 	ID      string `json:"id"`
 	Address string `json:"address"`
-	// Reserved space, in bytes — the billing basis, not the space used.
+	// Reserved space, in bytes: the billing basis, not the space used.
 	QuotaBytes      int64   `json:"quota_bytes"`
 	UsageBytes      *int64  `json:"usage_bytes"`
 	UsageUpdatedAt  *string `json:"usage_updated_at"`
@@ -95,7 +95,7 @@ type EmailAccount struct {
 	EnableIMAP      bool    `json:"enable_imap"`
 	EnablePOP       bool    `json:"enable_pop"`
 	IsSystemManaged bool    `json:"is_system_managed"`
-	// "Send as any address" — governed by its own API route and its own IAM
+	// "Send as any address": governed by its own API route and its own IAM
 	// action, never by the general update. Read-only here.
 	SendAsAnyAddress bool `json:"send_as_any_address"`
 	SendAsPending    bool `json:"send_as_pending"`
@@ -111,7 +111,7 @@ type EmailAccount struct {
 	ClientConfig *EmailClientConfig `json:"client_config"`
 }
 
-// EmailAccountCreateRequest — `QuotaGB` nil lets the platform apply its own
+// EmailAccountCreateRequest: `QuotaGB` nil lets the platform apply its own
 // configured default rather than freezing one in the provider.
 type EmailAccountCreateRequest struct {
 	Address       string  `json:"address"`
@@ -123,7 +123,7 @@ type EmailAccountCreateRequest struct {
 	EnablePOP     *bool   `json:"enable_pop,omitempty"`
 }
 
-// EmailAccountUpdateRequest is a partial update — every field is optional and
+// EmailAccountUpdateRequest is a partial update: every field is optional and
 // omitted fields are left untouched. `address` is absent on purpose: renaming
 // a mailbox would move already-delivered mail and break every forwarding rule
 // pointing at it.

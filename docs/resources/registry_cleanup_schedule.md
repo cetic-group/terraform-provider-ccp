@@ -19,7 +19,7 @@ registry's `keep` retention rules are never selected.
 ~> **A scheduled run condemns images without a prior simulation.** Simulate a
 schedule before giving it a `cron`. Simulations and immediate runs are
 actions, not state: they are available in the console and the API, and are
-deliberately not managed by Terraform — an `apply` never triggers a run.
+deliberately not managed by Terraform: an `apply` never triggers a run.
 
 ## Example Usage
 
@@ -68,9 +68,9 @@ resource "ccp_registry_cleanup_schedule" "features" {
 - `tag_patterns` - (Required) 1 to 10 distinct tag patterns: letters,
   digits, `. _ -` and the wildcards `*` `?`; no `**`; 128 characters at most.
 - `criterion` - (Required) One of:
-  - `all` — every tag matching the patterns;
-  - `older_than_days` — tags older than `value` days;
-  - `keep_last_n` — keep the `value` most recent tags per repository and per
+  - `all`: every tag matching the patterns;
+  - `older_than_days`: tags older than `value` days;
+  - `keep_last_n`: keep the `value` most recent tags per repository and per
     pair of patterns, select the others.
 - `value` - (Optional) Days (1 to 3650) for `older_than_days`, number of tags
   kept (1 to 1000) for `keep_last_n`. Must be omitted for `all`.
@@ -84,7 +84,7 @@ resource "ccp_registry_cleanup_schedule" "features" {
 
 Patterns that match every repository **and** every tag (`*`, `?*`, `*?`…; for
 repositories any pattern made only of wildcards and `/`, such as `*/*`) are
-refused with `all` — that would empty the whole registry — and require
+refused with `all` (that would empty the whole registry) and require
 `value` of at least 7 with `older_than_days`.
 
 These rules are checked at plan time exactly as the platform checks them.

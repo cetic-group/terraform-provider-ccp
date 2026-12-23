@@ -1,4 +1,4 @@
-// Package appgwroute implements the ccp_appgw_route resource — a single
+// Package appgwroute implements the ccp_appgw_route resource: a single
 // HTTP route (condition + policies) attached to a `ccp_appgw_listener`.
 //
 // Routes match on path + headers + methods against the listener's hostname
@@ -97,10 +97,10 @@ func (r *routeResource) Metadata(_ context.Context, req resource.MetadataRequest
 func (r *routeResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a single L7 route on a `ccp_appgw_listener`. A route is a `(path + headers + " +
-			"methods)` condition plus L7 policies — rate limit, IP allow/deny, CORS, basic auth, WAF preset, request " +
+			"methods)` condition plus L7 policies: rate limit, IP allow/deny, CORS, basic auth, WAF preset, request " +
 			"and response header injection. The route forwards matched traffic to a `ccp_appgw_target_group`.\n\n" +
-			"Routes are evaluated in ascending `priority` order — the first match wins.\n\n" +
-			"~> **`basic_auth_user.password` is Sensitive.** Plaintext values are persisted in the Terraform state — " +
+			"Routes are evaluated in ascending `priority` order: the first match wins.\n\n" +
+			"~> **`basic_auth_user.password` is Sensitive.** Plaintext values are persisted in the Terraform state: " +
 			"keep your state backend secure. The platform never returns plaintext back: the server hashes the values " +
 			"into a Secret Manager entry (`basic_auth_secret_ref`).",
 		Attributes: map[string]schema.Attribute{
@@ -129,7 +129,7 @@ func (r *routeResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 			},
 			"priority": schema.Int64Attribute{
 				MarkdownDescription: "Evaluation priority (lower = earlier). Defaults to `100`. Two routes with the " +
-					"same priority on the same listener have undefined ordering — keep them unique.",
+					"same priority on the same listener have undefined ordering: keep them unique.",
 				Optional:   true,
 				Computed:   true,
 				Default:    int64default.StaticInt64(100),
@@ -262,7 +262,7 @@ func (r *routeResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 							Required:            true,
 						},
 						"op": schema.StringAttribute{
-							MarkdownDescription: "Comparison operator: `eq` (default — strict equality), `prefix` " +
+							MarkdownDescription: "Comparison operator: `eq` (default: strict equality), `prefix` " +
 								"or `regex`.",
 							Optional:   true,
 							Computed:   true,
@@ -285,7 +285,7 @@ func (r *routeResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 							Validators:          []validator.String{stringvalidator.LengthBetween(1, 64)},
 						},
 						"password": schema.StringAttribute{
-							MarkdownDescription: "Plaintext password (1-128 chars) — bcrypt-hashed server-side " +
+							MarkdownDescription: "Plaintext password (1-128 chars): bcrypt-hashed server-side " +
 								"before storage in the encrypted Secret Manager entry referenced by " +
 								"`basic_auth_secret_ref`. **Sensitive** and persisted in the Terraform state.",
 							Required:   true,
@@ -364,7 +364,7 @@ func apiBasicAuthUsers(in []basicAuthUserModel) []client.AppGWBasicAuthUser {
 	return out
 }
 
-// applyToModel maps the API route back onto the model. IMPORTANT — does
+// applyToModel maps the API route back onto the model. IMPORTANT: does
 // NOT touch BasicAuthUsers: the API never returns plaintext passwords,
 // so the caller must preserve the plan-side list before invoking this
 // (mirrors the secret.applySecretToModel pattern).

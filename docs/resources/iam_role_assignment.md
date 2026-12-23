@@ -9,10 +9,10 @@ description: |-
 
 Attaches an IAM role to a principal. The 4 supported `principal_type`s are:
 
-- `org_member` — a human collaborator invited via `ccp_org_member`.
-- `api_key` — a machine API key (`ccp_live_*`).
-- `service_account` — a token-based service account (`ccp_sa_*`).
-- `ccks_workload` — a Kubernetes workload identity exchanged through
+- `org_member`: a human collaborator invited via `ccp_org_member`.
+- `api_key`: a machine API key (`ccp_live_*`).
+- `service_account`: a token-based service account (`ccp_sa_*`).
+- `ccks_workload`: a Kubernetes workload identity exchanged through
   `POST /v1/auth/ccks-exchange`.
 
 ~> **All attributes force replacement.** v1 keeps assignments immutable.
@@ -20,7 +20,7 @@ Changing the `role_id`, `principal_type`, `principal_id` or `expires_at`
 destroys and re-creates the assignment.
 
 ~> **Expiry is enforced server-side.** Past `expires_at`, the assignment
-is ignored during policy evaluation — but the row stays in the database
+is ignored during policy evaluation, but the row stays in the database
 for audit. Run a periodic `terraform apply -refresh-only` or a cleanup
 job to reap expired assignments from state.
 

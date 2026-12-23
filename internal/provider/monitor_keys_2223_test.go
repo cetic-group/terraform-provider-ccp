@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// cetic-cloud-platform#2223 — `ccp_monitor_ingestion_key` à travers le vrai
+// cetic-cloud-platform#2223: `ccp_monitor_ingestion_key` à travers le vrai
 // serveur du provider, contre une API simulée qui suit
 // app/api/v1/monitor_workspaces.py : liste seule (révoquées comprises), jeton
 // rendu à la création et au renouvellement seulement, révocation idempotente.

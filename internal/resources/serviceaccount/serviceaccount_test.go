@@ -1,4 +1,4 @@
-// Tests for ccp_service_account — focuses on the one-shot token
+// Tests for ccp_service_account: focuses on the one-shot token
 // preservation pattern (apikey-style) and the in-place PATCH for
 // name/description.
 package serviceaccount
@@ -57,7 +57,7 @@ func TestCreate_RevealsTokenOnce(t *testing.T) {
 
 func TestRead_DoesNotReturnToken(t *testing.T) {
 	body := baseFixture("sa-1")
-	// No "token" field — the API never re-emits it on GET.
+	// No "token" field: the API never re-emits it on GET.
 
 	srv := testutil.NewTestServer(t, testutil.Routes{
 		{Method: "GET", Path: "/v1/service-accounts/sa-1", Status: http.StatusOK, Body: body},
@@ -94,7 +94,7 @@ func TestApplySAToModel_PreservesTokenField(t *testing.T) {
 		Token: types.StringValue("ccp_sa_aabbccdd_xxxxxxxx"),
 	}
 	applySAToModel(m, sa)
-	// applySAToModel must NOT touch Token — callers preserve it explicitly.
+	// applySAToModel must NOT touch Token: callers preserve it explicitly.
 	if m.Token.ValueString() != "ccp_sa_aabbccdd_xxxxxxxx" {
 		t.Errorf("applySAToModel clobbered Token: got %q", m.Token.ValueString())
 	}
@@ -165,7 +165,7 @@ func TestDelete_404IsSilent(t *testing.T) {
 	}
 }
 
-// ─── 6. Unmarshal round-trip — ServiceAccount + ServiceAccountWithToken ───
+// ─── 6. Unmarshal round-trip: ServiceAccount + ServiceAccountWithToken ───
 
 func TestUnmarshal_ServiceAccountShapes(t *testing.T) {
 	for _, tc := range []struct {

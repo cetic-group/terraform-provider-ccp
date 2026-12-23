@@ -35,10 +35,10 @@ resource "ccp_container_instance" "web" {
 
 ### Attributes
 
-- `templates` (Attributes List) — List of active container templates.
+- `templates` (Attributes List): List of active container templates.
 
 ### Nested Schema for `templates`
 
-- `key` (String) — Template key used in `ccp_container_instance.template`. Example: `ubuntu-24.04`.
-- `display_name` (String) — Human-readable template name.
-- `is_default` (Bool) — Whether this template is the default suggestion in the console.
+- `key` (String): Template key used in `ccp_container_instance.template`. Example: `ubuntu-24.04`.
+- `display_name` (String): Human-readable template name.
+- `is_default` (Bool): Whether this template is the default suggestion in the console.

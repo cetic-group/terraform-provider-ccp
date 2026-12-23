@@ -11,7 +11,7 @@ Look up an existing CETIC Cloud Application Gateway by `id` or by `(name, region
 
 Exactly one of `id` OR (`name` + `region`) must be provided.
 
-## Example Usage — by id
+## Example Usage: by id
 
 ```hcl
 data "ccp_application_gateway" "by_id" {
@@ -23,7 +23,7 @@ output "vip" {
 }
 ```
 
-## Example Usage — by name + region
+## Example Usage: by name + region
 
 ```hcl
 data "ccp_application_gateway" "by_name" {
@@ -44,11 +44,11 @@ output "listeners" {
 
 ## Attributes Reference
 
-- `cache_enabled` (Boolean) — Enables the gateway HTTP cache. Default `false`; also enable caching on individual routes.
-- `cache_size_mb` (Number) — Cache budget assigned by the selected plan, in MiB; shared across routes. Read-only.
-- `cache_max_object_kb` (Number) — Maximum object size assigned by the selected plan, in KiB. Read-only.
-- `cache_size_limit_mb` (Number) — Current plan limit in MiB.
-- `cache_effective_size_mb` (Number) — Cache budget assigned by the selected plan. Read-only.
+- `cache_enabled` (Boolean): Enables the gateway HTTP cache. Default `false`; also enable caching on individual routes.
+- `cache_size_mb` (Number): Cache budget assigned by the selected plan, in MiB; shared across routes. Read-only.
+- `cache_max_object_kb` (Number): Maximum object size assigned by the selected plan, in KiB. Read-only.
+- `cache_size_limit_mb` (Number): Current plan limit in MiB.
+- `cache_effective_size_mb` (Number): Cache budget assigned by the selected plan. Read-only.
 
 In addition to all arguments above:
 

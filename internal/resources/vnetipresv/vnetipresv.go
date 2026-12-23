@@ -1,7 +1,7 @@
 // Package vnetipresv implements the ccp_vnet_ip_reservation resource.
 //
 // Réservation d'une plage IP privée dans un VNet CETIC Cloud.
-// La ressource est immutable — toute modification force la recréation.
+// La ressource est immutable: toute modification force la recréation.
 package vnetipresv
 
 import (
@@ -46,8 +46,8 @@ func (r *resvResource) Metadata(_ context.Context, req resource.MetadataRequest,
 
 func (r *resvResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Réservation d'une IP ou plage d'IPs privées dans un VNet. " +
-			"Immutable — toute modification force la recréation.",
+		MarkdownDescription: "Reservation of a private IP or IP range in a VNet. " +
+			"Immutable: any change forces replacement.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:      true,
@@ -63,12 +63,12 @@ func (r *resvResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 			"ip": schema.StringAttribute{
 				Required:      true,
-				MarkdownDescription: "Adresse IP de début (ou IP unique si `range_end` absent).",
+				MarkdownDescription: "Start IP address (or the single IP when `range_end` is not set).",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"range_end": schema.StringAttribute{
 				Optional:      true,
-				MarkdownDescription: "Adresse IP de fin pour une réservation de plage.",
+				MarkdownDescription: "End IP address of a range reservation.",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"description": schema.StringAttribute{
@@ -77,11 +77,11 @@ func (r *resvResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 			"ip_count": schema.Int64Attribute{
 				Computed:            true,
-				MarkdownDescription: "Nombre d'IPs couvertes par la réservation. Renommé depuis `count` dans v0.5.4 (collision avec le meta-argument Terraform).",
+				MarkdownDescription: "Number of IPs covered by the reservation. Renamed from `count` in v0.5.4 (clash with the Terraform meta-argument).",
 			},
 			"kind": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "Type de réservation : `single` ou `range`.",
+				MarkdownDescription: "Reservation type: `single` or `range`.",
 			},
 			"created_at": schema.StringAttribute{
 				Computed:      true,

@@ -109,7 +109,7 @@ type DNSRecordSetCreateRequest struct {
 
 // DNSRecordSetUpdateRequest carries the desired truth: `Records` REPLACES the
 // value list. `Name` and `RecordType` are absent because they identify the
-// record set — changing them is a destroy + create, not a field.
+// record set: changing them is a destroy + create, not a field.
 type DNSRecordSetUpdateRequest struct {
 	TTL     *int64   `json:"ttl,omitempty"`
 	Records []string `json:"records,omitempty"`

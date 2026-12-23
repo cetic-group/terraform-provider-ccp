@@ -7,7 +7,7 @@
 // recycle bin, purged after the grace period. Up to 4 schedules per registry.
 //
 // Simulations and immediate runs (`…/simulate`, `…/run`) are actions, not
-// state: they are deliberately NOT modelled — applying a configuration never
+// state: they are deliberately NOT modelled: applying a configuration never
 // triggers a run.
 //
 // PATCH semantics on the platform: an absent field is "unchanged",
@@ -73,7 +73,7 @@ func (r *cleanupScheduleResource) Metadata(_ context.Context, _ resource.Metadat
 func (r *cleanupScheduleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Scheduled cleanup of the images of a `ccp_registry`: repository patterns × tag " +
-			"patterns, a criterion and an optional UTC cron. A run never deletes directly — matching images " +
+			"patterns, a criterion and an optional UTC cron. A run never deletes directly: matching images " +
 			"go to the registry's recycle bin and are purged after its grace period. Up to 4 schedules per " +
 			"registry. Simulations and immediate runs are not managed by Terraform.",
 		Attributes: map[string]schema.Attribute{
@@ -121,7 +121,7 @@ func (r *cleanupScheduleResource) Schema(_ context.Context, _ resource.SchemaReq
 			"cron": schema.StringAttribute{
 				MarkdownDescription: "5-field cron in UTC (`*`, `*/N`, values, ranges `a-b`, lists `a,b` without " +
 					"`*`); day of month and day of week cannot both be restricted. Omitted (or empty): the " +
-					"schedule only runs on demand — removing it from the configuration makes the schedule manual. " +
+					"schedule only runs on demand: removing it from the configuration makes the schedule manual. " +
 					"A scheduled run condemns images **without a prior simulation**.",
 				Optional: true,
 			},
@@ -137,7 +137,7 @@ func (r *cleanupScheduleResource) Schema(_ context.Context, _ resource.SchemaReq
 				PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
 			"last_dispatched_at": schema.StringAttribute{
-				MarkdownDescription: "RFC 3339 time of the last scheduled dispatch — or of the last creation or " +
+				MarkdownDescription: "RFC 3339 time of the last scheduled dispatch, or of the last creation or " +
 					"update, which the scheduler never catches up on (a run due just before an update is skipped).",
 				Computed: true,
 			},

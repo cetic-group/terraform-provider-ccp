@@ -7,7 +7,7 @@ description: |-
 
 # ccp_iam_role (Data Source)
 
-Look up an existing IAM role — either by `id` or by `name`. When looking
+Look up an existing IAM role, either by `id` or by `name`. When looking
 up by name, narrow the search with `built_in = true|false` to disambiguate
 between a platform-managed built-in role and a custom tenant role of the
 same name.

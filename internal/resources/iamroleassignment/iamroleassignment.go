@@ -2,7 +2,7 @@
 //
 // An assignment attaches a role to a principal of one of the 4 types:
 // `org_member`, `api_key`, `service_account`, `ccks_workload`. All
-// attributes (role_id, principal_*, expires_at) force replacement — there
+// attributes (role_id, principal_*, expires_at) force replacement: there
 // is no PATCH endpoint and v1 keeps the model immutable.
 package iamroleassignment
 
@@ -50,8 +50,8 @@ func (r *iamRoleAssignmentResource) Schema(_ context.Context, _ resource.SchemaR
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Attaches a CETIC Cloud IAM role to a principal. v1 supports 4 principal " +
 			"types: `org_member`, `api_key`, `service_account`, `ccks_workload`. All attributes force " +
-			"replacement — no in-place update.\n\n" +
-			"~> **Import** — assignments are imported with the composite ID `<role_id>/<assignment_id>`.",
+			"replacement: no in-place update.\n\n" +
+			"~> **Import**: assignments are imported with the composite ID `<role_id>/<assignment_id>`.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Server-assigned UUID of the assignment.",

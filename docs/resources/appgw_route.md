@@ -7,13 +7,13 @@ description: |-
 
 # ccp_appgw_route (Resource)
 
-Manages a single L7 route on a [`ccp_appgw_listener`](appgw_listener.md). A route is a `(path + headers + methods)` condition plus L7 policies — rate limit, IP allow/deny, CORS, basic auth, WAF preset, request and response header injection. The route forwards matched traffic to a [`ccp_appgw_target_group`](appgw_target_group.md).
+Manages a single L7 route on a [`ccp_appgw_listener`](appgw_listener.md). A route is a `(path + headers + methods)` condition plus L7 policies: rate limit, IP allow/deny, CORS, basic auth, WAF preset, request and response header injection. The route forwards matched traffic to a [`ccp_appgw_target_group`](appgw_target_group.md).
 
-Routes are evaluated in ascending `priority` order — the first match wins.
+Routes are evaluated in ascending `priority` order: the first match wins.
 
-~> **`basic_auth_user.password` is Sensitive.** Plaintext values are persisted in the Terraform state — keep your state backend secure. The platform never returns plaintext back: the server hashes the values into a Secret Manager entry (`basic_auth_secret_ref`).
+~> **`basic_auth_user.password` is Sensitive.** Plaintext values are persisted in the Terraform state: keep your state backend secure. The platform never returns plaintext back: the server hashes the values into a Secret Manager entry (`basic_auth_secret_ref`).
 
-## Example Usage — Basic prefix route
+## Example Usage: Basic prefix route
 
 ```hcl
 resource "ccp_appgw_route" "api_v1" {
@@ -26,7 +26,7 @@ resource "ccp_appgw_route" "api_v1" {
 }
 ```
 
-## Example Usage — Prefix-stripped route
+## Example Usage: Prefix-stripped route
 
 When the backend expects requests without the routing prefix (e.g. a sub-app
 mounted at `/web-app` that internally serves `/`), set `strip_prefix = true`
@@ -44,7 +44,7 @@ resource "ccp_appgw_route" "web_app" {
 }
 ```
 
-## Example Usage — Route with full policy stack
+## Example Usage: Route with full policy stack
 
 ```hcl
 resource "ccp_appgw_route" "api_admin" {
@@ -101,13 +101,13 @@ resource "ccp_appgw_route" "api_admin" {
 
 ### Optional
 
-- `cache_mode` (String, Optional) — `off` (default), `respect` or `force`. Force adds freshness only when the origin provides none; private directives remain authoritative.
-- `cache_default_ttl_s` (Number, Optional) — Force-mode fallback lifetime, 1–3600 seconds (default `60`). Must not exceed `cache_max_ttl_s`.
-- `cache_max_ttl_s` (Number, Optional) — Maximum lifetime, 1–3600 seconds (default `3600`).
-- `cache_bypass_cookies` (Set of String, Optional) — Session cookies to exclude. An empty list bypasses any Cookie header. With an explicit list, other cookies must not personalize public responses. Removing the attribute from the configuration keeps the current list; write `cache_bypass_cookies = []` to empty it.
-- `cache_debug_headers` (Boolean, Optional) — Exposes `X-Cache: HIT` or `MISS` (default `false`).
+- `cache_mode` (String, Optional): `off` (default), `respect` or `force`. Force adds freshness only when the origin provides none; private directives remain authoritative.
+- `cache_default_ttl_s` (Number, Optional): Force-mode fallback lifetime, 1–3600 seconds (default `60`). Must not exceed `cache_max_ttl_s`.
+- `cache_max_ttl_s` (Number, Optional): Maximum lifetime, 1–3600 seconds (default `3600`).
+- `cache_bypass_cookies` (Set of String, Optional): Session cookies to exclude. An empty list bypasses any Cookie header. With an explicit list, other cookies must not personalize public responses. Removing the attribute from the configuration keeps the current list; write `cache_bypass_cookies = []` to empty it.
+- `cache_debug_headers` (Boolean, Optional): Exposes `X-Cache: HIT` or `MISS` (default `false`).
 
-- `priority` - (Optional, default `100`) Evaluation priority (lower = earlier). Two routes with the same priority on the same listener have undefined ordering — keep them unique.
+- `priority` - (Optional, default `100`) Evaluation priority (lower = earlier). Two routes with the same priority on the same listener have undefined ordering: keep them unique.
 - `path_match` - (Optional) Path expression to match (e.g. `/api/`, `/v1/users`, `^/[a-z]+/[0-9]+`). Omit to match all paths.
 - `path_match_type` - (Optional, default `prefix`) How `path_match` is interpreted. One of: `prefix`, `exact`, `regex`.
 - `method_match` - (Optional) List of HTTP methods to match (e.g. `["GET", "POST"]`). Empty matches all methods.
@@ -125,16 +125,16 @@ resource "ccp_appgw_route" "api_admin" {
 - `header_match` - (Optional, nested block) Match a request header. Each block adds an AND condition.
 - `basic_auth_user` - (Optional, nested block) User credential pair for HTTP Basic authentication. Declaring at least one block enables basic auth for the route. **Omitting** the block entirely on `terraform apply` preserves the existing basic auth configuration; passing an **empty list** (no blocks where some were declared previously) explicitly clears it.
 
-## Nested Block — `header_match`
+## Nested Block: `header_match`
 
 - `name` - (Required) Header name (case-insensitive, 1-100 chars).
 - `value` - (Required) Expected value (interpretation depends on `op`).
 - `op` - (Optional, default `eq`) Comparison operator. One of: `eq`, `prefix`, `regex`.
 
-## Nested Block — `basic_auth_user`
+## Nested Block: `basic_auth_user`
 
 - `user` - (Required) Username (1-64 chars). Maps to the `user` field on the API.
-- `password` - (Required, **Sensitive**) Plaintext password (1-128 chars). The platform bcrypts each value and stores the list as an encrypted Secret Manager entry referenced by `basic_auth_secret_ref`. **The server never echoes plaintext back** — `terraform plan` will appear to want to "re-set" the passwords on every run only if the state file is dropped; otherwise the local state is the source of truth.
+- `password` - (Required, **Sensitive**) Plaintext password (1-128 chars). The platform bcrypts each value and stores the list as an encrypted Secret Manager entry referenced by `basic_auth_secret_ref`. **The server never echoes plaintext back**: `terraform plan` will appear to want to "re-set" the passwords on every run only if the state file is dropped; otherwise the local state is the source of truth.
 
 ## Attributes Reference
 
@@ -147,7 +147,7 @@ resource "ccp_appgw_route" "api_admin" {
 terraform import ccp_appgw_route.api_v1 <appgw_id>/<route_id>
 ```
 
-~> After import, `basic_auth_user` is empty in state — the platform never returns plaintext passwords. Run `terraform apply` with the expected `basic_auth_user` blocks to reconcile.
+~> After import, `basic_auth_user` is empty in state: the platform never returns plaintext passwords. Run `terraform apply` with the expected `basic_auth_user` blocks to reconcile.
 
 ## HTTP cache safety
 

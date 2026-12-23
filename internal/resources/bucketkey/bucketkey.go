@@ -7,7 +7,7 @@
 // ⚠️ **Le secret n'est rendu qu'UNE FOIS, à la création.** L'API expose bien
 // `GET /v1/buckets/{b}/keys/{k}/credentials`, mais il est à **usage unique** :
 // il pose `revealed_at` et le second appel rend 410 pour toujours. Ce provider
-// ne l'appelle donc JAMAIS — ni en lecture, ni à l'import. Il conserve ce qu'il
+// ne l'appelle donc JAMAIS: ni en lecture, ni à l'import. Il conserve ce qu'il
 // a reçu à la création, et un import laisse `secret_key` nul.
 package bucketkey
 
@@ -77,14 +77,14 @@ func (r *keyResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"label": schema.StringAttribute{
-				MarkdownDescription: "Human-readable label (1–100 characters). Forces replacement — " +
+				MarkdownDescription: "Human-readable label (1–100 characters). Forces replacement: " +
 					"the API has no route to rename a key.",
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"access_level": schema.StringAttribute{
 				MarkdownDescription: "`read`, `write`, `readwrite` (default) or `full`. " +
-					"Changed in place — the API exposes a PATCH for this field alone.",
+					"Changed in place: the API exposes a PATCH for this field alone.",
 				Optional: true,
 				Computed: true,
 				Default:  stringdefault.StaticString("readwrite"),
@@ -98,7 +98,7 @@ func (r *keyResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 			},
 			"expires_in_days": schema.Int64Attribute{
 				MarkdownDescription: "Lifetime in days (1–3650). Omit for a key that never expires. " +
-					"Forces replacement — the API only accepts it at creation, and never echoes " +
+					"Forces replacement: the API only accepts it at creation, and never echoes " +
 					"it back: read `expires_at` instead.",
 				Optional:      true,
 				PlanModifiers: []planmodifier.Int64{int64RequiresReplace{}},
@@ -111,7 +111,7 @@ func (r *keyResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"secret_key": schema.StringAttribute{
-				MarkdownDescription: "S3 secret key. **Sensitive, returned only once at creation** — " +
+				MarkdownDescription: "S3 secret key. **Sensitive, returned only once at creation**: " +
 					"it cannot be read back, so an imported key leaves it null.",
 				Computed:      true,
 				Sensitive:     true,
@@ -123,7 +123,7 @@ func (r *keyResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"s3_bucket_name": schema.StringAttribute{
-				MarkdownDescription: "Bucket name **as S3 sees it** — different from the displayed " +
+				MarkdownDescription: "Bucket name **as S3 sees it**: different from the displayed " +
 					"name, and the one external tools expect (Terraform backend, aws cli, boto3).",
 				Computed:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},

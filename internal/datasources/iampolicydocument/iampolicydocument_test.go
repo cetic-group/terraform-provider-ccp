@@ -1,6 +1,6 @@
 // Tests for the ccp_iam_policy_document data source.
 //
-// The data source is a pure transformation — no HTTP backend. We exercise
+// The data source is a pure transformation: no HTTP backend. We exercise
 // `canonicalizeJSON` directly (it does all the heavy lifting) and verify
 // bit-for-bit reproducibility.
 package iampolicydocument
@@ -32,7 +32,7 @@ func TestCanonicalizeJSON_DeterministicKeyOrder(t *testing.T) {
 	if !strings.HasPrefix(out, `{"statements":`) {
 		t.Errorf("expected canonical form to start with statements, got: %s", out)
 	}
-	// Re-run with shuffled input map — same output expected.
+	// Re-run with shuffled input map: same output expected.
 	input2 := map[string]any{
 		"statements": []any{
 			map[string]any{
@@ -132,7 +132,7 @@ func TestCanonicalize_MultiStatement(t *testing.T) {
 	}
 }
 
-// ─── 5. With condition — composes {test:{var:[vals]}} ──────────────────────
+// ─── 5. With condition: composes {test:{var:[vals]}} ──────────────────────
 
 func TestCanonicalize_WithCondition(t *testing.T) {
 	doc := map[string]any{

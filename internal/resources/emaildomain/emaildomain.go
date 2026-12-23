@@ -5,7 +5,7 @@
 // domain. That shapes the whole resource:
 //
 //   - `verification` carries the record to publish, and `dns_records` the MX,
-//     SPF, DKIM and DMARC lines expected in the public zone — each with the
+//     SPF, DKIM and DMARC lines expected in the public zone: each with the
 //     state actually observed there. Both are computed: the apply does not
 //     block waiting for a gesture that happens outside Terraform.
 //   - `wait_for_verification` is the deliberate second apply that checks the
@@ -107,26 +107,26 @@ func (r *emailDomainResource) Metadata(_ context.Context, _ resource.MetadataReq
 }
 
 // dnsRecordSchema is the shape of `verification` and of each `dns_records`
-// entry — one description, used in both places.
+// entry: one description, used in both places.
 func dnsRecordAttributes() map[string]schema.Attribute {
 	return map[string]schema.Attribute{
 		"type":  schema.StringAttribute{Computed: true, MarkdownDescription: "Record type: `MX`, `TXT`, `CNAME` or `TLSA`."},
 		"name":  schema.StringAttribute{Computed: true, MarkdownDescription: "Name of the record to publish, e.g. `_dmarc.example.com`."},
-		"value": schema.StringAttribute{Computed: true, MarkdownDescription: "Exact value to publish, complete — a `MX` includes its priority."},
+		"value": schema.StringAttribute{Computed: true, MarkdownDescription: "Exact value to publish, complete: a `MX` includes its priority."},
 		"status": schema.StringAttribute{
 			Computed: true,
 			MarkdownDescription: "State observed in the public zone, and the gesture it calls for:\n\n" +
-				"- `ok` — nothing to do;\n" +
-				"- `missing` — publish the line;\n" +
-				"- `mismatch` — a different value is published; correct it;\n" +
-				"- `conflict` — the zone carries several SPF records, which puts it in permanent " +
+				"- `ok`: nothing to do;\n" +
+				"- `missing`: publish the line;\n" +
+				"- `mismatch`: a different value is published; correct it;\n" +
+				"- `conflict`: the zone carries several SPF records, which puts it in permanent " +
 				"error; merge them into one line (`value` gives the merged one);\n" +
-				"- `over_lookup_limit` — the published value is right, but the zone as a whole " +
+				"- `over_lookup_limit`: the published value is right, but the zone as a whole " +
 				"exceeds the SPF lookup budget, so SPF fails for the entire domain.",
 		},
 		"hostname": schema.StringAttribute{
 			Computed: true,
-			MarkdownDescription: "For a `MX`, the server alone, without the trailing dot — DNS " +
+			MarkdownDescription: "For a `MX`, the server alone, without the trailing dot: DNS " +
 				"control panels ask for the server and the priority in two separate fields. " +
 				"Null for every other type, and null for a `MX` that could not be split; use " +
 				"`value` then. Always comes as a pair with `priority`.",
@@ -151,7 +151,7 @@ func (r *emailDomainResource) Schema(_ context.Context, _ resource.SchemaRequest
 		MarkdownDescription: "Manages a hosted mail domain.\n\n" +
 			"~> **The domain is created on hold.** It is not routed until you publish the record " +
 			"given in `verification` in the public DNS of the domain, and the platform has seen it. " +
-			"Creating a `ccp_email_account` before that fails — the mailbox would have nowhere to " +
+			"Creating a `ccp_email_account` before that fails: the mailbox would have nowhere to " +
 			"exist.\n\n" +
 			"The usual sequence is two applies: the first declares the domain and hands you the " +
 			"records to publish; the second, with `wait_for_verification = true`, activates it. " +
@@ -175,7 +175,7 @@ func (r *emailDomainResource) Schema(_ context.Context, _ resource.SchemaRequest
 				MarkdownDescription: "Leave at `false` (the default) on the apply that creates the " +
 					"domain: it returns immediately with the records to publish.\n\n" +
 					"Once the record named in `verification` is live in the public DNS of the " +
-					"domain, set this to `true` and apply again — that apply asks the platform to " +
+					"domain, set this to `true` and apply again: that apply asks the platform to " +
 					"check the proof and waits until the domain is `active`.",
 				Optional:      true,
 				Computed:      true,
@@ -194,7 +194,7 @@ func (r *emailDomainResource) Schema(_ context.Context, _ resource.SchemaRequest
 			},
 			"dkim_generated_at": schema.StringAttribute{
 				MarkdownDescription: "When the signing key was created. Null means no key exists " +
-					"yet — distinct from a key that exists but is not published in your zone, which " +
+					"yet: distinct from a key that exists but is not published in your zone, which " +
 					"reads from `dns_records`.",
 				Computed: true,
 			},
@@ -218,7 +218,7 @@ func (r *emailDomainResource) Schema(_ context.Context, _ resource.SchemaRequest
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"verification": schema.SingleNestedAttribute{
-				MarkdownDescription: "The `TXT` record proving you own the domain — the only one " +
+				MarkdownDescription: "The `TXT` record proving you own the domain: the only one " +
 					"that blocks activation. Kept apart from `dns_records` for that reason.",
 				Computed:   true,
 				Attributes: dnsRecordAttributes(),
@@ -249,7 +249,7 @@ func (r *emailDomainResource) Schema(_ context.Context, _ resource.SchemaRequest
 					},
 					"username_hint": schema.StringAttribute{
 						Computed: true,
-						MarkdownDescription: "Reminder that the user name is the full address — " +
+						MarkdownDescription: "Reminder that the user name is the full address: " +
 							"entering only the local part is the first cause of failed setups.",
 					},
 				},
@@ -490,7 +490,7 @@ func (r *emailDomainResource) pollVerify(ctx context.Context, id string) (*clien
 		if time.Now().After(deadline) {
 			if lastErr != nil {
 				return nil, fmt.Errorf(
-					"the ownership record was still not visible after %s — last answer: %w",
+					"the ownership record was still not visible after %s: last answer: %w",
 					verifyTimeout, lastErr,
 				)
 			}
@@ -561,7 +561,7 @@ func (r *emailDomainResource) Delete(ctx context.Context, req resource.DeleteReq
 				"Mail domain still carries mailboxes or aliases",
 				err.Error()+"\n\nDeleting a domain is not a cascade: it would destroy mailboxes "+
 					"and their content. Remove the `ccp_email_account` and `ccp_email_alias` "+
-					"resources first — Terraform does this on its own when they are declared in "+
+					"resources first: Terraform does this on its own when they are declared in "+
 					"the same configuration.",
 			)
 			return

@@ -3,16 +3,16 @@
 // A VPN peer is a registered WireGuard client of a ccp_vpn_gateway. Two
 // enrollment models are supported, selected by whether `public_key` is set:
 //
-//   - Model A — bring-your-own-key: the user supplies `public_key`. The server
+//   - Model A: bring-your-own-key: the user supplies `public_key`. The server
 //     never sees a private key; the returned `config` is a skeleton with no
 //     `PrivateKey` line. `store_private_key`/`one_time` are irrelevant.
-//   - Model B — server-generated: `public_key` is omitted. The server generates
+//   - Model B: server-generated: `public_key` is omitted. The server generates
 //     a keypair and (when `store_private_key` is true, the default) returns a
 //     ready-to-use `config` containing the private key. `one_time` (default
 //     false) makes the config retrievable only once.
 //
 // CRUD semantics:
-//   - Create : POST /v1/vpn/gateways/{gateway_id}/peers — returns id, ip,
+//   - Create : POST /v1/vpn/gateways/{gateway_id}/peers: returns id, ip,
 //     public_key, model and config. `config` is returned ONLY here, so it is
 //     persisted in state and never re-fetched.
 //   - Read   : the API exposes no single-peer GET, so Read LISTS the gateway's
@@ -87,7 +87,7 @@ func (r *vpnPeerResource) Metadata(_ context.Context, _ resource.MetadataRequest
 
 func (r *vpnPeerResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a CETIC Cloud VPN peer — a registered WireGuard client of a " +
+		MarkdownDescription: "Manages a CETIC Cloud VPN peer: a registered WireGuard client of a " +
 			"`ccp_vpn_gateway`. Supply `public_key` for bring-your-own-key enrollment (Model A); omit it " +
 			"to have the platform generate a keypair and return a ready-to-use `config` containing the " +
 			"private key (Model B). The CETIC Cloud API has no peer-update endpoint, so any change to " +
@@ -102,7 +102,7 @@ func (r *vpnPeerResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"gateway_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of the `ccp_vpn_gateway` this peer connects to. " +
-					"Immutable — changing forces replacement.",
+					"Immutable: changing forces replacement.",
 				Required: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -110,7 +110,7 @@ func (r *vpnPeerResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Human-readable name (max 100 chars; alphanumerics, `_`, `-`, and spaces). " +
-					"Immutable — changing forces replacement.",
+					"Immutable: changing forces replacement.",
 				Required: true,
 				Validators: []validator.String{
 					stringvalidator.LengthAtMost(100),
@@ -126,7 +126,7 @@ func (r *vpnPeerResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"peer_type": schema.StringAttribute{
 				MarkdownDescription: "Kind of peer: `client` (default) for a roaming WireGuard client that " +
 					"dials in, or `site` for a remote router terminating a site-to-site tunnel. A `site` peer " +
-					"requires `site_cidrs`. Immutable — changing forces replacement.",
+					"requires `site_cidrs`. Immutable: changing forces replacement.",
 				Optional: true,
 				Computed: true,
 				Default:  stringdefault.StaticString("client"),
@@ -140,7 +140,7 @@ func (r *vpnPeerResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"site_cidrs": schema.ListAttribute{
 				MarkdownDescription: "Remote subnets (CIDRs) reachable through a site-to-site tunnel. " +
 					"Required when `peer_type` is `site` (the API rejects a `site` peer without it with a 409); " +
-					"leave unset for `client` peers. Immutable — changing forces replacement.",
+					"leave unset for `client` peers. Immutable: changing forces replacement.",
 				Optional:    true,
 				ElementType: types.StringType,
 				PlanModifiers: []planmodifier.List{
@@ -151,7 +151,7 @@ func (r *vpnPeerResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				MarkdownDescription: "WireGuard public key of the client (Model A, bring-your-own-key). " +
 					"When set, the server never generates or stores a private key. When omitted, the server " +
 					"generates a keypair (Model B) and this attribute is populated from the response. " +
-					"Immutable — changing forces replacement.",
+					"Immutable: changing forces replacement.",
 				Optional: true,
 				Computed: true,
 				PlanModifiers: []planmodifier.String{
@@ -161,7 +161,7 @@ func (r *vpnPeerResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"store_private_key": schema.BoolAttribute{
 				MarkdownDescription: "Model B only: when `true` (default) the server-generated private key is " +
-					"embedded in `config`. Ignored when `public_key` is set. Immutable — forces replacement.",
+					"embedded in `config`. Ignored when `public_key` is set. Immutable: forces replacement.",
 				Optional: true,
 				Computed: true,
 				Default:  booldefault.StaticBool(true),
@@ -172,7 +172,7 @@ func (r *vpnPeerResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"one_time": schema.BoolAttribute{
 				MarkdownDescription: "Model B only: when `true` the generated `config` is retrievable only " +
 					"once (at create). Defaults to `false`. Ignored when `public_key` is set. " +
-					"Immutable — forces replacement.",
+					"Immutable: forces replacement.",
 				Optional: true,
 				Computed: true,
 				Default:  booldefault.StaticBool(false),
@@ -198,7 +198,7 @@ func (r *vpnPeerResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"config": schema.StringAttribute{
 				MarkdownDescription: "Full WireGuard client configuration. In Model B (server-generated) it " +
 					"contains the peer's private key, so it is **sensitive**. Returned only at create time " +
-					"and preserved in state thereafter — the API does not re-expose it on read.",
+					"and preserved in state thereafter: the API does not re-expose it on read.",
 				Computed:  true,
 				Sensitive: true,
 				PlanModifiers: []planmodifier.String{
@@ -217,7 +217,7 @@ func (r *vpnPeerResource) Configure(_ context.Context, req resource.ConfigureReq
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}
@@ -225,7 +225,7 @@ func (r *vpnPeerResource) Configure(_ context.Context, req resource.ConfigureReq
 }
 
 // applyCreateToModel maps the full create response (id, ip, public_key, model,
-// config) onto the model. Only call this from Create — the list response used
+// config) onto the model. Only call this from Create: the list response used
 // by Read omits config/model, so Read must NOT use this helper.
 func applyCreateToModel(ctx context.Context, m *vpnPeerResourceModel, p *client.VPNPeer) diag.Diagnostics {
 	var diags diag.Diagnostics
@@ -354,7 +354,7 @@ func (r *vpnPeerResource) Update(_ context.Context, _ resource.UpdateRequest, re
 	resp.Diagnostics.AddError(
 		"Update not supported",
 		"ccp_vpn_peer has no mutable attributes; all changes force replacement. "+
-			"Reaching Update means the schema and the implementation are out of sync — please report this as a provider bug.",
+			"Reaching Update means the schema and the implementation are out of sync: please report this as a provider bug.",
 	)
 }
 

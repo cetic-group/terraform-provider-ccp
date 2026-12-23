@@ -1,4 +1,4 @@
-// Package vnet implements the ccp_vnet data source — look up an existing
+// Package vnet implements the ccp_vnet data source: look up an existing
 // VNet by `(id, vpc_id)` or by `(name, vpc_id)`.
 package vnet
 
@@ -69,7 +69,7 @@ func (d *vnetDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, r
 				MarkdownDescription: "Outbound mode of the subnet, and the one setting that " +
 					"distinguishes an isolated network: `true` means resources reach the internet " +
 					"and a public address can be attached to them; `false` means an **isolated " +
-					"subnet** — no outbound internet access, and no public address can be attached " +
+					"subnet**: no outbound internet access, and no public address can be attached " +
 					"to anything in it.",
 			},
 			"isolated":   schema.BoolAttribute{Computed: true},

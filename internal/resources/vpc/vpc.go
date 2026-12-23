@@ -101,7 +101,7 @@ type vpcResourceModel struct {
 // and hyphens (length enforced separately).
 var nameValidatorPattern = regexp.MustCompile(`^[a-zA-Z0-9_-]+$`)
 
-// Polling parameters — Create waits up to 90 s for the VPC to leave the
+// Polling parameters: Create waits up to 90 s for the VPC to leave the
 // transitional state, Delete waits up to 60 s for the resource to disappear.
 const (
 	createPollInterval = 5 * time.Second
@@ -169,7 +169,7 @@ func (r *vpcResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 			"cidr": schema.StringAttribute{
 				MarkdownDescription: "Private address block of the VPC (RFC1918, `/16` to `/24` mask). " +
 					"Auto-allocated by the platform when omitted. VNets created inside the VPC must be " +
-					"sub-ranges of this block. Immutable after creation — changing it forces replacement.",
+					"sub-ranges of this block. Immutable after creation: changing it forces replacement.",
 				Optional: true,
 				Computed: true,
 				// UseStateForUnknown FIRST: on an in-place update (dedicated
@@ -257,7 +257,7 @@ func (r *vpcResource) Configure(_ context.Context, req resource.ConfigureRequest
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}

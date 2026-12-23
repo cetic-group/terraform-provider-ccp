@@ -8,13 +8,13 @@ terraform {
 }
 
 provider "ccp" {
-  # api_key depuis env CCP_API_KEY
+  # api_key from env CCP_API_KEY
 }
 
-# Le mot de passe root d'un conteneur est obligatoire et en écriture seule :
-# l'API ne le rend jamais. Le passer par `TF_VAR_root_password`.
+# The root password of a container is required and write-only:
+# the API never returns it. Pass it through `TF_VAR_root_password`.
 variable "root_password" {
-  description = "Mot de passe root du conteneur (12 caractères minimum)."
+  description = "Root password of the container (12 characters minimum)."
   type        = string
   sensitive   = true
 }
@@ -62,7 +62,7 @@ resource "ccp_load_balancer" "web" {
 
   # HTTPS listener with automatic Let's Encrypt certificate (HTTP-01 challenge).
   # The load balancer must be reachable on port 80 for the domain to pass
-  # the challenge — typically achieved by also adding the http listener below.
+  # the challenge, typically achieved by also adding the http listener below.
   listener {
     protocol    = "https"
     listen_port = 443

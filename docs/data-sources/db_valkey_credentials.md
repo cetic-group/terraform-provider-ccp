@@ -11,7 +11,7 @@ Read-only datasource that fetches the admin credentials of a Valkey (Redis-compa
 managed instance from the CETIC Cloud API. Returns password + host:port + uri (no username/database).
 
 ~> **Sensitive output.** The password is never written to plain log files
-by Terraform, but the data lands in your **state file** unencrypted —
+by Terraform, but the data lands in your **state file** unencrypted:
 make sure your state backend is encrypted (S3 with SSE, GCS, or a remote
 backend like Terraform Cloud).
 

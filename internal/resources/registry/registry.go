@@ -2,14 +2,14 @@
 //
 // CCR (CETIC Container Registry) is a Distribution-based registry deployed
 // in a per-tenant K8s namespace within the regional shared workload cluster.
-// Tenant-side it has NO network resource (no VPC/VNet/Public IP) — exposure
+// Tenant-side it has NO network resource (no VPC/VNet/Public IP): exposure
 // is via the 2 shared regional Gateways (`registry-gateway-public` /
 // `registry-gateway-private` in `cilium-system`) controlled by the
 // `expose_public` / `expose_private` toggles. A single hostname is served
 // via DNS split-horizon (public → public Gateway IP, private → private
 // Gateway IP).
 //
-// `admin_password` is returned ONLY by POST /v1/registries — Read() must
+// `admin_password` is returned ONLY by POST /v1/registries: Read() must
 // preserve the existing state value (same one-shot pattern as
 // ccp_api_key.token).
 package registry
@@ -72,11 +72,11 @@ func (r *registryResource) Metadata(_ context.Context, req resource.MetadataRequ
 
 func (r *registryResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a CETIC Container Registry (CCR) — a private, OCI-compliant Docker/Helm/OCI " +
+		MarkdownDescription: "Manages a CETIC Container Registry (CCR): a private, OCI-compliant Docker/Helm/OCI " +
 			"artifact registry hosted in your tenant. Exposed via the 2 shared regional Cilium Gateways with a " +
 			"single split-horizon hostname (`<slug>-<id8>.registry-<region>.cloud.cetic-group.com`). At least one " +
 			"of `expose_public` / `expose_private` must be true.\n\n" +
-			"~> **`admin_password` is returned only at creation** (one-shot, written to the Terraform state — keep " +
+			"~> **`admin_password` is returned only at creation** (one-shot, written to the Terraform state: keep " +
 			"your state backend secure). To rotate it, taint the resource. Workload identity for in-cluster pulls " +
 			"(CCKS) is handled transparently by the cluster-agent and does not require any Terraform-managed credentials.",
 		Attributes: map[string]schema.Attribute{
@@ -122,7 +122,7 @@ func (r *registryResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Default:  booldefault.StaticBool(true),
 			},
 			"url": schema.StringAttribute{
-				MarkdownDescription: "Full HTTPS URL of the registry — same value whether reached over Internet " +
+				MarkdownDescription: "Full HTTPS URL of the registry: same value whether reached over Internet " +
 					"or from your private network.",
 				Computed:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
@@ -156,7 +156,7 @@ func (r *registryResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 			},
 			"storage_gb": schema.Int64Attribute{
 				MarkdownDescription: "Provisioned storage quota (GB), distinct from " +
-					"`storage_used_gb` (actual blob usage). Optional — defaults to the " +
+					"`storage_used_gb` (actual blob usage). Optional: defaults to the " +
 					"platform-managed default when omitted. Mutable in place: growing " +
 					"this value resizes the quota via the CETIC Cloud API. Shrinking is " +
 					"rejected by the provider with a diagnostic.",
@@ -183,7 +183,7 @@ func (r *registryResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"admin_password": schema.StringAttribute{
-				MarkdownDescription: "Password of the admin user — returned **only at creation**. " +
+				MarkdownDescription: "Password of the admin user: returned **only at creation**. " +
 					"Stored in the Terraform state. To rotate, `terraform taint` this resource.",
 				Computed:      true,
 				Sensitive:     true,
@@ -250,7 +250,7 @@ func (r *registryResource) Configure(_ context.Context, req resource.ConfigureRe
 
 // setState maps the API representation onto the Terraform model.
 //
-// IMPORTANT — never touch m.AdminPassword here: it's a write-once attribute
+// IMPORTANT: never touch m.AdminPassword here: it's a write-once attribute
 // captured by Create() and the API never re-emits it.
 func setState(ctx context.Context, m *registryResourceModel, p *client.Registry) {
 	m.ID = types.StringValue(p.ID)

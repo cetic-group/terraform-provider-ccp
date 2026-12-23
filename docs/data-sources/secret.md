@@ -7,7 +7,7 @@ description: |-
 
 # ccp_secret (Data Source)
 
-Look up an existing secret — either by `id` or by `name`. Provide exactly
+Look up an existing secret, either by `id` or by `name`. Provide exactly
 one of the two.
 
 ~> **Returns metadata only.** The plaintext `data` field is **never**

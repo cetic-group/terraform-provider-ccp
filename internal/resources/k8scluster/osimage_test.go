@@ -1,6 +1,6 @@
 package k8scluster
 
-// `os_image` — default OS of new node pools (cetic-cloud-platform#2155):
+// `os_image`: default OS of new node pools (cetic-cloud-platform#2155):
 // changed in place by the PATCH, `rocky9` refused on write and still read.
 
 import (

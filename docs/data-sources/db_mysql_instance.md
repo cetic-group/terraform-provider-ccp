@@ -9,7 +9,7 @@ description: |-
 
 Look up a MariaDB/MySQL DBaaS instance by `id` or `name`.
 
-~> Credentials are NOT surfaced — use [`ccp_db_mysql_credentials`](./db_mysql_credentials.md).
+~> Credentials are NOT surfaced: use [`ccp_db_mysql_credentials`](./db_mysql_credentials.md).
 
 ## Attributes Reference
 

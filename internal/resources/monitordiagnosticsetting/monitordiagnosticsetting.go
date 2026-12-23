@@ -2,7 +2,7 @@
 // ccp_monitor_diagnostic_setting Terraform resource
 // (cetic-cloud-platform#2226): a CCP resource (VM, scale set, container,
 // database instance and, since platform v4.48.0, VPN gateway, registry, load
-// balancer, application gateway and bastion — #2307 to #2310) connected to a
+// balancer, application gateway and bastion: #2307 to #2310) connected to a
 // CCP Monitor workspace. The platform then collects its platform metrics
 // without any agent and writes them into the workspace.
 //
@@ -154,7 +154,7 @@ func strOrNull(p *string) types.String {
 }
 
 // applySource copies the server-side attributes. The arguments keep their
-// prior (planned) spelling when the platform renders the same value — UUIDs
+// prior (planned) spelling when the platform renders the same value: UUIDs
 // come back in lowercase.
 func applySource(m *diagnosticSettingModel, s *client.MonitorSource) {
 	m.ID = types.StringValue(s.ID)

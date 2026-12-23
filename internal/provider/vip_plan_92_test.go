@@ -11,7 +11,7 @@ import (
 
 // TestPlanVIPAddress drives PlanResourceChange through the real provider
 // server: the plan modifiers of vip_address decide whether an in-place edit
-// replaces the gateway / load balancer — a schema read cannot show that.
+// replaces the gateway / load balancer: a schema read cannot show that.
 func TestPlanVIPAddress(t *testing.T) {
 	ctx := context.Background()
 	str := func(v string) tftypes.Value { return tftypes.NewValue(tftypes.String, v) }

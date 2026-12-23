@@ -1,4 +1,4 @@
-// Unit tests for ccp_object_bucket — credentials handling when the API
+// Unit tests for ccp_object_bucket: credentials handling when the API
 // refuses (#72). Acceptance tests (TF_ACC=1) live in the consuming modules
 // repo.
 package objectbucket
@@ -16,7 +16,7 @@ import (
 )
 
 // errFromCredentials drives the REAL client against a test server so the
-// error under test is the one production builds — not a hand-made value that
+// error under test is the one production builds, not a hand-made value that
 // happens to satisfy the helper.
 func errFromCredentials(t *testing.T, status int, detail string) error {
 	t.Helper()
@@ -44,7 +44,7 @@ func errFromCredentials(t *testing.T, status int, detail string) error {
 //	Error: Provider returned invalid result object after apply
 //	  […] still indicated an unknown value for […].access_key.
 //
-// Null is not a fallback — it states the truth: this key cannot read them.
+// Null is not a fallback: it states the truth: this key cannot read them.
 func TestBlankCredentials_LeavesNullNotUnknown(t *testing.T) {
 	m := &objectBucketResourceModel{
 		AccessKey: types.StringUnknown(),
@@ -57,7 +57,7 @@ func TestBlankCredentials_LeavesNullNotUnknown(t *testing.T) {
 		"access_key": m.AccessKey, "secret_key": m.SecretKey,
 	} {
 		if v.IsUnknown() {
-			t.Fatalf("%s is still unknown after apply — Terraform rejects the "+
+			t.Fatalf("%s is still unknown after apply: Terraform rejects the "+
 				"whole apply as a provider bug", name)
 		}
 		if !v.IsNull() {
@@ -83,7 +83,7 @@ func TestCredentialsDetail_ForbiddenIsPermanent(t *testing.T) {
 	}
 	for _, attendu := range []string{"permanent", "null", "admin-scoped"} {
 		if !strings.Contains(detail, attendu) {
-			t.Fatalf("the message does not say %q — the user cannot act on it:\n%s",
+			t.Fatalf("the message does not say %q: the user cannot act on it:\n%s",
 				attendu, detail)
 		}
 	}
@@ -118,19 +118,19 @@ func TestCredentialsWorthRefreshing(t *testing.T) {
 		attendu   bool
 	}{
 		{
-			nom:       "les deux nuls — refus permanent, on n'appelle pas",
+			nom:       "les deux nuls: refus permanent, on n'appelle pas",
 			accessKey: types.StringNull(),
 			secretKey: types.StringNull(),
 			attendu:   false,
 		},
 		{
-			nom:       "credentials en etat — on rafraichit pour capter une rotation",
+			nom:       "credentials en etat: on rafraichit pour capter une rotation",
 			accessKey: types.StringValue("AKIAEXAMPLE"),
 			secretKey: types.StringValue("s3cr3t"),
 			attendu:   true,
 		},
 		{
-			nom:       "moitie renseignee — etat incoherent, on rafraichit",
+			nom:       "moitie renseignee: etat incoherent, on rafraichit",
 			accessKey: types.StringValue("AKIAEXAMPLE"),
 			secretKey: types.StringNull(),
 			attendu:   true,

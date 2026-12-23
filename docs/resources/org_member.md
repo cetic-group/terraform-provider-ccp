@@ -9,7 +9,7 @@ description: |-
 
 Manages a member within a CETIC Cloud organization. Members are invited by email address and assigned a role that controls their permissions within the organization. If the invited email already has a CETIC Cloud account, the membership is linked automatically. Otherwise, the user must register with that email address to activate the membership.
 
-~> **Note:** The `role` argument is mutable — you can change a member's role without recreating the resource. The `email` argument is immutable; changing it forces a new invitation. A difference of case only (the API stores e-mails in lowercase, for instance after `terraform import`) does not.
+~> **Note:** The `role` argument is mutable: you can change a member's role without recreating the resource. The `email` argument is immutable; changing it forces a new invitation. A difference of case only (the API stores e-mails in lowercase, for instance after `terraform import`) does not.
 
 ## Example Usage
 
@@ -35,7 +35,7 @@ resource "ccp_org_member" "auditor" {
 ### Required
 
 - `email` - (Required, Forces new resource) Email address of the person to invite. The member is added to the caller's active organization.
-- `role` - (Required) Role to assign. One of: `viewer` (read-only access), `member` (create/manage resources), `admin` (all operations except billing and org deletion). The `owner` role cannot be assigned — it belongs to the account that created the organization. Mutable without forcing a new resource.
+- `role` - (Required) Role to assign. One of: `viewer` (read-only access), `member` (create/manage resources), `admin` (all operations except billing and org deletion). The `owner` role cannot be assigned: it belongs to the account that created the organization. Mutable without forcing a new resource.
 
 ## Attributes Reference
 

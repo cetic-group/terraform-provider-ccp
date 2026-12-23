@@ -9,7 +9,7 @@ description: |-
 
 Manages a managed PostgreSQL instance on CETIC Cloud Platform. The instance runs on a shared regional Kubernetes workload cluster, isolated in its own namespace with NetworkPolicies and ResourceQuotas. Data is persisted on high-performance block storage.
 
-~> **Note:** `replicas` is set at creation and immutable — `1` provisions a single instance (`tier = "dev"`), `3` provisions an HA cluster with pod anti-affinity (`tier = "prod"`). To migrate from dev to prod, create a new instance and restore from a snapshot.
+~> **Note:** `replicas` is set at creation and immutable: `1` provisions a single instance (`tier = "dev"`), `3` provisions an HA cluster with pod anti-affinity (`tier = "prod"`). To migrate from dev to prod, create a new instance and restore from a snapshot.
 
 ~> **Note:** Provisioning is asynchronous. The provider polls until the instance reaches `active` status. Single replica: ~3 minutes. HA cluster: ~5 minutes.
 
@@ -23,7 +23,7 @@ resource "ccp_db_pg_instance" "app_db" {
   vnet_id        = ccp_vnet.data.id
   plan           = "medium"
   storage_gb     = 50
-  replicas       = 3 # HA cluster — `tier` will be computed as "prod"
+  replicas       = 3 # HA cluster: `tier` will be computed as "prod"
   engine_version = "16"
   tags           = ["database", "postgres", "env:prod"]
 }
@@ -91,7 +91,7 @@ curl -H "Authorization: Bearer $CCP_API_KEY" \
 Extensions are allowed on an instance, then created by the owner of a database:
 
 - **Enabling**: extensions can be allowed only on an instance where they are enabled (`extensions_available = true`). An instance created in a region where extensions are offered has them from its creation. For an instance created earlier, request their activation; until then, extension settings cannot change.
-- **At creation**: `terraform apply` fails if the settings cannot be applied to the new instance (extensions not enabled on it, or any other refusal), or if they are accepted but not in effect when the wait ends. The instance is saved in the state with the settings the platform reports — never extensions it refused — and Terraform marks it tainted, so the next apply would replace it. To keep it, run `terraform untaint ccp_db_pg_instance.<name>`: the next plan then proposes the refused settings again, in place, or waits for the accepted ones (see below).
+- **At creation**: `terraform apply` fails if the settings cannot be applied to the new instance (extensions not enabled on it, or any other refusal), or if they are accepted but not in effect when the wait ends. The instance is saved in the state with the settings the platform reports (never extensions it refused) and Terraform marks it tainted, so the next apply would replace it. To keep it, run `terraform untaint ccp_db_pg_instance.<name>`: the next plan then proposes the refused settings again, in place, or waits for the accepted ones (see below).
 - **Plan-time checks**: the settings are checked against the catalog of the instance's major version. A missing dependency, a library to preload, an extension that needs no authorization, `cron_database` without `pg_cron`, or an invalid `cron_database` name fails the plan with a message naming the fix. At creation, an omitted setting is checked as empty: the instance starts without it.
 - **Apply**: `terraform apply` waits until the instance runs with the new settings (`extensions_status = "applied"`, up to 20 minutes). If the wait ends first, the apply fails; the settings stay accepted (`extensions_status = "pending"`), and the next plan shows `extensions_status` as known after apply: the next apply waits for them.
 - **Removing an extension** is refused while it is installed in a database: run `DROP EXTENSION` first, then remove it from `allowed_extensions`. The refusal names the databases concerned. It is also refused while a database of the instance does not accept connections.
@@ -103,7 +103,7 @@ In addition to all arguments above, the following attributes are exported:
 
 - `id` - UUID of the instance.
 - `status` - Current status. One of: `provisioning`, `active`, `error`.
-- `tier` - Derived from `replicas` — `dev` (1 replica) or `prod` (3 replicas, HA).
+- `tier` - Derived from `replicas`: `dev` (1 replica) or `prod` (3 replicas, HA).
 - `endpoint_vnet_ip` - Private IP within the VNet for PostgreSQL connections.
 - `endpoint_port` - TCP port for PostgreSQL connections (typically `5432`).
 - `admin_username` - Default administrator username.

@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// terraform-provider-ccp#117 — une mise à jour en place relit la ressource et
+// terraform-provider-ccp#117: une mise à jour en place relit la ressource et
 // enregistre ce que rend l'API. Un attribut calculé que le plan promet
 // (`UseStateForUnknown`) alors que la plateforme le change à l'écriture
 // (`updated_at`) ou d'elle-même (`size_bytes`, statistiques d'usage) fait
@@ -130,7 +130,7 @@ func (h *harness117) fail(step string, diags []*tfprotov6.Diagnostic) {
 	h.t.Helper()
 	for _, d := range diags {
 		if d.Severity == tfprotov6.DiagnosticSeverityError {
-			h.t.Fatalf("%s: %s — %s", step, d.Summary, d.Detail)
+			h.t.Fatalf("%s: %s: %s", step, d.Summary, d.Detail)
 		}
 	}
 }
@@ -312,7 +312,7 @@ func (h *harness117) updateInPlace(state, cfg tftypes.Value, drift func()) tftyp
 	}
 	got := h.apply(state, planned, cfg)
 	for _, e := range inconsistencies(h.typeName, planned, got) {
-		h.t.Errorf("Provider produced inconsistent result after apply — %s", e)
+		h.t.Errorf("Provider produced inconsistent result after apply: %s", e)
 	}
 	refreshed := h.read(got)
 	if again := h.plan(refreshed, cfg); !again.Equal(refreshed) {

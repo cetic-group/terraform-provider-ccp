@@ -6,7 +6,7 @@
 // of exposing instances to the public internet.
 //
 // CRUD semantics (mirrors ccp_bastion):
-//   - Create : POST /v1/vpn/gateways — returns the appliance metadata in
+//   - Create : POST /v1/vpn/gateways: returns the appliance metadata in
 //     `provisioning`, then poll GetVPNGateway until `active`. Waiting matters:
 //     the WireGuard endpoint (`endpoint_host`/`endpoint_port`/`public_key`) and
 //     the attached public IP are populated only once provisioning finishes (so
@@ -14,7 +14,7 @@
 //     ready") if they fire before the gateway is active.
 //   - Read   : GET /v1/vpn/gateways/{id}. 404 ⇒ removed from state (drift).
 //   - Delete : DELETE /v1/vpn/gateways/{id}, then poll until the appliance is
-//     really gone — teardown is asynchronous, and without the wait a replace
+//     really gone: teardown is asynchronous, and without the wait a replace
 //     (destroy-then-create with the same name) would race the still-present
 //     appliance and get a 409.
 //
@@ -82,7 +82,7 @@ type vpnGatewayResourceModel struct {
 // hyphen, and space, max 100 chars (length enforced separately).
 var nameValidatorPattern = regexp.MustCompile(`^[a-zA-Z0-9_\- ]+$`)
 
-// Polling parameters — Create waits up to createPollTimeout for the appliance
+// Polling parameters: Create waits up to createPollTimeout for the appliance
 // to leave `provisioning` and reach `active` (WireGuard appliance bring-up).
 const (
 	createPollInterval = 5 * time.Second
@@ -110,7 +110,7 @@ func (r *vpnGatewayResource) Metadata(_ context.Context, _ resource.MetadataRequ
 
 func (r *vpnGatewayResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a CETIC Cloud VPN gateway — a managed WireGuard appliance that fronts " +
+		MarkdownDescription: "Manages a CETIC Cloud VPN gateway: a managed WireGuard appliance that fronts " +
 			"the private networks of one or more VPCs. Remote clients (modelled by `ccp_vpn_peer`) reach " +
 			"otherwise-unreachable private hosts through an encrypted tunnel instead of exposing instances " +
 			"to the public internet. The CETIC Cloud API has no update endpoint for the gateway's core " +
@@ -125,7 +125,7 @@ func (r *vpnGatewayResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			},
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Human-readable name (max 100 chars; alphanumerics, `_`, `-`, and spaces). " +
-					"Immutable — changing forces replacement.",
+					"Immutable: changing forces replacement.",
 				Required: true,
 				Validators: []validator.String{
 					stringvalidator.LengthAtMost(100),
@@ -140,7 +140,7 @@ func (r *vpnGatewayResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			},
 			"region": schema.StringAttribute{
 				MarkdownDescription: "Region code the gateway is provisioned in (e.g. `RNN`). " +
-					"Immutable — changing forces replacement.",
+					"Immutable: changing forces replacement.",
 				Required: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -148,7 +148,7 @@ func (r *vpnGatewayResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			},
 			"plan": schema.StringAttribute{
 				MarkdownDescription: "Sizing plan: `small`, `medium`, or `large`. " +
-					"Immutable — changing forces replacement.",
+					"Immutable: changing forces replacement.",
 				Required: true,
 				Validators: []validator.String{
 					stringvalidator.OneOf("small", "medium", "large"),
@@ -159,7 +159,7 @@ func (r *vpnGatewayResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			},
 			"vpc_ids": schema.ListAttribute{
 				MarkdownDescription: "UUIDs of the VPCs whose private networks the gateway tunnels into. " +
-					"The first entry is the primary VPC. Immutable — changing forces replacement.",
+					"The first entry is the primary VPC. Immutable: changing forces replacement.",
 				Required:    true,
 				ElementType: types.StringType,
 				PlanModifiers: []planmodifier.List{
@@ -168,7 +168,7 @@ func (r *vpnGatewayResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			},
 			"public_ip_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of a reserved public IP to attach to the gateway endpoint. " +
-					"If omitted, the platform allocates one. Immutable — changing forces replacement.",
+					"If omitted, the platform allocates one. Immutable: changing forces replacement.",
 				Optional: true,
 				Computed: true,
 				PlanModifiers: []planmodifier.String{
@@ -178,7 +178,7 @@ func (r *vpnGatewayResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			},
 			"peer_pool_cidr": schema.StringAttribute{
 				MarkdownDescription: "CIDR block the gateway allocates peer tunnel IPs from. " +
-					"If omitted, the platform picks one. Immutable — changing forces replacement.",
+					"If omitted, the platform picks one. Immutable: changing forces replacement.",
 				Optional: true,
 				Computed: true,
 				PlanModifiers: []planmodifier.String{
@@ -188,7 +188,7 @@ func (r *vpnGatewayResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			},
 			"dns": schema.StringAttribute{
 				MarkdownDescription: "DNS server pushed to peers in their generated WireGuard config. " +
-					"Immutable — changing forces replacement.",
+					"Immutable: changing forces replacement.",
 				Optional: true,
 				Computed: true,
 				PlanModifiers: []planmodifier.String{
@@ -256,7 +256,7 @@ func (r *vpnGatewayResource) Configure(_ context.Context, req resource.Configure
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}
@@ -264,7 +264,7 @@ func (r *vpnGatewayResource) Configure(_ context.Context, req resource.Configure
 }
 
 // applyToModel maps an API VPNGateway onto the Terraform model. `status` is
-// volatile (known-after-apply) so it carries no UseStateForUnknown — see
+// volatile (known-after-apply) so it carries no UseStateForUnknown: see
 // the v2.0.4 fix. Optional+Computed fields that the API may omit from
 // its response are preserved on the model rather than blindly overwritten with
 // a zero value (provider pitfall #5).
@@ -496,7 +496,7 @@ func (r *vpnGatewayResource) Update(_ context.Context, _ resource.UpdateRequest,
 	resp.Diagnostics.AddError(
 		"Update not supported",
 		"ccp_vpn_gateway has no mutable attributes; all changes force replacement. "+
-			"Reaching Update means the schema and the implementation are out of sync — please report this as a provider bug.",
+			"Reaching Update means the schema and the implementation are out of sync: please report this as a provider bug.",
 	)
 }
 

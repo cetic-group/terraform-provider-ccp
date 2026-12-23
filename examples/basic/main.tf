@@ -1,11 +1,11 @@
-# CETIC Cloud Platform — basic example
+# CETIC Cloud Platform: basic example
 #
 # Prerequisites:
 #   export CCP_API_KEY="ccp_live_..."   (required, scope >= write)
 #
 # Note: ccp_vpc and ccp_vnet are provisioned asynchronously by
 # the platform. The provider polls the resource until it
-# reaches "active" — expect up to ~90s on first apply.
+# reaches "active": expect up to ~90s on first apply.
 
 terraform {
   required_providers {
@@ -21,7 +21,7 @@ provider "ccp" {
 }
 
 # The root password of a container is required and write-only: the API never
-# returns it. Keep it out of the source — pass it with `TF_VAR_root_password`.
+# returns it. Keep it out of the source: pass it with `TF_VAR_root_password`.
 variable "root_password" {
   description = "Root password of the container (12 characters minimum)."
   type        = string
@@ -29,7 +29,7 @@ variable "root_password" {
 }
 
 # ---------------------------------------------------------------------------
-# Data source — list available regions
+# Data source: list available regions
 # ---------------------------------------------------------------------------
 
 data "ccp_regions" "available" {}
@@ -39,7 +39,7 @@ output "regions" {
 }
 
 # ---------------------------------------------------------------------------
-# SSH key — synchronous, no Update (any change forces replacement)
+# SSH key: synchronous, no Update (any change forces replacement)
 # ---------------------------------------------------------------------------
 
 resource "ccp_ssh_key" "admin" {
@@ -48,7 +48,7 @@ resource "ccp_ssh_key" "admin" {
 }
 
 # ---------------------------------------------------------------------------
-# VPC — async create with status polling
+# VPC: async create with status polling
 # ---------------------------------------------------------------------------
 
 resource "ccp_vpc" "prod" {
@@ -65,7 +65,7 @@ resource "ccp_vpc" "prod" {
 }
 
 # ---------------------------------------------------------------------------
-# VNets — nested under VPC, supports PATCH on name + snat
+# VNets: nested under VPC, supports PATCH on name + snat
 # ---------------------------------------------------------------------------
 
 resource "ccp_vnet" "web" {
@@ -84,7 +84,7 @@ resource "ccp_vnet" "db" {
 }
 
 # ---------------------------------------------------------------------------
-# Public IP — allocated, attached to the container below
+# Public IP: allocated, attached to the container below
 # ---------------------------------------------------------------------------
 
 resource "ccp_public_ip" "web" {
@@ -94,7 +94,7 @@ resource "ccp_public_ip" "web" {
 }
 
 # ---------------------------------------------------------------------------
-# Container instance — attached to the web VNet
+# Container instance: attached to the web VNet
 # ---------------------------------------------------------------------------
 
 resource "ccp_container_instance" "web" {
@@ -120,7 +120,7 @@ resource "ccp_container_instance" "web" {
 }
 
 # ---------------------------------------------------------------------------
-# Block volume — attached to the container, 20 GB
+# Block volume: attached to the container, 20 GB
 # ---------------------------------------------------------------------------
 
 resource "ccp_block_volume" "data" {

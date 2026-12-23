@@ -2,7 +2,7 @@
 //
 // The resource manages the full lifecycle of a load balancer including its
 // listeners and their backends. Listeners are sent in the initial POST that
-// creates the LB — the backend exposes NO endpoint to add, patch or delete a
+// creates the LB: the backend exposes NO endpoint to add, patch or delete a
 // listener afterwards. Any change to an immutable listener field therefore
 // forces replacement of the whole LB (see ModifyPlan). Backends, on the other
 // hand, can be reconciled in place (add/update/remove) after creation.
@@ -138,7 +138,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 			"plan": schema.StringAttribute{
 				MarkdownDescription: "Capacity plan key, e.g. `small` (default), `medium`, " +
 					"`large`. Resolved server-side against the live plan catalog " +
-					"(`compute_plans`, key `lb-<plan>`, kind `lb`) — no hardcoded list, so " +
+					"(`compute_plans`, key `lb-<plan>`, kind `lb`): no hardcoded list, so " +
 					"plans added to the catalogue are usable without a provider release. " +
 					"Changing the plan forces replacement.",
 				Optional:      true,
@@ -174,7 +174,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 			"custom_error_page_html": schema.StringAttribute{
 				MarkdownDescription: "Your own HTML page, served instead of the default one when no backend can " +
 					"answer (HTTP 502, 503 and 504). At most 7 KiB (UTF-8 bytes) once leading/trailing " +
-					"whitespace is trimmed — inline the styles and host images elsewhere. Updated in place; " +
+					"whitespace is trimmed: inline the styles and host images elsewhere. Updated in place; " +
 					"removing the attribute restores the default page.",
 				Optional:   true,
 				Validators: []validator.String{errorpage.Validator()},
@@ -186,7 +186,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 			},
 			"vip_address": schema.StringAttribute{
 				MarkdownDescription: "Private virtual IP address within the VNet. Optional: when omitted, the platform " +
-					"picks a free address. Set it to pin the address — reserve it first with " +
+					"picks a free address. Set it to pin the address: reserve it first with " +
 					"`ccp_vnet_ip_reservation` (a reservation of your own is accepted, an address already " +
 					"in use is rejected). Changing it forces a new resource.",
 				Optional:   true,
@@ -226,7 +226,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 		},
 		Blocks: map[string]schema.Block{
 			"listener": schema.ListNestedBlock{
-				MarkdownDescription: "Traffic listener. Listeners are sent in the initial create request — " +
+				MarkdownDescription: "Traffic listener. Listeners are sent in the initial create request: " +
 					"changing an immutable listener field (protocol, listen port, algorithm, health check, " +
 					"domain or ACME settings) forces replacement of the whole load balancer. Backends can be " +
 					"reconciled in place, and a certificate you provide (`acme_challenge = \"custom\"`) is " +
@@ -273,7 +273,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 						},
 						"domain": schema.StringAttribute{
 							MarkdownDescription: "Domain name served by an `https` listener. Required when ACME is enabled. " +
-								"Must be a lowercase fully-qualified domain name — the backend lowercases and strips " +
+								"Must be a lowercase fully-qualified domain name: the backend lowercases and strips " +
 								"input, so any other form would drift from the stored value.",
 							Optional: true,
 							Validators: []validator.String{
@@ -303,7 +303,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 						},
 						"tls_private_key_pem": schema.StringAttribute{
 							MarkdownDescription: "With `acme_challenge = \"custom\"`: the certificate's private key, " +
-								"PEM-encoded and **not** protected by a passphrase. Write-only — never returned by " +
+								"PEM-encoded and **not** protected by a passphrase. Write-only: never returned by " +
 								"the API; the value you provide is kept in state.",
 							Optional:  true,
 							Sensitive: true,
@@ -327,7 +327,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 							Optional: true,
 						},
 						"acme_dns_credentials": schema.MapAttribute{
-							MarkdownDescription: "DNS provider credentials for `dns01` (write-only — never returned by the API). " +
+							MarkdownDescription: "DNS provider credentials for `dns01` (write-only: never returned by the API). " +
 								"Keys depend on the provider (see `ccp_acme_dns_providers`).",
 							ElementType: types.StringType,
 							Optional:    true,
@@ -365,7 +365,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 									},
 									"container_scale_set_id": schema.StringAttribute{
 										MarkdownDescription: "UUID of a container scale set. **Dynamic target**: every running " +
-											"instance of the scale set receives traffic, including instances added later — " +
+											"instance of the scale set receives traffic, including instances added later: " +
 											"no new apply needed after a scale-up.",
 										Optional: true,
 									},
@@ -436,7 +436,7 @@ func (r *lbResource) ValidateConfig(ctx context.Context, req resource.ValidateCo
 // knownListeners décode les blocs `listener` en tolérant les valeurs encore
 // inconnues : une liste de listeners inconnue rend nil, un listener inconnu est
 // rendu vide (aucun contrôle ne s'y déclenche), une liste de backends inconnue
-// — ou contenant un backend inconnu — laisse `Backends` vide. Les index sont
+// (ou contenant un backend inconnu) laisse `Backends` vide. Les index sont
 // préservés pour que les diagnostics visent le bon bloc.
 func knownListeners(ctx context.Context, raw types.List) ([]lbListenerModel, diag.Diagnostics) {
 	var diags diag.Diagnostics
@@ -500,7 +500,7 @@ func knownListeners(ctx context.Context, raw types.List) ([]lbListenerModel, dia
 	return out, diags
 }
 
-// listenerBlocksKnown — la liste et chacun de ses blocs sont connus.
+// listenerBlocksKnown: la liste et chacun de ses blocs sont connus.
 func listenerBlocksKnown(raw types.List) bool {
 	if raw.IsUnknown() {
 		return false
@@ -513,7 +513,7 @@ func listenerBlocksKnown(raw types.List) bool {
 	return true
 }
 
-// unknownListener — listener dont aucun champ n'est connu : validateCustomCert
+// unknownListener: listener dont aucun champ n'est connu : validateCustomCert
 // sort d'emblée et il n'a aucun backend à contrôler.
 func unknownListener() lbListenerModel {
 	return lbListenerModel{
@@ -522,7 +522,7 @@ func unknownListener() lbListenerModel {
 	}
 }
 
-// validateListeners — fonction pure, testée sans framework. Les valeurs encore
+// validateListeners: fonction pure, testée sans framework. Les valeurs encore
 // inconnues (références non résolues) ne déclenchent rien : `terraform
 // validate` ne doit pas échouer avant le plan.
 func validateListeners(listeners []lbListenerModel) diag.Diagnostics {
@@ -561,7 +561,7 @@ func validateCustomCert(l lbListenerModel, p path.Path) diag.Diagnostics {
 	return diags
 }
 
-// validateBackendTarget — exactement une cible, aligné sur `LbBackendCreate`
+// validateBackendTarget: exactement une cible, aligné sur `LbBackendCreate`
 // (4 cibles possibles à la création ; `target_ip` n'y figure pas).
 func validateBackendTarget(b lbBackendModel, p path.Path) diag.Diagnostics {
 	var diags diag.Diagnostics
@@ -578,7 +578,7 @@ func validateBackendTarget(b lbBackendModel, p path.Path) diag.Diagnostics {
 	if n != 1 {
 		diags.AddAttributeError(p, "Exactly one backend target",
 			fmt.Sprintf("Exactly one of `container_id`, `vm_instance_id`, `container_scale_set_id` or "+
-				"`vm_scale_set_id` must be set — got %d.", n))
+				"`vm_scale_set_id` must be set: got %d.", n))
 	}
 	return diags
 }
@@ -586,7 +586,7 @@ func validateBackendTarget(b lbBackendModel, p path.Path) diag.Diagnostics {
 // ModifyPlan forces replacement of the whole LB when an immutable listener
 // field changes. Listeners cannot be added/removed/patched after creation
 // (no backend endpoint), so the only safe reconciliation is destroy+create.
-// Backend blocks and Computed-only fields are excluded — they reconcile in
+// Backend blocks and Computed-only fields are excluded: they reconcile in
 // place in Update(). Per the framework rules, ModifyPlan only appends to
 // RequiresReplace; it never rewrites Required attribute values.
 func (r *lbResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
@@ -618,7 +618,7 @@ func (r *lbResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequ
 
 // listenersRequireReplace returns true when the set of listeners differs on any
 // immutable field (count, protocol, listen_port, algorithm, health check,
-// domain, ACME settings). Backend blocks and weight are NOT considered — those
+// domain, ACME settings). Backend blocks and weight are NOT considered: those
 // reconcile in place. ACME credentials are write-only and never compared.
 // Listeners are matched by (protocol, listen_port).
 func listenersRequireReplace(plan, state []lbListenerModel) bool {
@@ -1114,7 +1114,7 @@ func (r *lbResource) ImportState(ctx context.Context, req resource.ImportStateRe
 }
 
 // backendKey returns a stable string key for backend deduplication during
-// reconcile. The identity is (target, port) — a backend has exactly one target
+// reconcile. The identity is (target, port): a backend has exactly one target
 // (container, VM, container scale set or VM scale set).
 func backendKey(b lbBackendModel) string {
 	var target string

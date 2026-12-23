@@ -1,5 +1,5 @@
-// Package promocodes provides the ccp_promo_codes_available data source
-// — lists public promo codes currently usable by the tenant.
+// Package promocodes provides the ccp_promo_codes_available data source:
+// lists public promo codes currently usable by the tenant.
 package promocodes
 
 import (

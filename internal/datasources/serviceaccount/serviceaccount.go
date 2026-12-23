@@ -1,5 +1,5 @@
 // Package serviceaccount implements the ccp_service_account data source.
-// Token is NEVER exposed by the datasource — only at create time on the resource.
+// Token is NEVER exposed by the datasource, only at create time on the resource.
 package serviceaccount
 
 import (
@@ -41,7 +41,7 @@ func (d *saDS) Metadata(_ context.Context, req datasource.MetadataRequest, resp 
 
 func (d *saDS) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Look up a service account by `id` or `name`. The token is NEVER exposed — it is only returned at creation time on the resource.",
+		MarkdownDescription: "Look up a service account by `id` or `name`. The token is NEVER exposed: it is only returned at creation time on the resource.",
 		Attributes: map[string]schema.Attribute{
 			"id":           schema.StringAttribute{Optional: true, Computed: true},
 			"name":         schema.StringAttribute{Optional: true, Computed: true},

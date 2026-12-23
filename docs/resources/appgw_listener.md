@@ -16,14 +16,14 @@ Manages a listener (a hostname served by a [`ccp_application_gateway`](applicati
 ## Example Usage
 
 ```hcl
-# HTTP-01 challenge — the gateway must be reachable on port 80 for the hostname.
+# HTTP-01 challenge: the gateway must be reachable on port 80 for the hostname.
 resource "ccp_appgw_listener" "api" {
   appgw_id       = ccp_application_gateway.web.id
   hostname       = "api.example.com"
   acme_challenge = "http01"
 }
 
-# DNS-01 challenge — credentials for a supported DNS provider.
+# DNS-01 challenge: credentials for a supported DNS provider.
 data "ccp_acme_dns_providers" "all" {}
 
 resource "ccp_appgw_listener" "admin" {
@@ -36,7 +36,7 @@ resource "ccp_appgw_listener" "admin" {
   }
 }
 
-# Your own certificate — changing either file rotates it in place,
+# Your own certificate: changing either file rotates it in place,
 # without recreating the listener.
 resource "ccp_appgw_listener" "shop" {
   appgw_id            = ccp_application_gateway.web.id
@@ -57,12 +57,12 @@ resource "ccp_appgw_listener" "shop" {
 ### Optional
 
 - `acme_challenge` - (Optional, Forces new resource) How the listener's TLS certificate is obtained: `http01` or `dns01` (Let's Encrypt; `dns01` additionally requires `acme_dns_provider` and `acme_dns_credentials`), or `custom` (your own certificate, provided in `tls_certificate_pem` + `tls_private_key_pem`). **Without this attribute, no TLS certificate is ever issued for the listener.**
-- `tls_certificate_pem` - (Optional, Sensitive) With `acme_challenge = "custom"`: your certificate followed by its chain, PEM-encoded. It must cover `hostname`; matching key and validity are checked at submission. **Changing it rotates the certificate in place** — the listener is not recreated, so traffic for the hostname is not cut. Never returned by the API.
+- `tls_certificate_pem` - (Optional, Sensitive) With `acme_challenge = "custom"`: your certificate followed by its chain, PEM-encoded. It must cover `hostname`; matching key and validity are checked at submission. **Changing it rotates the certificate in place**: the listener is not recreated, so traffic for the hostname is not cut. Never returned by the API.
 - `tls_private_key_pem` - (Optional, Sensitive) With `acme_challenge = "custom"`: the private key, PEM-encoded and **not** protected by a passphrase. Write-only: the value you provide is kept in state. Changing it rotates the certificate in place.
 
 `acme_challenge = "custom"` requires both `tls_certificate_pem` and `tls_private_key_pem`, and these two attributes require `acme_challenge = "custom"` (checked at plan time).
 - `acme_dns_provider` - (Optional, Forces new resource) DNS provider key used for the `dns01` challenge (e.g. `cloudflare`, `route53`, `ionos`). See the [`ccp_acme_dns_providers`](../data-sources/acme_dns_providers.md) data source for the supported catalog. Required when `acme_challenge = "dns01"`. The `ionos` provider expects `prefix` and `secret` credentials.
-- `acme_dns_credentials` - (Optional, Sensitive, Forces new resource) DNS provider credentials for the `dns01` challenge (write-only — never returned by the API). The expected keys depend on the provider (see `ccp_acme_dns_providers`). Required when `acme_challenge = "dns01"`.
+- `acme_dns_credentials` - (Optional, Sensitive, Forces new resource) DNS provider credentials for the `dns01` challenge (write-only: never returned by the API). The expected keys depend on the provider (see `ccp_acme_dns_providers`). Required when `acme_challenge = "dns01"`.
 
 ## Attributes Reference
 

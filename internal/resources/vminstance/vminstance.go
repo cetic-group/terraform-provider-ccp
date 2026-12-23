@@ -167,7 +167,7 @@ func (r *vmInstanceResource) Schema(_ context.Context, _ resource.SchemaRequest,
 				MarkdownDescription: "Compute plan key, e.g. `small`, `c-nano` (CPU family), " +
 					"`m-medium` (memory family). Each plan maps to a fixed " +
 					"(cores, memory, disk) tuple. Validated server-side against the live " +
-					"plan catalog (`compute_plans`) — no hardcoded list, so plans added to " +
+					"plan catalog (`compute_plans`): no hardcoded list, so plans added to " +
 					"the catalogue are usable without a provider release. " +
 					"Forces replacement.",
 				Required: true,
@@ -219,7 +219,7 @@ func (r *vmInstanceResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			},
 			"bastion_access": schema.BoolAttribute{
 				MarkdownDescription: "Allow SSH access to the VM through the tenant Bastion " +
-					"(opt-in, default false). Write-only — the API does not return this field on " +
+					"(opt-in, default false). Write-only: the API does not return this field on " +
 					"read, so changes force replacement.",
 				Optional: true,
 				PlanModifiers: []planmodifier.Bool{
@@ -230,11 +230,11 @@ func (r *vmInstanceResource) Schema(_ context.Context, _ resource.SchemaRequest,
 				MarkdownDescription: "Acknowledge that CETIC Cloud provides no Windows license: " +
 					"you are responsible for acquiring and holding a valid Windows license for " +
 					"each instance. **Required (`true`) when `template` is a Windows system image " +
-					"(`win-*`) or a custom template captured from a Windows VM** — the API rejects " +
+					"(`win-*`) or a custom template captured from a Windows VM**: the API rejects " +
 					"the create with HTTP 422 otherwise. Windows instances also require a strong " +
 					"administrator password (≥ 12 characters, ≥ 3 of: lowercase, uppercase, digit, " +
 					"symbol) and a plan of `medium` or larger. Ignored for Linux templates. " +
-					"Write-only — not returned on read, so changes force replacement.",
+					"Write-only, not returned on read, so changes force replacement.",
 				Optional: true,
 				PlanModifiers: []planmodifier.Bool{
 					boolplanmodifier.RequiresReplace(),
@@ -302,10 +302,10 @@ func (r *vmInstanceResource) Schema(_ context.Context, _ resource.SchemaRequest,
 				},
 			},
 			"disk_gb": schema.Int64Attribute{
-				MarkdownDescription: "Root disk size in GB. Optional — defaults to the " +
+				MarkdownDescription: "Root disk size in GB. Optional: defaults to the " +
 					"selected plan's disk size when omitted. Mutable in place: growing this " +
 					"value resizes the disk via the CETIC Cloud API without recreating the " +
-					"VM. Shrinking is rejected by the provider with a diagnostic — the " +
+					"VM. Shrinking is rejected by the provider with a diagnostic: the " +
 					"underlying block storage does not support safe shrinking.",
 				Optional: true,
 				Computed: true,
@@ -384,7 +384,7 @@ func (r *vmInstanceResource) Schema(_ context.Context, _ resource.SchemaRequest,
 	}
 }
 
-// ModifyPlan warns — it does not refuse — when a `user_data` script is set on
+// ModifyPlan warns (it does not refuse) when a `user_data` script is set on
 // an isolated subnet. What the script downloads will not resolve, and the VM
 // finishes starting without it; the failure shows in its own boot logs. An
 // isolated subnet is a supported configuration, and a script that only writes
@@ -427,7 +427,7 @@ func (r *vmInstanceResource) Configure(_ context.Context, req resource.Configure
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}
@@ -662,7 +662,7 @@ func (r *vmInstanceResource) Read(ctx context.Context, req resource.ReadRequest,
 // only returns the resolved IPv4 address, not the UUID, so we list+filter
 // to keep `public_ip_id` accurate in state for Read/Create/Update paths.
 // Quiet failures (network blip, transient API error) leave the prior value
-// untouched — the next plan/refresh will retry.
+// untouched: the next plan/refresh will retry.
 func refreshPublicIPID(ctx context.Context, c *client.Client, vmID string, dst *types.String) {
 	if c == nil || vmID == "" {
 		return
@@ -1037,7 +1037,7 @@ func stringsFromList(ctx context.Context, list types.List) ([]string, diag.Diagn
 
 // stringSlicesEqual compares two []string by length and element-wise (order
 // significant). Used to decide whether the tag list changed across a plan/
-// state delta — the API treats tag order as significant in the PATCH body.
+// state delta: the API treats tag order as significant in the PATCH body.
 func stringSlicesEqual(a, b []string) bool {
 	if len(a) != len(b) {
 		return false

@@ -1,5 +1,5 @@
 // Package vnetpeering implements the ccp_vnet_peering data source.
-// Lookup is by `id` only — the API exposes no list endpoint.
+// Lookup is by `id` only: the API exposes no list endpoint.
 package vnetpeering
 
 import (

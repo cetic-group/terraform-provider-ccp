@@ -1,4 +1,4 @@
-// Package supportplan provides the ccp_support_plan datasource — exposes
+// Package supportplan provides the ccp_support_plan datasource: exposes
 // the catalogue entry for a given support plan key (vague C6).
 package supportplan
 

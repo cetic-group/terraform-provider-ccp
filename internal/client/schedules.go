@@ -2,7 +2,7 @@
 //
 // A schedule is a polymorphic on/off planner attached to a single resource
 // (VM, container, scale set member set, CCKS node pool or database instance).
-// The target is addressed by (resource_type, resource_id) — there is no
+// The target is addressed by (resource_type, resource_id): there is no
 // foreign key server-side, so the target type is immutable once created.
 //
 // The API rejects a schedule that would flap the resource (windows shorter
@@ -52,7 +52,7 @@ type Schedule struct {
 	EndedAt  *string `json:"ended_at"`
 	// SupportsPeriod is true when the response carries the period fields at
 	// all. A platform that predates them would silently ignore a period sent
-	// in a request — the resource must refuse rather than leave an unbounded
+	// in a request: the resource must refuse rather than leave an unbounded
 	// schedule behind.
 	SupportsPeriod bool `json:"-"`
 }
@@ -113,7 +113,7 @@ type ScheduleCreatePayload struct {
 }
 
 // ScheduleUpdatePayload is the body of PATCH /v1/schedules/{id}.
-// Only name / timezone / enabled / windows are mutable — resource_type and
+// Only name / timezone / enabled / windows are mutable: resource_type and
 // resource_id are immutable server-side. Pass nil to leave a field unchanged.
 type ScheduleUpdatePayload struct {
 	Name     *string           `json:"name,omitempty"`

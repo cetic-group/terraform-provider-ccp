@@ -18,7 +18,7 @@ func TestClassifyAttachPoll(t *testing.T) {
 		wantErr  bool
 	}{
 		{client.PublicIPStatusAttached, true, false},
-		{client.PublicIPStatusAttaching, false, false}, // transitoire — keep polling
+		{client.PublicIPStatusAttaching, false, false}, // transitoire: keep polling
 		{client.PublicIPStatusAllocated, false, false}, // task pas encore prise
 		{client.PublicIPStatusError, false, true},      // échec dur
 		{"banana", false, true},                        // inconnu → échec dur

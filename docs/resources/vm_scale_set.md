@@ -7,7 +7,7 @@ description: |-
 
 # ccp_vm_scale_set (Resource)
 
-Manages a VM scale set — a group of identical virtual machine instances that scale horizontally. The platform monitors instance health and automatically replaces failed VMs (auto-repair). Setting `min_instances` and `max_instances` enables auto-scaling.
+Manages a VM scale set: a group of identical virtual machine instances that scale horizontally. The platform monitors instance health and automatically replaces failed VMs (auto-repair). Setting `min_instances` and `max_instances` enables auto-scaling.
 
 ~> **Note:** Scale set creation is asynchronous. The provider polls until the scale set reaches `active` status. Changing `desired_instances` / `min_instances` / `max_instances` scales the set in place. Adding or removing a VNet (primary or secondary) is applied **without recreating** the members. Changing `template`, `vnet_id`, or `region` forces a new resource.
 
@@ -23,7 +23,7 @@ resource "ccp_vm_scale_set" "compute_workers" {
   desired_instances = 2
   min_instances     = 1
   max_instances     = 8
-  root_password     = var.vmss_root_password # sensible — préférer une variable
+  root_password     = var.vmss_root_password # sensitive: prefer a variable
   tags              = ["workers", "env:prod"]
 }
 ```
@@ -33,7 +33,7 @@ resource "ccp_vm_scale_set" "compute_workers" {
 Windows scale sets use a Windows system image (template key `win-*`) or a custom
 template captured from a Windows VM. Members are accessed over **RDP** (no SSH);
 the administrator account is `Administrator`. CETIC Cloud does **not** provide
-Windows licenses — you must hold a valid license per member instance and
+Windows licenses: you must hold a valid license per member instance and
 acknowledge this via `windows_license_consent = true`. Windows scale sets
 require a plan of `medium` or larger and a strong administrator password
 (≥ 12 characters, covering at least 3 of: lowercase, uppercase, digit, symbol).
@@ -72,7 +72,7 @@ resource "ccp_vm_scale_set" "win_workers" {
 - `max_instances` - (Optional) Maximum number of replicas for auto-scaling. Must be greater than or equal to `desired_instances`. Defaults to `10`.
 - `auto_repair` - (Optional) Recreate failed/stopped members automatically. Defaults to `true`.
 - `bastion_access` - (Optional, Forces new resource) Allow SSH access to every replica through the tenant Bastion (opt-in, Linux only). Defaults to `false`. Requires a Bastion configured for the organization.
-- `windows_license_consent` - (Optional, Forces new resource) Acknowledge that CETIC Cloud provides no Windows license (you must hold a valid license per member instance). **Required (`true`) when `template` is a Windows system image (`win-*`) or a custom template captured from a Windows VM** — the API rejects the create with HTTP 422 otherwise. Ignored for Linux templates. Windows scale sets also require a `medium`+ plan and a strong administrator password (≥ 12 chars, ≥ 3 categories).
+- `windows_license_consent` - (Optional, Forces new resource) Acknowledge that CETIC Cloud provides no Windows license (you must hold a valid license per member instance). **Required (`true`) when `template` is a Windows system image (`win-*`) or a custom template captured from a Windows VM**: the API rejects the create with HTTP 422 otherwise. Ignored for Linux templates. Windows scale sets also require a `medium`+ plan and a strong administrator password (≥ 12 chars, ≥ 3 categories).
 - `disk_gb` - (Optional, Computed, Forces new resource) Root disk size in GB applied to every replica. Defaults to the selected plan's disk size when omitted. No resize endpoint exists for scale sets, so changing this value forces replacement of the whole scale set.
 - `tags` - (Optional) List of free-form tags (max 60, max 50 chars each).
 

@@ -1,4 +1,4 @@
-// Package acmednsproviders implements the ccp_acme_dns_providers data source —
+// Package acmednsproviders implements the ccp_acme_dns_providers data source:
 // the catalog of DNS providers supported for Let's Encrypt DNS-01 challenges
 // (load balancer and application gateway listeners), with the credential field
 // names each provider expects.

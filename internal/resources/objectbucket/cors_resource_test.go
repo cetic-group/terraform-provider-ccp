@@ -100,7 +100,7 @@ func credsRoute() testutil.Route {
 
 // ⚠️ Revue #105 : un bucket dont le CORS a été posé à la main (console, CLI) ou
 // importé a `cors_rule` nul dans l'état. Un Update sans bloc ne doit PAS le
-// supprimer — c'est l'inverse de « sans bloc = non géré ».
+// supprimer: c'est l'inverse de « sans bloc = non géré ».
 func TestUpdate_WithoutBlock_LeavesUnmanagedCorsAlone(t *testing.T) {
 	srv := testutil.NewTestServer(t, testutil.Routes{
 		{Method: "PATCH", Path: "/v1/buckets/" + bucketID, Status: 200, Body: bucketBody(true)},

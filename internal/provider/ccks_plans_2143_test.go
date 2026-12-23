@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// cetic-cloud-platform#2143 — `ccp_k8s_cluster` à travers le vrai serveur du
+// cetic-cloud-platform#2143: `ccp_k8s_cluster` à travers le vrai serveur du
 // provider contre une API simulée au contrat #2143, en partant d'un état écrit
 // par le provider antérieur (pas de `plan`, `maintenance`, `oidc`…).
 //
@@ -187,7 +187,7 @@ func (h *ccksHarness) fail(step string, diags []*tfprotov6.Diagnostic) {
 	h.t.Helper()
 	for _, d := range diags {
 		if d.Severity == tfprotov6.DiagnosticSeverityError {
-			h.t.Fatalf("%s: %s — %s", step, d.Summary, d.Detail)
+			h.t.Fatalf("%s: %s: %s", step, d.Summary, d.Detail)
 		}
 	}
 }
@@ -569,7 +569,7 @@ func TestCCKSCreateOIDCFailureIsRetriedInPlace(t *testing.T) {
 	state, diags := h.apply(null, planned, cfg, nil)
 	for _, d := range diags {
 		if d.Severity == tfprotov6.DiagnosticSeverityError {
-			t.Fatalf("create must not fail (it would taint the cluster): %s — %s", d.Summary, d.Detail)
+			t.Fatalf("create must not fail (it would taint the cluster): %s: %s", d.Summary, d.Detail)
 		}
 	}
 	if !hasWarning(diags, "retried by the next apply") {

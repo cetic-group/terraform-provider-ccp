@@ -1,6 +1,6 @@
 // Package vnetpeering implements the ccp_vnet_peering Terraform resource.
 //
-// Permet le routage L3 entre deux VNets — qu'ils soient dans le même VPC ou
+// Permet le routage L3 entre deux VNets: qu'ils soient dans le même VPC ou
 // dans deux VPCs différents (intra-tenant). C'est le SEUL type de peering
 // exposé par CETIC Cloud : il n'y a pas de "vpc_peering" qui fédèrerait
 // tous les VNets de 2 VPCs ; il faut peer chaque couple de VNets explicitement.
@@ -49,7 +49,7 @@ func (r *peerResource) Metadata(_ context.Context, req resource.MetadataRequest,
 
 func (r *peerResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "L3 peering between two VNets — same tenant, intra-VPC or inter-VPC. " +
+		MarkdownDescription: "L3 peering between two VNets: same tenant, intra-VPC or inter-VPC. " +
 			"Both VNets must already exist. The peering is symmetric (only declare once).",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -100,7 +100,7 @@ func (r *peerResource) Configure(_ context.Context, req resource.ConfigureReques
 	r.client = c
 }
 
-// canonicalOrder returns (a, b) such that a < b lexicographically — required
+// canonicalOrder returns (a, b) such that a < b lexicographically: required
 // by the backend's CheckConstraint(vnet_a_id < vnet_b_id).
 func canonicalOrder(a, b string) (string, string) {
 	if a < b {

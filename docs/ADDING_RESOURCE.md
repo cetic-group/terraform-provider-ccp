@@ -1,7 +1,7 @@
 # Adding a new Terraform resource
 
 This guide explains, step-by-step, how to add a new CETIC Cloud resource to the
-Terraform provider. The process is mechanical — most of the time is spent on
+Terraform provider. The process is mechanical: most of the time is spent on
 the API client + struct mapping, not on Terraform internals.
 
 ## Pattern reference
@@ -320,22 +320,22 @@ func (r *myResourceResource) ImportState(ctx context.Context, req resource.Impor
 }
 ```
 
-## Backlog des resources à ajouter (Phase 8)
+## Backlog of resources to add (Phase 8)
 
-| Priorité | Resource | Endpoint API | Notes |
+| Priority | Resource | API endpoint | Notes |
 |----------|----------|--------------|-------|
-| Haute | `ccp_load_balancer` | `/v1/load-balancers` | Avec sub-blocks listeners + backends |
-| Haute | `ccp_container_scale_set` | `/v1/container-scale-sets` | replicas hot-mutable |
-| Haute | `ccp_vm_scale_set` | `/v1/vm-scale-sets` | idem |
-| Moyenne | `ccp_db_pg_instance` | `/v1/db/pg` | + variantes mysql/redis/mongo |
-| Moyenne | `ccp_k8s_cluster` | `/v1/k8s/clusters` | + sub `ccp_k8s_node_pool` |
-| Moyenne | `ccp_vnet_peering` | `/v1/vnet-peerings` | |
-| Basse | `ccp_organization` | `/v1/orgs` | |
-| Basse | `ccp_api_key` | `/v1/api-keys` | Token retourné une seule fois — gérer côté state |
-| Basse | `ccp_org_member` | `/v1/members` | |
-| Basse | `ccp_support_ticket` | `/v1/support/tickets` | Pas vraiment IaC use-case |
-| Basse | `ccp_quota_request` | `/v1/quotas/requests` | One-shot |
-| Basse | `ccp_tag` | `/v1/tags` | Existe déjà comme attribut sur les autres resources |
-| ✅ Implémenté (v0.10.0) | `ccp_registry` / `ccp_registry_user` / `ccp_registry_acl` | `/v1/registries/*` | CCR — Phase 6. `admin_password` + user `password` retournés une seule fois (pattern `apikey`). Polling 20 min (DNS-01). Datasource `ccp_registry` lookup by id / (name+region). |
+| High | `ccp_load_balancer` | `/v1/load-balancers` | With listeners + backends sub-blocks |
+| High | `ccp_container_scale_set` | `/v1/container-scale-sets` | replicas hot-mutable |
+| High | `ccp_vm_scale_set` | `/v1/vm-scale-sets` | same |
+| Medium | `ccp_db_pg_instance` | `/v1/db/pg` | + mysql/redis/mongo variants |
+| Medium | `ccp_k8s_cluster` | `/v1/k8s/clusters` | + sub `ccp_k8s_node_pool` |
+| Medium | `ccp_vnet_peering` | `/v1/vnet-peerings` | |
+| Low | `ccp_organization` | `/v1/orgs` | |
+| Low | `ccp_api_key` | `/v1/api-keys` | Token returned only once: handle it in the state |
+| Low | `ccp_org_member` | `/v1/members` | |
+| Low | `ccp_support_ticket` | `/v1/support/tickets` | Not really an IaC use case |
+| Low | `ccp_quota_request` | `/v1/quotas/requests` | One-shot |
+| Low | `ccp_tag` | `/v1/tags` | Already exists as an attribute on the other resources |
+| ✅ Implemented (v0.10.0) | `ccp_registry` / `ccp_registry_user` / `ccp_registry_acl` | `/v1/registries/*` | CCR: Phase 6. `admin_password` + user `password` returned only once (`apikey` pattern). Polling 20 min (DNS-01). Datasource `ccp_registry` lookup by id / (name+region). |
 
-Estimation : ~2-4h par resource. Total ~30-50h pour les 14.
+Estimate: ~2-4h per resource. Total ~30-50h for the 14.

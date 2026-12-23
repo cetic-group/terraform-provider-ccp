@@ -1,4 +1,4 @@
-// Tests pour le datasource ccp_registry — refactor 2026-05-10.
+// Tests pour le datasource ccp_registry: refactor 2026-05-10.
 package registry
 
 import (

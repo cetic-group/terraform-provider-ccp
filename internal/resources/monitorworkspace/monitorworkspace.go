@@ -128,7 +128,7 @@ func (r *workspaceResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 			"traces_retention_days":  retentionAttr("traces"),
 			"daily_cap_cents": schema.Int64Attribute{
 				MarkdownDescription: fmt.Sprintf("Daily cap on the ingestion spend, in euro cents (%d to %d). "+
-					"Once reached, ingestion is refused until midnight UTC. Unset: no cap — removing it "+
+					"Once reached, ingestion is refused until midnight UTC. Unset: no cap: removing it "+
 					"removes the cap.", capMinCents, capMaxCents),
 				Optional:   true,
 				Validators: []validator.Int64{int64validator.Between(capMinCents, capMaxCents)},

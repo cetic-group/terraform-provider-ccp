@@ -1,5 +1,5 @@
 // Package objectstoragekey implements the ccp_object_storage_key data source.
-// The secret access key is NEVER exposed — only returned at create time on the resource.
+// The secret access key is NEVER exposed, only returned at create time on the resource.
 package objectstoragekey
 
 import (

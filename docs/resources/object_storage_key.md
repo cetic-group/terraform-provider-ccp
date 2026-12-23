@@ -15,7 +15,7 @@ keys created before that date: reading, updating and destroying them still
 works, so their lifecycle stays manageable.
 
 
-Manages a scoped S3 access key (subuser) for object storage. Keys are scoped to a region and an access level, and are compatible with any S3 client or SDK. The `access_key` and `secret_key` credentials are returned **only at creation time** — the secret key cannot be retrieved afterwards.
+Manages a scoped S3 access key (subuser) for object storage. Keys are scoped to a region and an access level, and are compatible with any S3 client or SDK. The `access_key` and `secret_key` credentials are returned **only at creation time**: the secret key cannot be retrieved afterwards.
 
 ~> **Important:** Store the `secret_key` output securely immediately after `terraform apply` (for example, in a secrets manager or Terraform Cloud variable). It cannot be recovered from the API after creation. If lost, destroy this resource and create a new key.
 

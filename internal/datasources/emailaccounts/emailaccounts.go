@@ -1,4 +1,4 @@
-// Package emailaccounts implements the ccp_email_accounts data source — the
+// Package emailaccounts implements the ccp_email_accounts data source: the
 // mailboxes of the organisation, optionally restricted to one domain.
 //
 // No password appears here, in any shape: a mailbox password is reset, never
@@ -70,7 +70,7 @@ func (d *emailAccountsDataSource) Schema(_ context.Context, _ datasource.SchemaR
 					Attributes: map[string]schema.Attribute{
 						"id":               schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the mailbox."},
 						"address":          schema.StringAttribute{Computed: true, MarkdownDescription: "Full address."},
-						"quota_bytes":      schema.Int64Attribute{Computed: true, MarkdownDescription: "Space reserved, in bytes — the billing basis."},
+						"quota_bytes":      schema.Int64Attribute{Computed: true, MarkdownDescription: "Space reserved, in bytes: the billing basis."},
 						"usage_bytes":      schema.Int64Attribute{Computed: true, MarkdownDescription: "Last reading of the space occupied. Null while no reading has succeeded."},
 						"usage_updated_at": schema.StringAttribute{Computed: true, MarkdownDescription: "When `usage_bytes` was last read."},
 						"enabled":          schema.BoolAttribute{Computed: true, MarkdownDescription: "Whether the mailbox accepts logins and deliveries."},
@@ -78,7 +78,7 @@ func (d *emailAccountsDataSource) Schema(_ context.Context, _ datasource.SchemaR
 						"enable_pop":       schema.BoolAttribute{Computed: true, MarkdownDescription: "Whether POP3 is available."},
 						"is_system_managed": schema.BoolAttribute{
 							Computed:            true,
-							MarkdownDescription: "Whether the platform owns this mailbox — the address collecting DMARC reports is one.",
+							MarkdownDescription: "Whether the platform owns this mailbox: the address collecting DMARC reports is one.",
 						},
 						"send_as_any_address": schema.BoolAttribute{Computed: true, MarkdownDescription: "Whether the mailbox may send under any address of its domain."},
 						"send_as_pending":     schema.BoolAttribute{Computed: true, MarkdownDescription: "`true` when that privilege is recorded but not yet applied."},

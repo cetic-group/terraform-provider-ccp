@@ -1,4 +1,4 @@
-// Client methods for the /v1/registries/* API surface (CCR — Phase 6).
+// Client methods for the /v1/registries/* API surface (CCR: Phase 6).
 //
 // Kept in a dedicated file because client.go already weighs ~1500 lines.
 package client
@@ -49,7 +49,7 @@ func (c *Client) DeleteRegistry(ctx context.Context, id string) error {
 	return c.do(ctx, http.MethodDelete, "/v1/registries/"+id, nil, nil)
 }
 
-// ResizeRegistryDisk grows the registry's storage quota. Grow-only — the API
+// ResizeRegistryDisk grows the registry's storage quota. Grow-only: the API
 // rejects a storageGB smaller than the current quota (#577).
 func (c *Client) ResizeRegistryDisk(ctx context.Context, id string, storageGB int) (*Registry, error) {
 	var out Registry
@@ -70,7 +70,7 @@ func (c *Client) ListRegistryUsers(ctx context.Context, registryID string) ([]Re
 	return out, nil
 }
 
-// CreateRegistryUser returns the user struct plus the one-shot password —
+// CreateRegistryUser returns the user struct plus the one-shot password:
 // same pattern as CreateRegistry (admin_password) and CreateApiKey (token).
 func (c *Client) CreateRegistryUser(ctx context.Context, registryID string, req RegistryUserCreateRequest) (*RegistryUserCreateResponse, error) {
 	var out RegistryUserCreateResponse

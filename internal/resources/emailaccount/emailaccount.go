@@ -1,4 +1,4 @@
-// Package emailaccount implements the ccp_email_account resource — a mailbox
+// Package emailaccount implements the ccp_email_account resource: a mailbox
 // on a hosted mail domain.
 //
 // Two things about this resource do not follow from its schema:
@@ -10,7 +10,7 @@
 //     changed elsewhere.
 //   - The quota is written in gigabytes and read back in bytes. They are two
 //     different attributes here on purpose: `quota_gb` is the intent, and
-//     `quota_bytes` is what the platform reserved — and bills.
+//     `quota_bytes` is what the platform reserved, and bills.
 package emailaccount
 
 import (
@@ -55,18 +55,18 @@ const (
 	passwordMaxLength = 128
 	// The platform stores `quota_gb * gibibyte` exactly, and bills on the
 	// result. The two units are not interchangeable, which is why they are two
-	// attributes here — and why converting between them needs a stated rule.
+	// attributes here, and why converting between them needs a stated rule.
 	gibibyte = 1024 * 1024 * 1024
 )
 
-// Deliberately loose — one shape check, `local@domain`, and nothing more.
+// Deliberately loose: one shape check, `local@domain`, and nothing more.
 //
 // Forwarding destinations very often point OUTSIDE the platform, at addresses
 // whose local part is perfectly legal and looks exotic (`a+b`, `x!y`, `f/g`). A
 // stricter pattern would refuse an address the platform itself accepts, and the
 // operator would have no way to tell which of the two was wrong. The platform
 // is the authority on what a valid address is; this only catches the mistake
-// worth catching at plan time — a value that is not an address at all.
+// worth catching at plan time: a value that is not an address at all.
 var addressPattern = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
 
 type emailAccountModel struct {
@@ -103,7 +103,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a mailbox on a hosted mail domain.\n\n" +
 			"~> **The domain must already be active.** A mailbox on a domain still waiting for its " +
-			"proof of ownership is refused — it would have nowhere to exist. Order the two with " +
+			"proof of ownership is refused: it would have nowhere to exist. Order the two with " +
 			"`depends_on` when the DNS records come from another provider.\n\n" +
 			"~> **`password` is write only.** The platform never returns it, so the value in your " +
 			"configuration is the only copy Terraform has. Changing it resets the mailbox password; " +
@@ -153,7 +153,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 			"quota_gb": schema.Int64Attribute{
 				MarkdownDescription: "Space reserved for the mailbox, in gigabytes (1 to 1024). " +
 					"Omit on creation to take the platform default. Changed in place, but " +
-					"**never below what the mailbox already holds** — the platform refuses that.\n\n" +
+					"**never below what the mailbox already holds**: the platform refuses that.\n\n" +
 					"~> A quota is changed, never un-set: removing the attribute keeps the space " +
 					"already reserved (and billed). Write the value you want instead.\n\n" +
 					"`quota_bytes` reports what was actually reserved, to the byte.",
@@ -199,7 +199,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 			// clear the field.
 			"comment": schema.StringAttribute{
 				MarkdownDescription: "Free-form note about the mailbox (max 255 characters). " +
-					"Removing the attribute keeps the current note — set it to `\"\"` to clear it.",
+					"Removing the attribute keeps the current note: set it to `\"\"` to clear it.",
 				Optional:      true,
 				Computed:      true,
 				Validators:    []validator.String{stringvalidator.LengthAtMost(255)},
@@ -207,7 +207,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 			},
 			"displayed_name": schema.StringAttribute{
 				MarkdownDescription: "Name shown as the sender, e.g. `Sales` (max 160 characters). " +
-					"Removing the attribute keeps the current name — set it to `\"\"` to clear it.",
+					"Removing the attribute keeps the current name: set it to `\"\"` to clear it.",
 				Optional:      true,
 				Computed:      true,
 				Validators:    []validator.String{stringvalidator.LengthAtMost(160)},
@@ -241,7 +241,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 				PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
 			},
 			"quota_bytes": schema.Int64Attribute{
-				MarkdownDescription: "Space actually reserved, in bytes — the billing basis. Never " +
+				MarkdownDescription: "Space actually reserved, in bytes: the billing basis. Never " +
 					"the space used.",
 				Computed: true,
 			},
@@ -256,7 +256,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 				Computed:            true,
 			},
 			"is_system_managed": schema.BoolAttribute{
-				MarkdownDescription: "Whether the platform owns this mailbox — the address that " +
+				MarkdownDescription: "Whether the platform owns this mailbox: the address that " +
 					"collects the domain's DMARC reports is one. Always `false` for mailboxes " +
 					"created here.",
 				Computed: true,
@@ -269,7 +269,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 			},
 			"send_as_pending": schema.BoolAttribute{
 				MarkdownDescription: "`true` when `send_as_any_address` is recorded but not yet " +
-					"applied by the mail server — sending under another address is still refused.",
+					"applied by the mail server: sending under another address is still refused.",
 				Computed: true,
 			},
 			"created_at": schema.StringAttribute{
@@ -327,7 +327,7 @@ func (r *emailAccountResource) Configure(_ context.Context, req resource.Configu
 // gigabytes.
 //
 // The configured value wins when it matches to the byte: it is what the
-// operator wrote, and rewriting it would be churn — worse, on a Required-like
+// operator wrote, and rewriting it would be churn: worse, on a Required-like
 // value it is what raises "inconsistent result after apply".
 //
 // Otherwise the RESERVED space is reported, rounded UP. Rounding up is the
@@ -349,7 +349,7 @@ func quotaGBFrom(quotaBytes int64, configured types.Int64) types.Int64 {
 //
 // `password` is carried over from the configuration, not from the response: no
 // response of this API carries one, and writing it from the response would
-// blank the only copy Terraform holds — the shape of provider pitfall #5, with
+// blank the only copy Terraform holds: the shape of provider pitfall #5, with
 // a secret at stake.
 //
 // `quota_gb` is NOT carried over blindly. The API answers in bytes, and the
@@ -619,7 +619,7 @@ func addWriteError(diags *diag.Diagnostics, summary string, err error) {
 
 // ImportState takes the mailbox UUID.
 //
-// `password` cannot be imported — the platform does not hold it. The first
+// `password` cannot be imported: the platform does not hold it. The first
 // plan after an import therefore shows a change on that attribute, and
 // applying it resets the mailbox password to the configured value. That is
 // deliberate: the alternative would be a state claiming to know a secret it

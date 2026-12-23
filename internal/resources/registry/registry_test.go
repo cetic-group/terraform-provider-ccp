@@ -1,4 +1,4 @@
-// Tests unitaires pour ccp_registry — refactor 2026-05-10.
+// Tests unitaires pour ccp_registry: refactor 2026-05-10.
 //
 // La registry n'est plus une ressource réseau (drop VPC/VNet/PublicIP).
 // On exerce le client + les helpers du resource (setState, pollUntilActive)
@@ -46,7 +46,7 @@ func fixtureActive(id string, overrides map[string]any) map[string]any {
 	return m
 }
 
-// ─── 1. Create — privé, polls jusqu'à active ─────────────────────────────────
+// ─── 1. Create: privé, polls jusqu'à active ─────────────────────────────────
 
 func TestCreate_Private_PollsToActive(t *testing.T) {
 	createdBody := fixturePending("reg-1")
@@ -91,7 +91,7 @@ func TestCreate_Private_PollsToActive(t *testing.T) {
 	}
 }
 
-// ─── 2. Create — public+privé, body forwarde les flags ───────────────────────
+// ─── 2. Create: public+privé, body forwarde les flags ───────────────────────
 
 func TestCreate_BothExposures_ForwardsBody(t *testing.T) {
 	publicReg := fixtureActive("reg-2", map[string]any{
@@ -136,7 +136,7 @@ func TestCreate_BothExposures_ForwardsBody(t *testing.T) {
 	}
 }
 
-// ─── 3. Read — drift sur expose_public propagé ───────────────────────────────
+// ─── 3. Read: drift sur expose_public propagé ───────────────────────────────
 
 func TestRead_DriftOnExposePublic(t *testing.T) {
 	drifted := fixtureActive("reg-3", map[string]any{
@@ -162,7 +162,7 @@ func TestRead_DriftOnExposePublic(t *testing.T) {
 	}
 }
 
-// ─── 4. Update — PATCH expose_public + re-Read ───────────────────────────────
+// ─── 4. Update: PATCH expose_public + re-Read ───────────────────────────────
 
 func TestUpdate_TogglesExposure(t *testing.T) {
 	updated := fixtureActive("reg-4", map[string]any{
@@ -190,7 +190,7 @@ func TestUpdate_TogglesExposure(t *testing.T) {
 	}
 }
 
-// ─── 5. Delete — 404 silencieux ──────────────────────────────────────────────
+// ─── 5. Delete: 404 silencieux ──────────────────────────────────────────────
 
 func TestDelete_AlreadyGone(t *testing.T) {
 	srv := testutil.NewTestServer(t, testutil.Routes{
@@ -205,7 +205,7 @@ func TestDelete_AlreadyGone(t *testing.T) {
 	}
 }
 
-// ─── 6. Unmarshal round-trip — shape Registry post-refactor ──────────────────
+// ─── 6. Unmarshal round-trip: shape Registry post-refactor ──────────────────
 
 func TestUnmarshal_RegistryShapes(t *testing.T) {
 	for _, tc := range []struct {

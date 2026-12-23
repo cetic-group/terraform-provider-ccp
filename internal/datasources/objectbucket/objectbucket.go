@@ -41,7 +41,7 @@ func (d *bucketDataSource) Metadata(_ context.Context, req datasource.MetadataRe
 
 func (d *bucketDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Look up an S3 Object Bucket by `id` or `(name, region)`. Credentials are not surfaced — use `ccp_object_storage_key`.",
+		MarkdownDescription: "Look up an S3 Object Bucket by `id` or `(name, region)`. Credentials are not surfaced: use `ccp_object_storage_key`.",
 		Attributes: map[string]schema.Attribute{
 			"id":            schema.StringAttribute{Optional: true, Computed: true},
 			"name":          schema.StringAttribute{Optional: true, Computed: true},

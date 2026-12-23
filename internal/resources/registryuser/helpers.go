@@ -6,7 +6,7 @@ import (
 )
 
 // usernamePattern restricts registry usernames to lowercase letters,
-// digits and hyphens — same shape as the one cesanta/docker_auth's JWT
+// digits and hyphens: same shape as the one cesanta/docker_auth's JWT
 // expects, and stricter than DNS so we never end up with edge cases.
 func usernamePattern() *regexp.Regexp {
 	return regexp.MustCompile(`^[a-z0-9-]+$`)

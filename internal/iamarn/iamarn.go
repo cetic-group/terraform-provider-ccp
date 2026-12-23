@@ -101,7 +101,7 @@ func ParseArn(arn string) (ArnParts, error) {
 
 	parts := strings.SplitN(arn, ":", 6)
 	if len(parts) < 6 {
-		return ArnParts{}, fmt.Errorf("%w: format invalid — expected 6 `:`-separated segments (got %q)", ErrInvalidArn, arn)
+		return ArnParts{}, fmt.Errorf("%w: format invalid: expected 6 `:`-separated segments (got %q)", ErrInvalidArn, arn)
 	}
 
 	prefix, ns, service, region, tenantID, resourcePath := parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]
@@ -188,7 +188,7 @@ func isSegmentValidCharset(segment string) bool {
 //     resources: ["*"]).
 //   - Otherwise, the 6 segments are matched segment-by-segment, with `*`/`?`
 //     wildcards allowed within each segment. For the 6th segment
-//     (resource_path), free fnmatch is allowed — `*` can traverse `/`.
+//     (resource_path), free fnmatch is allowed: `*` can traverse `/`.
 //
 // Returns false if either argument is malformed (no panic).
 func MatchArn(pattern, target string) bool {

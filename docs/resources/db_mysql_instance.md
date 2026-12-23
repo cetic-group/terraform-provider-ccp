@@ -9,7 +9,7 @@ description: |-
 
 Manages a managed MySQL-compatible instance backed by MariaDB. Instances run on the shared regional Kubernetes workload cluster, isolated per tenant. The HA configuration uses synchronous multi-master replication, ensuring no data loss on node failure. Compatible with all MySQL drivers and tools.
 
-~> **Note:** `replicas` is set at creation and immutable — `1` provisions a single instance (`tier = "dev"`), `3` provisions an HA cluster (`tier = "prod"`). To migrate from dev to prod, create a new instance from a backup.
+~> **Note:** `replicas` is set at creation and immutable: `1` provisions a single instance (`tier = "dev"`), `3` provisions an HA cluster (`tier = "prod"`). To migrate from dev to prod, create a new instance from a backup.
 
 ~> **Note:** Provisioning is asynchronous. The provider polls until the instance reaches `active` status.
 
@@ -23,7 +23,7 @@ resource "ccp_db_mysql_instance" "app_db" {
   vnet_id        = ccp_vnet.data.id
   plan           = "medium"
   storage_gb     = 50
-  replicas       = 3 # HA cluster — `tier` will be computed as "prod"
+  replicas       = 3 # HA cluster: `tier` will be computed as "prod"
   engine_version = "11"
   tags           = ["database", "mysql", "env:prod"]
 }
@@ -62,7 +62,7 @@ In addition to all arguments above, the following attributes are exported:
 
 - `id` - UUID of the instance.
 - `status` - Current status. One of: `provisioning`, `active`, `error`.
-- `tier` - Derived from `replicas` — `dev` (1 replica) or `prod` (3 replicas, HA).
+- `tier` - Derived from `replicas`: `dev` (1 replica) or `prod` (3 replicas, HA).
 - `endpoint_vnet_ip` - Private IP within the VNet for MySQL connections.
 - `endpoint_port` - TCP port for MySQL connections (typically `3306`).
 - `admin_username` - Default administrator username.

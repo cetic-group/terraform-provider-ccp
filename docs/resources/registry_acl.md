@@ -13,7 +13,7 @@ pattern. Each ACL maps to one rule in the registry's
 `myapp/*` matches `myapp/web`, `myapp/worker`, …; `*` matches any
 repository).
 
-`repo_pattern` and `actions` are mutable in place — only `registry_id` and
+`repo_pattern` and `actions` are mutable in place, only `registry_id` and
 `user_id` force replacement.
 
 ## Example Usage
@@ -65,9 +65,9 @@ resource "ccp_registry_acl" "ci_push" {
 - `repo_pattern` - (Required) Repository name pattern. Lowercase letters,
   digits, `-`, `_`, `/` and `*` (1-255 chars).
 - `actions` - (Required) Set of actions. Subset of:
-  - `pull` — read images.
-  - `push` — write images (implies pull on the same pattern when used together).
-  - `all` — admin-equivalent on this pattern (`*` is refused by the API).
+  - `pull`: read images.
+  - `push`: write images (implies pull on the same pattern when used together).
+  - `all`: admin-equivalent on this pattern (`*` is refused by the API).
 
 ## Attributes Reference
 

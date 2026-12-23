@@ -238,12 +238,12 @@ resource "ccp_load_balancer" "api" {
 
 ### Optional
 
-- `plan` - (Optional, Forces new resource) Capacity plan key, e.g. `small` (default), `medium`, `large`. Resolved server-side against the live plan catalog (`compute_plans`, key `lb-<plan>`, kind `lb`) — no hardcoded list, so plans added to the catalogue are usable without a provider release. Changing the plan forces replacement.
-- `replica_count` (Number, Optional) — `1` without redundancy or `2` for high availability (default). Changing it forces replacement.
+- `plan` - (Optional, Forces new resource) Capacity plan key, e.g. `small` (default), `medium`, `large`. Resolved server-side against the live plan catalog (`compute_plans`, key `lb-<plan>`, kind `lb`): no hardcoded list, so plans added to the catalogue are usable without a provider release. Changing the plan forces replacement.
+- `replica_count` (Number, Optional): `1` without redundancy or `2` for high availability (default). Changing it forces replacement.
 - `public_ip_id` - (Optional) UUID of a `ccp_public_ip` to attach as the public entrypoint. Remove to detach.
-- `vip_address` - (Optional, Forces new resource) Private IPv4 address of the load balancer in the VNet, in canonical dotted form (`10.0.1.200`). When omitted, the platform picks a free address and exports it. Set it to pin the address: reserve it first with `ccp_vnet_ip_reservation` (a reservation of your own organization is accepted). The API rejects an address outside the VNet or below the start of the network's address range, an address reserved for the network itself (network, gateway `.1`, broadcast), or one already in use — including the address block reserved for the nodes of a Kubernetes cluster on the same VNet, and an address reserved by another organization on a shared network.
+- `vip_address` - (Optional, Forces new resource) Private IPv4 address of the load balancer in the VNet, in canonical dotted form (`10.0.1.200`). When omitted, the platform picks a free address and exports it. Set it to pin the address: reserve it first with `ccp_vnet_ip_reservation` (a reservation of your own organization is accepted). The API rejects an address outside the VNet or below the start of the network's address range, an address reserved for the network itself (network, gateway `.1`, broadcast), or one already in use, including the address block reserved for the nodes of a Kubernetes cluster on the same VNet, and an address reserved by another organization on a shared network.
 - `tags` - (Optional) Free-form tags (max 60 tags, max 50 chars each).
-- `custom_error_page_html` - (Optional) Your own HTML page, served instead of the default one when no backend can answer (HTTP 502, 503 and 504). At most 7 KiB (UTF-8 bytes) once leading and trailing whitespace is trimmed — inline the styles and host images elsewhere. Updated in place; **removing the attribute restores the default page**. Leading/trailing whitespace (e.g. the final newline of a heredoc or `file()`) does not cause a diff.
+- `custom_error_page_html` - (Optional) Your own HTML page, served instead of the default one when no backend can answer (HTTP 502, 503 and 504). At most 7 KiB (UTF-8 bytes) once leading and trailing whitespace is trimmed: inline the styles and host images elsewhere. Updated in place; **removing the attribute restores the default page**. Leading/trailing whitespace (e.g. the final newline of a heredoc or `file()`) does not cause a diff.
 - `listener` - (Optional) One or more `listener` blocks. See [Listener Reference](#listener-reference) below.
 
 ## Listener Reference
@@ -262,10 +262,10 @@ Each `listener` block supports:
 - `health_check_path` - (Optional, Immutable) HTTP path used for health checks (for `http`/`https` listeners).
 - `domain` - (Optional, Immutable) Fully-qualified domain name served by an `https` listener. Required when `acme_challenge` is set. Must be lowercase.
 - `acme_challenge` - (Optional, Immutable) How the certificate of an `https` listener is obtained: `http01` or `dns01` (Let's Encrypt; requires `domain`, and `dns01` additionally requires `acme_dns_provider` and `acme_dns_credentials`), or `custom` (your own certificate, see below).
-- `tls_certificate_pem` - (Optional, Sensitive) With `acme_challenge = "custom"`: your certificate followed by its chain, PEM-encoded. Checked at submission: matching key, validity, and — when `domain` is set — that the certificate covers it (without `domain`, no name check is made). **Changing it rotates the certificate in place**, without replacing the listener or the load balancer. Never returned by the API.
+- `tls_certificate_pem` - (Optional, Sensitive) With `acme_challenge = "custom"`: your certificate followed by its chain, PEM-encoded. Checked at submission: matching key, validity, and (when `domain` is set) that the certificate covers it (without `domain`, no name check is made). **Changing it rotates the certificate in place**, without replacing the listener or the load balancer. Never returned by the API.
 - `tls_private_key_pem` - (Optional, Sensitive) With `acme_challenge = "custom"`: the private key, PEM-encoded and **not** protected by a passphrase. Write-only: the value you provide is kept in state, it is never read back. Changing it rotates the certificate in place.
 - `acme_dns_provider` - (Optional, Immutable) DNS provider key for `dns01` (e.g. `cloudflare`, `route53`, `ionos`). See the [`ccp_acme_dns_providers`](../data-sources/acme_dns_providers.md) data source for the supported catalog.
-- `acme_dns_credentials` - (Optional, Sensitive, Immutable) DNS provider credentials for `dns01` (write-only — never returned by the API). Keys depend on the provider (see `ccp_acme_dns_providers`).
+- `acme_dns_credentials` - (Optional, Sensitive, Immutable) DNS provider credentials for `dns01` (write-only: never returned by the API). Keys depend on the provider (see `ccp_acme_dns_providers`).
 - `backend` - (Optional) One or more `backend` blocks. Backends can be added, removed or updated in place without replacing the load balancer. See [Backend Reference](#backend-reference) below.
 
 ### Computed
@@ -293,7 +293,7 @@ Each `backend` block inside a `listener` supports:
 
 - `container_id` - (Optional) UUID of a container instance to route traffic to.
 - `vm_instance_id` - (Optional) UUID of a VM instance to route traffic to.
-- `container_scale_set_id` - (Optional) UUID of a container scale set. **Dynamic target**: every running instance receives traffic, including instances added later — no new apply needed after a scale-up.
+- `container_scale_set_id` - (Optional) UUID of a container scale set. **Dynamic target**: every running instance receives traffic, including instances added later: no new apply needed after a scale-up.
 - `vm_scale_set_id` - (Optional) UUID of a VM scale set. Dynamic target, like `container_scale_set_id`.
 
 Exactly one of the four must be set (checked at plan time).
@@ -316,7 +316,7 @@ In addition to all arguments above, the following attributes are exported:
 
 - `id` - The UUID of the load balancer.
 - `status` - Current status: `provisioning`, `active`, `updating`, or `error`.
-- `vip_address` - Private virtual IP address within the VNet — the pinned one, or the address picked by the platform.
+- `vip_address` - Private virtual IP address within the VNet: the pinned one, or the address picked by the platform.
 - `public_ip_address` - Public IP address if one is attached, otherwise empty.
 - `vpc_id` - UUID of the VPC that contains `vnet_id`.
 - `vpc_name` - Name of that VPC.
@@ -332,7 +332,7 @@ Load balancers can be imported using their UUID:
 terraform import ccp_load_balancer.web <lb_id>
 ```
 
-~> **Note:** After import, `acme_dns_credentials` cannot be recovered (write-only). If an imported listener uses `dns01`, declaring `acme_dns_credentials` in configuration will not cause a replacement — the provider carries over the prior credentials value from state across reads.
+~> **Note:** After import, `acme_dns_credentials` cannot be recovered (write-only). If an imported listener uses `dns01`, declaring `acme_dns_credentials` in configuration will not cause a replacement: the provider carries over the prior credentials value from state across reads.
 
 ## Number of instances
 

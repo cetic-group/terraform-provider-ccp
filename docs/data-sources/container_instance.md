@@ -26,7 +26,7 @@ Provide **either** `id`, **or** `(name, region)`.
 
 - `id`, `name`, `region`
 - `plan`, `cores`, `memory_mb`, `disk_gb`, `template`
-- `status` — `provisioning`, `running`, `stopped`, `error`, `deleting`
+- `status`: `provisioning`, `running`, `stopped`, `error`, `deleting`
 - `ip_address`, `public_ip_address` (nullable)
 - `vnet_id`, `scale_set_id` (nullable)
 - `user_data` (nullable), `error_message` (nullable)

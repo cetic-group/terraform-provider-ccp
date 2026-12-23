@@ -1,6 +1,6 @@
 // Package supportticket implements the ccp_support_ticket Terraform resource.
 //
-// Use-case IaC limité — utile pour automatiser des tickets d'incident
+// Use-case IaC limité: utile pour automatiser des tickets d'incident
 // (monitoring → ouverture auto). Pas d'Update ; Delete clôture le ticket
 // (l'API ne supprime pas un ticket).
 package supportticket

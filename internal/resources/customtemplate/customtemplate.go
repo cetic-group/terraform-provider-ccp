@@ -2,7 +2,7 @@
 //
 // Custom templates are tenant-owned reusable images, created from a snapshot of
 // either an existing container or VM. Exactly one of `source_container_id` /
-// `source_vm_id` must be set at create time (forces replacement on change —
+// `source_vm_id` must be set at create time (forces replacement on change:
 // changing the source effectively means re-creating the template).
 //
 // Creation is asynchronous on the API side (HTTP 202) but the resource Read
@@ -63,7 +63,7 @@ func (r *customTemplateResource) Metadata(_ context.Context, req resource.Metada
 
 func (r *customTemplateResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a custom template — a reusable snapshot of an existing container or VM " +
+		MarkdownDescription: "Manages a custom template: a reusable snapshot of an existing container or VM " +
 			"that can be referenced as a base image for new instances. Exactly one of " +
 			"`source_container_id` or `source_vm_id` must be set at creation. Creation is " +
 			"asynchronous: the resource returns with the initial `status` (typically `creating`); " +

@@ -1,4 +1,4 @@
-// Tests de `ccp_bucket_key` — les clés S3 scopées par bucket (#78).
+// Tests de `ccp_bucket_key`: les clés S3 scopées par bucket (#78).
 package bucketkey
 
 import (
@@ -59,7 +59,7 @@ func str(v string) tftypes.Value { return tftypes.NewValue(tftypes.String, v) }
 
 // ⚠️ LE test de #78 : la création vise le NOUVEL endpoint, celui scopé par
 // bucket. L'ancien (`POST /v1/object-storage/keys`) rend 410 Gone depuis
-// IAM S3 v2 — le serveur d'essai ne le sert pas, donc l'appeler ferait échouer
+// IAM S3 v2: le serveur d'essai ne le sert pas, donc l'appeler ferait échouer
 // ce test.
 func TestCreate_ViseLEndpointScopeParBucket(t *testing.T) {
 	srv := testutil.NewTestServer(t, testutil.Routes{
@@ -131,7 +131,7 @@ func TestRead_UneCleRevoqueeSortDeLEtat(t *testing.T) {
 	}
 }
 
-// Le témoin : une clé vivante DOIT rester dans l'état — sinon « sortir de
+// Le témoin : une clé vivante DOIT rester dans l'état: sinon « sortir de
 // l'état » passerait aussi en retirant tout le monde.
 func TestRead_UneCleVIVANTE_reste(t *testing.T) {
 	srv := testutil.NewTestServer(t, testutil.Routes{
@@ -194,7 +194,7 @@ func TestImport_ExigeLeCoupleBucketEtCle(t *testing.T) {
 		t.Fatalf("un identifiant valide est refusé : %v", resp.Diagnostics.Errors())
 	}
 	if resp.Diagnostics.WarningsCount() == 0 {
-		t.Fatal("l'import doit AVERTIR que `secret_key` restera nul — la " +
+		t.Fatal("l'import doit AVERTIR que `secret_key` restera nul: la " +
 			"révélation est à usage unique côté API")
 	}
 }

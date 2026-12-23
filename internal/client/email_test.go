@@ -45,7 +45,7 @@ func domainBody(status string, withDetail bool) map[string]any {
 
 // The list shape carries none of the three detail blocks. Reading them from a
 // list response would silently blank the records the customer has to publish
-// (provider pitfall #5) — so the client must leave them nil and the resource
+// (provider pitfall #5), so the client must leave them nil and the resource
 // must read the domain back.
 func TestListEmailDomains_HasNoDetailBlocks(t *testing.T) {
 	srv := testutil.NewTestServer(t, testutil.Routes{
@@ -188,7 +188,7 @@ func TestListEmailAccounts_FiltersByQueryNotByPath(t *testing.T) {
 	}
 }
 
-// The alias destinations are read and written whole, and their order is kept —
+// The alias destinations are read and written whole, and their order is kept:
 // which is why the schema models them as a list, not a set.
 func TestUpdateEmailAlias_SendsDestinationsWhole(t *testing.T) {
 	updated := map[string]any{

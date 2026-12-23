@@ -7,9 +7,9 @@ description: |-
 
 # ccp_monitor_diagnostic_setting (Resource)
 
-Connects a CCP resource — a VM, a VM scale set, a container, a container
+Connects a CCP resource: a VM, a VM scale set, a container, a container
 scale set, a managed database instance, a VPN gateway, a registry, a load
-balancer, an application gateway or a bastion — to a `ccp_monitor_workspace`.
+balancer, an application gateway or a bastion: to a `ccp_monitor_workspace`.
 The platform then collects the resource's platform metrics **without any
 agent** and writes them into the workspace, where they are queried like any
 other metric. Ingestion is billed like any other ingestion into the

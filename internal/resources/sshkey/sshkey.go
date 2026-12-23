@@ -5,7 +5,7 @@
 // `public_key` and `scope` therefore all force replacement on change.
 //
 // The CETIC Cloud API exposes no GET-by-id endpoint; the typed client emulates
-// it via list-and-filter and surfaces a 404 APIError when the key is gone —
+// it via list-and-filter and surfaces a 404 APIError when the key is gone:
 // callers detect that with client.IsNotFound for standard drift handling.
 package sshkey
 
@@ -103,10 +103,10 @@ func (r *sshKeyResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			},
 			"scope": schema.StringAttribute{
 				MarkdownDescription: "Visibility scope of the key. One of:\n" +
-					"  * `user` — visible only to its creator, survives org switches (default — any member can create).\n" +
-					"  * `org` — visible inside the currently active organization only (admin+/owner can create).\n" +
-					"  * `tenant` — visible across every org and every invited member of the tenant (owner-only).\n\n" +
-					"The CETIC Cloud API does not support mutating the scope of an existing key — any change " +
+					"  * `user`: visible only to its creator, survives org switches (default; any member can create).\n" +
+					"  * `org`: visible inside the currently active organization only (admin+/owner can create).\n" +
+					"  * `tenant`: visible across every org and every invited member of the tenant (owner-only).\n\n" +
+					"The CETIC Cloud API does not support mutating the scope of an existing key: any change " +
 					"forces replacement (destroy + recreate).",
 				Optional: true,
 				Computed: true,
@@ -153,7 +153,7 @@ func (r *sshKeyResource) Configure(_ context.Context, req resource.ConfigureRequ
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}
@@ -269,7 +269,7 @@ func (r *sshKeyResource) Update(_ context.Context, _ resource.UpdateRequest, res
 	resp.Diagnostics.AddError(
 		"Update not supported",
 		"ccp_ssh_key has no mutable attributes; all changes force replacement. "+
-			"Reaching Update means the schema and the implementation are out of sync — please report this as a provider bug.",
+			"Reaching Update means the schema and the implementation are out of sync: please report this as a provider bug.",
 	)
 }
 
@@ -297,7 +297,7 @@ func (r *sshKeyResource) Delete(ctx context.Context, req resource.DeleteRequest,
 // ImportState lets users adopt an existing key with `terraform import
 // ccp_ssh_key.example <uuid>`. Read fills the rest. The `public_key`
 // attribute remains unknown after import (the API never returns it); on the
-// next plan Terraform will see a diff and propose a replace — this is
+// next plan Terraform will see a diff and propose a replace: this is
 // expected and documented.
 func (r *sshKeyResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)

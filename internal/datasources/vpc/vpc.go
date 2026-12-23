@@ -1,4 +1,4 @@
-// Package vpc implements the ccp_vpc data source — look up an existing
+// Package vpc implements the ccp_vpc data source: look up an existing
 // VPC by `id`, or by the unique `(name, region)` pair.
 package vpc
 
@@ -112,7 +112,7 @@ func (d *vpcDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 	switch {
 	case hasID && (hasName || hasRegion):
 		resp.Diagnostics.AddError("Conflicting lookup arguments",
-			"Provide either `id`, or both `name` and `region` — not both.")
+			"Provide either `id`, or both `name` and `region`, not both.")
 		return
 	case !hasID && !(hasName && hasRegion):
 		resp.Diagnostics.AddError("Missing lookup arguments",

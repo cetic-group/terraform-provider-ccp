@@ -1,4 +1,4 @@
-# CCP Monitor alerting — an action group (CCP e-mail + signed webhook) and two
+# CCP Monitor alerting: an action group (CCP e-mail + signed webhook) and two
 # alert rules, one written by hand and one copied from the template catalog.
 #
 # The CCP Monitor workspace is not managed here: pass its UUID, shown in the

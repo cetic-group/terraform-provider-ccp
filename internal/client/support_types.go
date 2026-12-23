@@ -2,7 +2,7 @@ package client
 
 import "time"
 
-// SupportPlan — catalogue support plan (vague C6).
+// SupportPlan: catalogue support plan (vague C6).
 type SupportPlan struct {
 	ID                    string                 `json:"id"`
 	Key                   string                 `json:"key"`
@@ -21,7 +21,7 @@ type SupportPlan struct {
 	UpdatedAt             time.Time              `json:"updated_at"`
 }
 
-// SupportSubscription — historique d'une bascule de plan.
+// SupportSubscription: historique d'une bascule de plan.
 type SupportSubscription struct {
 	ID        string     `json:"id"`
 	TenantID  string     `json:"tenant_id"`
@@ -32,7 +32,7 @@ type SupportSubscription struct {
 	CreatedAt time.Time  `json:"created_at"`
 }
 
-// CurrentSupportPlan — réponse de GET /v1/support/subscription.
+// CurrentSupportPlan: réponse de GET /v1/support/subscription.
 type CurrentSupportPlan struct {
 	Subscription *SupportSubscription `json:"subscription,omitempty"`
 	Plan         *SupportPlan         `json:"plan,omitempty"`

@@ -9,7 +9,7 @@ description: |-
 
 Manages a VPC (Virtual Private Cloud) on CETIC Cloud Platform. Each VPC creates an isolated private network in the target region. A NAT Gateway is automatically provisioned when the first VNet is created inside the VPC, providing internet access for all instances without exposing private IPs.
 
-~> **Note:** VPC creation is asynchronous — the provider polls until the VPC reaches `active` status. Provisioning typically completes within 30 seconds.
+~> **Note:** VPC creation is asynchronous: the provider polls until the VPC reaches `active` status. Provisioning typically completes within 30 seconds.
 
 ## Example Usage
 
@@ -85,8 +85,8 @@ installation does not offer it, or the VPC predates the current network architec
 In both cases nothing is changed (or created) and the VPC keeps the shared
 egress.
 
-~> **Warning:** setting `dedicated_egress_ip` back to `false` — **or removing
-the attribute from the configuration**, since it defaults to `false` — gives
+~> **Warning:** setting `dedicated_egress_ip` back to `false`, **or removing
+the attribute from the configuration**, since it defaults to `false`: gives
 the IP back to the pool **immediately**, with no grace period. It is no longer
 reserved and may be assigned to another customer: warn the partners that allow
 it first. Turning the option on again gives a **different** IP. Deleting the
@@ -110,7 +110,7 @@ removed.
 
 ### Optional
 
-- `cidr` - (Optional, Computed, Forces new resource) Private address block of the VPC (RFC1918, mask `/16` to `/24`, e.g. `10.1.0.0/16`). Auto-allocated by the platform when omitted. VNets created inside the VPC must be sub-ranges of this block. Immutable after creation — changing it forces replacement.
+- `cidr` - (Optional, Computed, Forces new resource) Private address block of the VPC (RFC1918, mask `/16` to `/24`, e.g. `10.1.0.0/16`). Auto-allocated by the platform when omitted. VNets created inside the VPC must be sub-ranges of this block. Immutable after creation: changing it forces replacement.
 - `tags` - (Optional, updated in place) List of free-form tags (max 60, max 50 chars each). Example: `["env:prod", "team:infra"]`.
 - `dedicated_egress_ip` - (Optional, Computed, updated in place) Give the VPC its own dedicated public egress IP. Defaults to `false` (shared egress, outbound TCP port 25 blocked). Setting it back to `false`, or removing it, **releases the IP immediately**. Billed as a public IP. Not available on VPCs that predate the current network architecture. See [Dedicated egress IP](#dedicated-egress-ip).
 

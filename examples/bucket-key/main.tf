@@ -1,6 +1,6 @@
-# Un bucket de sauvegarde et sa clé S3 scopée — le seul moyen d'y écrire
-# depuis une clé d'API de portée `write` : la master key du tenant lui est
-# refusée par IAM (voir la note de `ccp_object_bucket`).
+# A backup bucket and its scoped S3 key: the only way to write to it
+# from an API key of scope `write`, since IAM denies it the tenant master key
+# (see the note of `ccp_object_bucket`).
 
 terraform {
   required_providers {
@@ -23,8 +23,8 @@ resource "ccp_bucket_key" "backup_writer" {
   expires_in_days = 365
 }
 
-# `s3_bucket_name` diffère du nom affiché : c'est celui qu'attendent les outils
-# externes (backend Terraform, aws cli, boto3).
+# `s3_bucket_name` differs from the displayed name: it is the one external
+# tools expect (Terraform backend, aws cli, boto3).
 output "s3" {
   value = {
     endpoint = ccp_bucket_key.backup_writer.endpoint_url

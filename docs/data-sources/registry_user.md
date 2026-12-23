@@ -9,7 +9,7 @@ description: |-
 
 Look up a CCR user by `(username, registry_id)`. Both are required.
 
-~> The password is NEVER exposed — only returned at creation time on the `ccp_registry_user` resource.
+~> The password is NEVER exposed, only returned at creation time on the `ccp_registry_user` resource.
 
 ## Attributes Reference
 
