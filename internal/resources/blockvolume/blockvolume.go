@@ -147,7 +147,7 @@ func (r *blockVolumeResource) Schema(_ context.Context, _ resource.SchemaRequest
 			"size_gb": schema.Int64Attribute{
 				MarkdownDescription: "Volume size in GB (1–16384). Mutable in place: " +
 					"the API supports growing the volume via `/resize`. Shrinking " +
-					"is rejected by the provider with a diagnostic — a volume " +
+					"is rejected by the provider with a diagnostic: a volume " +
 					"never shrinks safely.",
 				Required: true,
 				Validators: []validator.Int64{
@@ -234,7 +234,7 @@ func (r *blockVolumeResource) Configure(_ context.Context, req resource.Configur
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}

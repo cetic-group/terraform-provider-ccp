@@ -12,7 +12,7 @@ Manages the current tenant's subscription to a CETIC support plan
 resource downgrades to the default `base` (free) plan.
 
 If the target plan is paid and the tenant has no payment method on file,
-the API returns `402 Payment Required` and the apply fails — add a card
+the API returns `402 Payment Required` and the apply fails: add a card
 via the console first.
 
 ## Example Usage
@@ -39,15 +39,15 @@ resource "ccp_support_subscription" "main" {
 
 ### Required
 
-- `plan_key` (String) — Plan key: `base`, `standard`, `premium`, or a custom
+- `plan_key` (String): Plan key: `base`, `standard`, `premium`, or a custom
   key configured by a CETIC admin.
 
 ## Attributes Reference
 
-- `id` (String) — Subscription row UUID.
-- `tenant_id` (String) — Tenant UUID.
-- `started_at` (String) — RFC3339 timestamp of the current subscription start.
-- `reason` (String) — Reason for the last switch (`user_changed`,
+- `id` (String): Subscription row UUID.
+- `tenant_id` (String): Tenant UUID.
+- `started_at` (String): RFC3339 timestamp of the current subscription start.
+- `reason` (String): Reason for the last switch (`user_changed`,
   `admin_grant`, `initial`).
 
 ## Import

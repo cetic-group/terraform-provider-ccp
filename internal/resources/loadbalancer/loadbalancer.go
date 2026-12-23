@@ -138,7 +138,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 			"plan": schema.StringAttribute{
 				MarkdownDescription: "Capacity plan key, e.g. `small` (default), `medium`, " +
 					"`large`. Resolved server-side against the live plan catalog " +
-					"(`compute_plans`, key `lb-<plan>`, kind `lb`) — no hardcoded list, so " +
+					"(`compute_plans`, key `lb-<plan>`, kind `lb`): no hardcoded list, so " +
 					"plans added to the catalogue are usable without a provider release. " +
 					"Changing the plan forces replacement.",
 				Optional:      true,
@@ -174,7 +174,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 			"custom_error_page_html": schema.StringAttribute{
 				MarkdownDescription: "Your own HTML page, served instead of the default one when no backend can " +
 					"answer (HTTP 502, 503 and 504). At most 7 KiB (UTF-8 bytes) once leading/trailing " +
-					"whitespace is trimmed — inline the styles and host images elsewhere. Updated in place; " +
+					"whitespace is trimmed: inline the styles and host images elsewhere. Updated in place; " +
 					"removing the attribute restores the default page.",
 				Optional:   true,
 				Validators: []validator.String{errorpage.Validator()},
@@ -186,7 +186,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 			},
 			"vip_address": schema.StringAttribute{
 				MarkdownDescription: "Private virtual IP address within the VNet. Optional: when omitted, the platform " +
-					"picks a free address. Set it to pin the address — reserve it first with " +
+					"picks a free address. Set it to pin the address: reserve it first with " +
 					"`ccp_vnet_ip_reservation` (a reservation of your own is accepted, an address already " +
 					"in use is rejected). Changing it forces a new resource.",
 				Optional:   true,
@@ -226,7 +226,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 		},
 		Blocks: map[string]schema.Block{
 			"listener": schema.ListNestedBlock{
-				MarkdownDescription: "Traffic listener. Listeners are sent in the initial create request — " +
+				MarkdownDescription: "Traffic listener. Listeners are sent in the initial create request: " +
 					"changing an immutable listener field (protocol, listen port, algorithm, health check, " +
 					"domain or ACME settings) forces replacement of the whole load balancer. Backends can be " +
 					"reconciled in place, and a certificate you provide (`acme_challenge = \"custom\"`) is " +
@@ -273,7 +273,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 						},
 						"domain": schema.StringAttribute{
 							MarkdownDescription: "Domain name served by an `https` listener. Required when ACME is enabled. " +
-								"Must be a lowercase fully-qualified domain name — the backend lowercases and strips " +
+								"Must be a lowercase fully-qualified domain name: the backend lowercases and strips " +
 								"input, so any other form would drift from the stored value.",
 							Optional: true,
 							Validators: []validator.String{
@@ -303,7 +303,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 						},
 						"tls_private_key_pem": schema.StringAttribute{
 							MarkdownDescription: "With `acme_challenge = \"custom\"`: the certificate's private key, " +
-								"PEM-encoded and **not** protected by a passphrase. Write-only — never returned by " +
+								"PEM-encoded and **not** protected by a passphrase. Write-only: never returned by " +
 								"the API; the value you provide is kept in state.",
 							Optional:  true,
 							Sensitive: true,
@@ -327,7 +327,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 							Optional: true,
 						},
 						"acme_dns_credentials": schema.MapAttribute{
-							MarkdownDescription: "DNS provider credentials for `dns01` (write-only — never returned by the API). " +
+							MarkdownDescription: "DNS provider credentials for `dns01` (write-only: never returned by the API). " +
 								"Keys depend on the provider (see `ccp_acme_dns_providers`).",
 							ElementType: types.StringType,
 							Optional:    true,
@@ -365,7 +365,7 @@ func (r *lbResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 									},
 									"container_scale_set_id": schema.StringAttribute{
 										MarkdownDescription: "UUID of a container scale set. **Dynamic target**: every running " +
-											"instance of the scale set receives traffic, including instances added later — " +
+											"instance of the scale set receives traffic, including instances added later: " +
 											"no new apply needed after a scale-up.",
 										Optional: true,
 									},
@@ -578,7 +578,7 @@ func validateBackendTarget(b lbBackendModel, p path.Path) diag.Diagnostics {
 	if n != 1 {
 		diags.AddAttributeError(p, "Exactly one backend target",
 			fmt.Sprintf("Exactly one of `container_id`, `vm_instance_id`, `container_scale_set_id` or "+
-				"`vm_scale_set_id` must be set — got %d.", n))
+				"`vm_scale_set_id` must be set: got %d.", n))
 	}
 	return diags
 }

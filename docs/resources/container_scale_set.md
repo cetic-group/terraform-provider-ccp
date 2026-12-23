@@ -7,7 +7,7 @@ description: |-
 
 # ccp_container_scale_set (Resource)
 
-Manages a container scale set — a group of identical container instances that scale horizontally. The platform monitors health and automatically replaces failed instances (auto-repair). Setting `min_instances` and `max_instances` bounds the size the platform may pick.
+Manages a container scale set: a group of identical container instances that scale horizontally. The platform monitors health and automatically replaces failed instances (auto-repair). Setting `min_instances` and `max_instances` bounds the size the platform may pick.
 
 ~> **Note:** Scale set creation is asynchronous. The provider polls until the scale set reaches `active` status. Changing `desired_instances` scales the set in place. Changing `template`, `vnet_id`, or `region` forces a new resource.
 
@@ -23,7 +23,7 @@ resource "ccp_container_scale_set" "api_workers" {
   desired_instances = 3
   min_instances     = 2
   max_instances     = 10
-  root_password = var.css_root_password  # sensible — préférer une variable
+  root_password = var.css_root_password  # sensitive: prefer a variable
   tags          = ["api", "env:prod"]
 }
 ```
@@ -34,7 +34,7 @@ resource "ccp_container_scale_set" "api_workers" {
 
 - `name` - (Required, Forces new resource) Name of the scale set. The API cannot rename a scale set: changing it **replaces the scale set and its instances**.
 - `region` - (Required, Forces new resource) Region where the scale set is created. One of: `RNN`, `PAR`, `ABJ`.
-- `plan` - (Required) Instance plan key for each container, e.g. `small`, `c-nano` (CPU family), `m-medium` (memory family). Validated server-side against the live plan catalog — no hardcoded list.
+- `plan` - (Required) Instance plan key for each container, e.g. `small`, `c-nano` (CPU family), `m-medium` (memory family). Validated server-side against the live plan catalog: no hardcoded list.
 - `template` - (Required, Forces new resource) Template key for the container OS image (e.g. `ubuntu-24.04`).
 - `vnet_id` - (Required, Forces new resource) UUID of the VNet to attach all containers to.
 - `desired_instances` - (Required) Number of containers the set should run.

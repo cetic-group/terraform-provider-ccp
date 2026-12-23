@@ -55,7 +55,7 @@ func (d *organizationsDataSource) Metadata(_ context.Context, req datasource.Met
 func (d *organizationsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Lists organizations accessible to the current API key's tenant. " +
-			"The active organization for resources is determined server-side by `api_keys.org_id` — " +
+			"The active organization for resources is determined server-side by `api_keys.org_id`: " +
 			"to target a different org, use a different API key via Terraform provider aliases.",
 		Attributes: map[string]schema.Attribute{
 			"organizations": schema.ListNestedAttribute{

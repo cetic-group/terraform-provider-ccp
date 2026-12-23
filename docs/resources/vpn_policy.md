@@ -9,14 +9,14 @@ description: |-
 
 Manages the **access policy** of a [`ccp_vpn_gateway`](vpn_gateway.md). A policy is a **singleton per gateway** (one policy per gateway, keyed by `gateway_id`). It does two things:
 
-- `groups` — assigns each peer client name to one or more **logical groups**.
-- `rules` — an ordered list of access rules, each allowing a logical group to reach a destination CIDR on a set of ports and a protocol.
+- `groups`: assigns each peer client name to one or more **logical groups**.
+- `rules`: an ordered list of access rules, each allowing a logical group to reach a destination CIDR on a set of ports and a protocol.
 
-With no policy configured, the gateway grants peers **full access** to the VPCs it fronts. Defining a policy switches the gateway to a deny-by-default posture gated by the rules below. Clearing the policy — destroying this resource, or setting empty `groups` and `rules` — returns the gateway to full access.
+With no policy configured, the gateway grants peers **full access** to the VPCs it fronts. Defining a policy switches the gateway to a deny-by-default posture gated by the rules below. Clearing the policy (destroying this resource, or setting empty `groups` and `rules`) returns the gateway to full access.
 
 ~> **Note (ADMIN required):** Replacing the policy (`PUT`) requires an API token with the **ADMIN** role. A non-admin token will get a `403`.
 
-~> **Note:** `gateway_id` is immutable — changing it forces replacement. `groups` and `rules` are mutable in place. The gateway returns the policy unchanged on read; if the gateway is deleted out-of-band, the policy is removed from state on the next refresh.
+~> **Note:** `gateway_id` is immutable: changing it forces replacement. `groups` and `rules` are mutable in place. The gateway returns the policy unchanged on read; if the gateway is deleted out-of-band, the policy is removed from state on the next refresh.
 
 ## Example Usage
 

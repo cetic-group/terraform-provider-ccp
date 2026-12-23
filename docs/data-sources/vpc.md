@@ -34,20 +34,20 @@ Provide **either** `id`, **or** the pair `(name, region)`. Combining the two yie
 
 ### Optional
 
-- `id` — UUID of the VPC.
-- `name` — Name of the VPC. Combine with `region`.
-- `region` — Region of the VPC. Combine with `name`.
+- `id`: UUID of the VPC.
+- `name`: Name of the VPC. Combine with `region`.
+- `region`: Region of the VPC. Combine with `name`.
 
 ## Attributes Reference
 
-- `id` — UUID of the VPC.
-- `name` — Name of the VPC.
-- `region` — Region code.
-- `cidr` — Private address block of the VPC (RFC1918, e.g. `10.1.0.0/16`; `null` on legacy VPCs predating the field).
-- `status` — `active`, `deleting`, or `error`.
-- `tags` — Free-form tags.
-- `created_at` — RFC 3339 creation timestamp.
-- `dedicated_egress_ip` — `true` when the VPC has its own dedicated egress IP, `false` when it uses the shared egress of the platform (see [Dedicated egress IP](../resources/vpc.md#dedicated-egress-ip)).
-- `egress_ip` — Dedicated egress public IP of the VPC (`null` while `dedicated_egress_ip` is `false`).
-- `egress_ip_type` — **deprecated**, always `null` (the platform no longer reports the kind of the dedicated egress IP). Will be removed in the next major version.
-- `egress_ip_status` — `allocated`, `attaching`, `attached`, `detaching` or `error` (`null` without dedicated egress IP).
+- `id`: UUID of the VPC.
+- `name`: Name of the VPC.
+- `region`: Region code.
+- `cidr`: Private address block of the VPC (RFC1918, e.g. `10.1.0.0/16`; `null` on legacy VPCs predating the field).
+- `status`: `active`, `deleting`, or `error`.
+- `tags`: Free-form tags.
+- `created_at`: RFC 3339 creation timestamp.
+- `dedicated_egress_ip`: `true` when the VPC has its own dedicated egress IP, `false` when it uses the shared egress of the platform (see [Dedicated egress IP](../resources/vpc.md#dedicated-egress-ip)).
+- `egress_ip`: Dedicated egress public IP of the VPC (`null` while `dedicated_egress_ip` is `false`).
+- `egress_ip_type`: **deprecated**, always `null` (the platform no longer reports the kind of the dedicated egress IP). Will be removed in the next major version.
+- `egress_ip_status`: `allocated`, `attaching`, `attached`, `detaching` or `error` (`null` without dedicated egress IP).

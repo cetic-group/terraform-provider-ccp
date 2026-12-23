@@ -1,12 +1,12 @@
 ---
 page_title: "Provider: CETIC Cloud Platform"
 description: |-
-  The CETIC Cloud Platform (CCP) provider manages infrastructure on CETIC Cloud — containers, VMs, Kubernetes, databases, networking, and storage.
+  The CETIC Cloud Platform (CCP) provider manages infrastructure on CETIC Cloud: containers, VMs, Kubernetes, databases, networking, and storage.
 ---
 
 # CETIC Cloud Platform Provider
 
-The **CETIC Cloud Platform** (CCP) provider lets you manage infrastructure resources on [CETIC Cloud](https://console.cloud.cetic-group.com) — a sovereign cloud offering containers, virtual machines, Kubernetes as a Service, managed databases (PostgreSQL, Valkey, MariaDB, FerretDB), block and object storage, load balancers, and advanced VPC networking.
+The **CETIC Cloud Platform** (CCP) provider lets you manage infrastructure resources on [CETIC Cloud](https://console.cloud.cetic-group.com): a sovereign cloud offering containers, virtual machines, Kubernetes as a Service, managed databases (PostgreSQL, Valkey, MariaDB, FerretDB), block and object storage, load balancers, and advanced VPC networking.
 
 ## Quick start
 
@@ -39,7 +39,7 @@ resource "ccp_vpc" "main" {
 
 The provider authenticates using an API key. Generate one from the CETIC Cloud console at **Settings → API Keys**.
 
-Set the key via environment variable (recommended — never commit credentials to source control):
+Set the key via environment variable (recommended: never commit credentials to source control):
 
 ```shell
 export CCP_API_KEY="ccp_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"

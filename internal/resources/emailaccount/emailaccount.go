@@ -103,7 +103,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a mailbox on a hosted mail domain.\n\n" +
 			"~> **The domain must already be active.** A mailbox on a domain still waiting for its " +
-			"proof of ownership is refused — it would have nowhere to exist. Order the two with " +
+			"proof of ownership is refused: it would have nowhere to exist. Order the two with " +
 			"`depends_on` when the DNS records come from another provider.\n\n" +
 			"~> **`password` is write only.** The platform never returns it, so the value in your " +
 			"configuration is the only copy Terraform has. Changing it resets the mailbox password; " +
@@ -153,7 +153,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 			"quota_gb": schema.Int64Attribute{
 				MarkdownDescription: "Space reserved for the mailbox, in gigabytes (1 to 1024). " +
 					"Omit on creation to take the platform default. Changed in place, but " +
-					"**never below what the mailbox already holds** — the platform refuses that.\n\n" +
+					"**never below what the mailbox already holds**: the platform refuses that.\n\n" +
 					"~> A quota is changed, never un-set: removing the attribute keeps the space " +
 					"already reserved (and billed). Write the value you want instead.\n\n" +
 					"`quota_bytes` reports what was actually reserved, to the byte.",
@@ -199,7 +199,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 			// clear the field.
 			"comment": schema.StringAttribute{
 				MarkdownDescription: "Free-form note about the mailbox (max 255 characters). " +
-					"Removing the attribute keeps the current note — set it to `\"\"` to clear it.",
+					"Removing the attribute keeps the current note: set it to `\"\"` to clear it.",
 				Optional:      true,
 				Computed:      true,
 				Validators:    []validator.String{stringvalidator.LengthAtMost(255)},
@@ -207,7 +207,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 			},
 			"displayed_name": schema.StringAttribute{
 				MarkdownDescription: "Name shown as the sender, e.g. `Sales` (max 160 characters). " +
-					"Removing the attribute keeps the current name — set it to `\"\"` to clear it.",
+					"Removing the attribute keeps the current name: set it to `\"\"` to clear it.",
 				Optional:      true,
 				Computed:      true,
 				Validators:    []validator.String{stringvalidator.LengthAtMost(160)},
@@ -241,7 +241,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 				PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
 			},
 			"quota_bytes": schema.Int64Attribute{
-				MarkdownDescription: "Space actually reserved, in bytes — the billing basis. Never " +
+				MarkdownDescription: "Space actually reserved, in bytes: the billing basis. Never " +
 					"the space used.",
 				Computed: true,
 			},
@@ -256,7 +256,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 				Computed:            true,
 			},
 			"is_system_managed": schema.BoolAttribute{
-				MarkdownDescription: "Whether the platform owns this mailbox — the address that " +
+				MarkdownDescription: "Whether the platform owns this mailbox: the address that " +
 					"collects the domain's DMARC reports is one. Always `false` for mailboxes " +
 					"created here.",
 				Computed: true,
@@ -269,7 +269,7 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 			},
 			"send_as_pending": schema.BoolAttribute{
 				MarkdownDescription: "`true` when `send_as_any_address` is recorded but not yet " +
-					"applied by the mail server — sending under another address is still refused.",
+					"applied by the mail server: sending under another address is still refused.",
 				Computed: true,
 			},
 			"created_at": schema.StringAttribute{

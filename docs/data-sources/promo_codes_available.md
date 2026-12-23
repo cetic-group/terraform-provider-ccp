@@ -21,9 +21,9 @@ output "active_codes" {
 
 ## Attributes Reference
 
-- `codes` (List of Object) — Each code:
+- `codes` (List of Object): Each code:
   - `id`
-  - `code` — Uppercase (ex: `LAUNCH2026`).
+  - `code`: Uppercase (ex: `LAUNCH2026`).
   - `description`
-  - `discount_pct` — 1-100.
-  - `duration_months` — How many months the discount stays active for the tenant after apply.
+  - `discount_pct`: 1-100.
+  - `duration_months`: How many months the discount stays active for the tenant after apply.

@@ -1,4 +1,4 @@
-# `examples/monitor` — CCP Monitor, agentless metrics
+# `examples/monitor`: CCP Monitor, agentless metrics
 
 Routes the platform metrics of a VM, of a managed PostgreSQL database and of
 a bastion to a CCP Monitor workspace, and connects a managed Kubernetes

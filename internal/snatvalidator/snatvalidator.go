@@ -58,7 +58,7 @@ func CheckVnetSnat(ctx context.Context, c *client.Client, vnetID, reason string,
 				"The subnet %q (id %s) is isolated: `snat = false`, so nothing in it reaches "+
 					"the internet. %s\n\n"+
 					"Whatever the script downloads will simply not resolve, and the resource "+
-					"will finish starting without it — the failure shows up in its own boot "+
+					"will finish starting without it: the failure shows up in its own boot "+
 					"logs, not here. A script that only writes files, creates users or starts "+
 					"software already present in the image runs exactly as it would elsewhere, "+
 					"and this notice does not apply to it.\n\n"+

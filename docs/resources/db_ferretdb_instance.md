@@ -9,7 +9,7 @@ description: |-
 
 Manages a managed MongoDB-compatible instance powered by FerretDB v2 (Apache 2.0 license). FerretDB v2 translates the MongoDB wire protocol to SQL, storing data in a managed PostgreSQL cluster with the **DocumentDB extension**. Compatible with all standard MongoDB drivers, tools, and the MongoDB shell.
 
-~> **Note:** `replicas` is set at creation and immutable — `1` provisions a single FerretDB pod with a single PG backend (`tier = "dev"`), `3` provisions HA with topology spread on both layers (`tier = "prod"`). To migrate from dev to prod, create a new instance and restore data.
+~> **Note:** `replicas` is set at creation and immutable: `1` provisions a single FerretDB pod with a single PG backend (`tier = "dev"`), `3` provisions HA with topology spread on both layers (`tier = "prod"`). To migrate from dev to prod, create a new instance and restore data.
 
 ~> **Note:** Provisioning is asynchronous. The provider polls until the instance reaches `active` status. Provisioning sets up both the FerretDB layer and its backing PostgreSQL cluster.
 
@@ -25,7 +25,7 @@ resource "ccp_db_ferretdb_instance" "app_docs" {
   vnet_id        = ccp_vnet.data.id
   plan           = "medium"
   storage_gb     = 50
-  replicas       = 3 # HA — `tier` will be computed as "prod"
+  replicas       = 3 # HA: `tier` will be computed as "prod"
   engine_version = "2"
   tags           = ["database", "mongodb-compat", "env:prod"]
 }
@@ -64,7 +64,7 @@ In addition to all arguments above, the following attributes are exported:
 
 - `id` - UUID of the instance.
 - `status` - Current status. One of: `provisioning`, `active`, `error`.
-- `tier` - Derived from `replicas` — `dev` (1 replica) or `prod` (3 replicas, HA).
+- `tier` - Derived from `replicas`: `dev` (1 replica) or `prod` (3 replicas, HA).
 - `endpoint_vnet_ip` - Private IP within the VNet for MongoDB connections (routes to the FerretDB Service on port 27017, NOT the backing PG cluster).
 - `endpoint_port` - TCP port for MongoDB connections (always `27017`).
 - `admin_username` - Always `postgres` for FerretDB v2 (the PG superuser used for SCRAM-SHA-256 auth bridging).

@@ -9,7 +9,7 @@ description: |-
 
 Manages a machine API key for programmatic access to CETIC Cloud. API keys use the `ccp_live_` prefix and support fine-grained scoped permissions. They are suitable for CI/CD pipelines, Terraform configurations, automation scripts, and the `cetic` CLI.
 
-~> **Important:** The `token` attribute is returned **only at creation time** and cannot be retrieved afterwards. The full token value is written to the Terraform state — treat your state file as sensitive. Store the token in a secure location (e.g. a secrets manager or Terraform Cloud workspace variable). If the token is lost, destroy this resource and create a new key.
+~> **Important:** The `token` attribute is returned **only at creation time** and cannot be retrieved afterwards. The full token value is written to the Terraform state: treat your state file as sensitive. Store the token in a secure location (e.g. a secrets manager or Terraform Cloud workspace variable). If the token is lost, destroy this resource and create a new key.
 
 ~> **Note:** This resource cannot be imported because the token cannot be retrieved from the API after creation.
 
@@ -52,7 +52,7 @@ output "ci_api_key_token" {
 In addition to all arguments above, the following attributes are exported:
 
 - `id` - The UUID of the API key.
-- `token` - (Sensitive) The full API key token in `ccp_live_...` format. Available only at creation time. The Terraform state stores this value — keep your state backend secure.
+- `token` - (Sensitive) The full API key token in `ccp_live_...` format. Available only at creation time. The Terraform state stores this value: keep your state backend secure.
 - `access_key_prefix` - First 16 characters of the token for identification (e.g. `ccp_live_xxxxxxxx`). Safe to log or display.
 - `expires_at` - Expiry timestamp (RFC3339) if `expires_in_days` was set, otherwise empty.
 - `last_used_at` - Timestamp (RFC3339) of the most recent API request authenticated with this key.

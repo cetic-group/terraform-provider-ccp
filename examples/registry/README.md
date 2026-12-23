@@ -1,4 +1,4 @@
-# `examples/registry` — CETIC Container Registry end-to-end
+# `examples/registry`: CETIC Container Registry end-to-end
 
 Provisions a complete CCR (CETIC Container Registry) stack:
 
@@ -6,8 +6,8 @@ Provisions a complete CCR (CETIC Container Registry) stack:
 - A `ccp_public_ip` attached to the registry (`exposure = "public"`).
 - A `ccp_registry` with weekly GC scheduled Sunday 03:00 UTC.
 - Two `ccp_registry_user` accounts:
-  - `alice` — human admin, full access via the `*:*` ACL.
-  - `ci-pull` — pipeline account scoped to `myapp/*` with `pull`+`push`.
+  - `alice`: human admin, full access via the `*:*` ACL.
+  - `ci-pull`: pipeline account scoped to `myapp/*` with `pull`+`push`.
 - Two `ccp_registry_acl` rules wiring users to repository patterns.
 - A `ccp_registry_cleanup_schedule` keeping the 5 most recent pre-release
   tags of each `myapp/*` repository, every night at 03:00 UTC.
@@ -56,7 +56,7 @@ resource "ccp_registry" "main" {
 }
 ```
 
-In CCKS, the cluster-agent injects pull credentials transparently — no
+In CCKS, the cluster-agent injects pull credentials transparently: no
 `imagePullSecret` configuration needed for in-cluster workloads.
 
 ## Cleanup

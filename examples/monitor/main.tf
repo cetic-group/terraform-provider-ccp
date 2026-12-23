@@ -1,4 +1,4 @@
-# CCP Monitor — route the platform metrics of a VM, of a managed PostgreSQL
+# CCP Monitor: route the platform metrics of a VM, of a managed PostgreSQL
 # database and of a bastion to an observability workspace, without any agent.
 #
 #   - a ccp_monitor_workspace in the region of the resources,
@@ -23,7 +23,7 @@ provider "ccp" {} # reads CCP_API_KEY
 variable "region" {
   type        = string
   default     = "RNN"
-  description = "Region of the workspace — the one of the VM and the database."
+  description = "Region of the workspace: the one of the VM and the database."
 }
 
 variable "vm_id" {

@@ -7,7 +7,7 @@ description: |-
 
 # ccp_bastion (Resource)
 
-Manages a **bastion** — a managed secure SSH access appliance that fronts the private instances of one or more VPCs. Instead of exposing every instance to the public internet, operators reach their otherwise-unreachable private hosts (containers, VMs, …) through a single, audited entry point. The bastion exposes one public SSH endpoint (`endpoint_host:endpoint_port`); connections are routed to the private instances of the bastion's VPCs.
+Manages a **bastion**: a managed secure SSH access appliance that fronts the private instances of one or more VPCs. Instead of exposing every instance to the public internet, operators reach their otherwise-unreachable private hosts (containers, VMs, …) through a single, audited entry point. The bastion exposes one public SSH endpoint (`endpoint_host:endpoint_port`); connections are routed to the private instances of the bastion's VPCs.
 
 ~> **Note:** Every settable attribute (`name`, `region`, `plan`, `vpc_id`, `vpc_ids`, `public_ip_id`, `tags`) is immutable after creation. To change any of them, create a new `ccp_bastion` resource and delete the old one. The CETIC Cloud API has no update endpoint for bastions.
 
@@ -83,7 +83,7 @@ output "bastion_ssh" {
 ### Optional
 
 - `plan` - (Optional, Computed, Forces new resource) Sizing plan: `small`, `medium`, or `large`. Defaults to `small`.
-- `vpc_ids` - (Optional, Computed, Forces new resource) UUIDs of all the VPCs the bastion fronts (1–5). The primary `vpc_id` is always included — list it explicitly to control ordering, or add only the extra VPCs. If omitted, the bastion covers just `vpc_id`.
+- `vpc_ids` - (Optional, Computed, Forces new resource) UUIDs of all the VPCs the bastion fronts (1–5). The primary `vpc_id` is always included: list it explicitly to control ordering, or add only the extra VPCs. If omitted, the bastion covers just `vpc_id`.
 - `public_ip_id` - (Optional, Computed, Forces new resource) UUID of a reserved public IP to attach to the bastion endpoint. If omitted, the platform allocates one.
 - `tags` - (Optional, Computed, Forces new resource) Free-form labels attached to the bastion.
 

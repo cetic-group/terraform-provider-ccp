@@ -51,7 +51,7 @@ func (d *mysqlDS) Metadata(_ context.Context, req datasource.MetadataRequest, re
 
 func (d *mysqlDS) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Look up a MariaDB/MySQL database instance by `id` or `name`. Credentials are NOT surfaced — use `ccp_db_mysql_credentials`.",
+		MarkdownDescription: "Look up a MariaDB/MySQL database instance by `id` or `name`. Credentials are NOT surfaced: use `ccp_db_mysql_credentials`.",
 		Attributes: map[string]schema.Attribute{
 			"id":                schema.StringAttribute{Optional: true, Computed: true},
 			"name":              schema.StringAttribute{Optional: true, Computed: true},

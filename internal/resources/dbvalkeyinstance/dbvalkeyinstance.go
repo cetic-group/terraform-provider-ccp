@@ -57,7 +57,7 @@ func (r *dbvalkeyResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "CETIC Cloud managed Valkey instance (DBaaS, Phase 5). Backed by the " +
 			"Bitnami Valkey chart in the tenant's K8s cluster. Provisioning is async (~5-10 min). All " +
-			"attributes force replacement — to scale, recreate the instance.",
+			"attributes force replacement: to scale, recreate the instance.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:      true,
@@ -88,7 +88,7 @@ func (r *dbvalkeyResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Required: true,
 			},
 			"replicas": schema.Int64Attribute{
-				MarkdownDescription: "1 (dev / standalone) ou 3 (prod / HA replication). Forces replacement.",
+				MarkdownDescription: "1 (dev / standalone) or 3 (prod / HA replication). Forces replacement.",
 				Optional:            true,
 				Computed:            true,
 			},

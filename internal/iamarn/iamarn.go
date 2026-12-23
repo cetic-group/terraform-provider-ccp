@@ -101,7 +101,7 @@ func ParseArn(arn string) (ArnParts, error) {
 
 	parts := strings.SplitN(arn, ":", 6)
 	if len(parts) < 6 {
-		return ArnParts{}, fmt.Errorf("%w: format invalid — expected 6 `:`-separated segments (got %q)", ErrInvalidArn, arn)
+		return ArnParts{}, fmt.Errorf("%w: format invalid: expected 6 `:`-separated segments (got %q)", ErrInvalidArn, arn)
 	}
 
 	prefix, ns, service, region, tenantID, resourcePath := parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]

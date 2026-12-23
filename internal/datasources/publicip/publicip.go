@@ -44,7 +44,7 @@ func (d *pipDataSource) Metadata(_ context.Context, req datasource.MetadataReque
 func (d *pipDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Look up a Public IP by `id`, `ip_address`, or `label`. Provide exactly one. " +
-			"Labels are not guaranteed unique — if more than one Public IP carries the same `label`, " +
+			"Labels are not guaranteed unique: if more than one Public IP carries the same `label`, " +
 			"the lookup fails with an explicit error and you must disambiguate with `id` or `ip_address`.",
 		Attributes: map[string]schema.Attribute{
 			"id":         schema.StringAttribute{Optional: true, Computed: true},
@@ -154,7 +154,7 @@ func selectPublicIP(list []client.PublicIP, id, addr, label string, hasID, hasAd
 		case 1:
 			return match, "", ""
 		default:
-			return nil, "Ambiguous lookup", fmt.Sprintf("Multiple public IPs match label %q — labels are not unique; use `id` or `ip_address` instead.", label)
+			return nil, "Ambiguous lookup", fmt.Sprintf("Multiple public IPs match label %q: labels are not unique; use `id` or `ip_address` instead.", label)
 		}
 	}
 

@@ -89,7 +89,7 @@ func (r *registryUserResource) Schema(_ context.Context, _ resource.SchemaReques
 				PlanModifiers: []planmodifier.Bool{},
 			},
 			"password": schema.StringAttribute{
-				MarkdownDescription: "Generated password — returned **only at creation**. Stored in the " +
+				MarkdownDescription: "Generated password: returned **only at creation**. Stored in the " +
 					"Terraform state. To rotate, taint the resource.",
 				Computed:      true,
 				Sensitive:     true,

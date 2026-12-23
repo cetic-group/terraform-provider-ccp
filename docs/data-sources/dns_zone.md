@@ -7,7 +7,7 @@ description: |-
 
 # ccp_dns_zone (Data Source)
 
-Look up a private DNS zone by `id` **or** by `name` — exactly one of the two. Zone names are unique
+Look up a private DNS zone by `id` **or** by `name`: exactly one of the two. Zone names are unique
 within your organisation.
 
 The usual reason to reach for it is `resolver_endpoints`: the address to hand to a machine as its
@@ -52,5 +52,5 @@ output "office_name_server" {
 - `ns_hostname` - Name of the server published at the apex of the zone.
 - `applies_to_new_guests_only` - Machines receive the name server when they are created; existing
   ones keep theirs.
-- `ownership_challenge` - `record_name`, `record_type`, `record_value` — the record to publish in the
+- `ownership_challenge` - `record_name`, `record_type`, `record_value`: the record to publish in the
   public DNS of the domain. Null on an internal suffix and once the proof is accepted.

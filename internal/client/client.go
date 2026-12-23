@@ -74,7 +74,7 @@ func (e *APIError) Error() string {
 	if e.Detail == "" {
 		return fmt.Sprintf("%s %s: HTTP %d", e.Method, e.Path, e.StatusCode)
 	}
-	return fmt.Sprintf("%s %s: HTTP %d — %s", e.Method, e.Path, e.StatusCode, e.Detail)
+	return fmt.Sprintf("%s %s: HTTP %d: %s", e.Method, e.Path, e.StatusCode, e.Detail)
 }
 
 // IsNotFound reports whether err is an APIError with status 404.
@@ -1515,7 +1515,7 @@ func (c *Client) GetOrgMember(ctx context.Context, id string) (*OrgMember, error
 			return &list[i], nil
 		}
 	}
-	return nil, &APIError{StatusCode: http.StatusNotFound, Detail: "membre introuvable",
+	return nil, &APIError{StatusCode: http.StatusNotFound, Detail: "member not found",
 		Method: http.MethodGet, Path: "/v1/members"}
 }
 
@@ -1531,7 +1531,7 @@ func (c *Client) CreateOrgMember(ctx context.Context, req OrgMemberCreateRequest
 		return nil, err
 	}
 	if len(out.Memberships) == 0 {
-		return nil, fmt.Errorf("invitation de %s : réponse sans membership", req.Email)
+		return nil, fmt.Errorf("invitation of %s: response without a membership", req.Email)
 	}
 	return &out.Memberships[0], nil
 }
@@ -1663,7 +1663,7 @@ func (c *Client) GetQuotaRequest(ctx context.Context, id string) (*QuotaRequest,
 			return &list[i], nil
 		}
 	}
-	return nil, &APIError{StatusCode: http.StatusNotFound, Detail: "demande de quota introuvable",
+	return nil, &APIError{StatusCode: http.StatusNotFound, Detail: "quota request not found",
 		Method: http.MethodGet, Path: "/v1/quotas/requests"}
 }
 

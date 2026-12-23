@@ -40,27 +40,27 @@ output "monthly_eur" {
 
 ## Argument Reference
 
-- `resource_type` (Optional) — Filter on resource type (ex: `container`, `vm`, `block_volume`, `db_instance`, `k8s_cluster_hcp`, `k8s_node`, `registry`, `appgw`, `appgw_cache`, `public_ip`, `load_balancer`, `vnet_peering`, `object_storage`, `snapshot`, `template`).
-- `plan` (Optional) — Filter on plan (ex: `nano`, `small`, `prod:medium`). Combined with `resource_type`.
-- `replica_count` (Optional) — Filter on `1` or `2` instances for AppGW, LB or the AppGW cache option.
+- `resource_type` (Optional): Filter on resource type (ex: `container`, `vm`, `block_volume`, `db_instance`, `k8s_cluster_hcp`, `k8s_node`, `registry`, `appgw`, `appgw_cache`, `public_ip`, `load_balancer`, `vnet_peering`, `object_storage`, `snapshot`, `template`).
+- `plan` (Optional): Filter on plan (ex: `nano`, `small`, `prod:medium`). Combined with `resource_type`.
+- `replica_count` (Optional): Filter on `1` or `2` instances for AppGW, LB or the AppGW cache option.
 
 ## Attributes Reference
 
-- `items` (List of Object) — Active pricing rows matching the filter. Each item:
-  - `id` — UUID of the pricing row.
+- `items` (List of Object): Active pricing rows matching the filter. Each item:
+  - `id`: UUID of the pricing row.
   - `resource_type`
-  - `plan` — Plan key or null for flat-priced resources.
-  - `replica_count` — Number of instances for this tariff, or `null` when not applicable or absent from an older platform.
-  - `hourly_price_cents` — Price in cents per billing unit, including fractional cents. See `billing_dimension` for the unit.
-  - `monthly_price_eur` — Monthly estimate returned by the platform; `null` for pricing per consumed unit.
-  - `yearly_price_eur` — Yearly estimate returned by the platform; `null` for pricing per consumed unit.
-  - `currency` — Usually `eur`.
+  - `plan`: Plan key or null for flat-priced resources.
+  - `replica_count`: Number of instances for this tariff, or `null` when not applicable or absent from an older platform.
+  - `hourly_price_cents`: Price in cents per billing unit, including fractional cents. See `billing_dimension` for the unit.
+  - `monthly_price_eur`: Monthly estimate returned by the platform; `null` for pricing per consumed unit.
+  - `yearly_price_eur`: Yearly estimate returned by the platform; `null` for pricing per consumed unit.
+  - `currency`, Usually `eur`.
   - `description`
-  - `is_free` — True if marked free (collector skips billing).
-  - `billing_dimension` — `flat_hourly` / `per_gb_hourly` / `per_gb_egress` / `per_million_requests`.
-  - `stopped_disk_price_cents_per_gb_hour` — When set, stopped instances of this type are billed at this rate per GB of disk per hour.
-  - `monthly_commit_discount_pct` — Discount applied when a monthly commit is active.
-  - `yearly_commit_discount_pct` — Discount applied when a yearly commit is active.
+  - `is_free`: True if marked free (collector skips billing).
+  - `billing_dimension`: `flat_hourly` / `per_gb_hourly` / `per_gb_egress` / `per_million_requests`.
+  - `stopped_disk_price_cents_per_gb_hour`, When set, stopped instances of this type are billed at this rate per GB of disk per hour.
+  - `monthly_commit_discount_pct`: Discount applied when a monthly commit is active.
+  - `yearly_commit_discount_pct`: Discount applied when a yearly commit is active.
 
 A `null` periodic estimate is unavailable; it does not mean the resource is
 free. Explicit zero amounts remain zero. Guard nullable estimates in HCL

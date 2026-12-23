@@ -1,4 +1,4 @@
-# Private DNS — a zone answered only inside your own private network.
+# Private DNS: a zone answered only inside your own private network.
 #
 # The machines of the network receive its name server automatically, AT THEIR
 # CREATION. Declaring the zone before the machines is therefore the order that
@@ -44,7 +44,7 @@ resource "ccp_vnet" "workshop" {
 
 # The zone belongs to the PRIVATE NETWORK, not to one of its subnets: the name
 # server places one address in each subnet and answers the same zones on all of
-# them. Every zone of this network shares that server — and therefore its tier.
+# them. Every zone of this network shares that server, and therefore its tier.
 resource "ccp_dns_zone" "corp" {
   name        = "corp.internal"
   vpc_id      = ccp_vpc.corp.id

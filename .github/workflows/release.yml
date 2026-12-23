@@ -22,7 +22,7 @@ jobs:
         run: |
           git fetch --no-tags origin main
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::$GITHUB_REF_NAME ($GITHUB_SHA) n'est pas sur main — release refusée."
+            echo "::error::$GITHUB_REF_NAME ($GITHUB_SHA) is not on main: release refused."
             exit 1
           fi
 

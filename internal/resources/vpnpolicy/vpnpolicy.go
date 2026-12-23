@@ -97,7 +97,7 @@ func (r *vpnPolicyResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 			},
 			"gateway_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of the `ccp_vpn_gateway` this policy governs. " +
-					"Immutable — changing forces replacement.",
+					"Immutable: changing forces replacement.",
 				Required: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -152,7 +152,7 @@ func (r *vpnPolicyResource) Configure(_ context.Context, req resource.ConfigureR
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}

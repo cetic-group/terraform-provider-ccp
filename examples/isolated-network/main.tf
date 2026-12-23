@@ -2,8 +2,8 @@
 #
 # `snat = false` is the one setting that makes a subnet isolated: no outbound
 # internet access, and NO PUBLIC ADDRESS can be attached to anything in it. A
-# cluster runs there all the same — its node images are preloaded and name
-# resolution is served from inside the network — so it is reached over a private
+# cluster runs there all the same: its node images are preloaded and name
+# resolution is served from inside the network, so it is reached over a private
 # path instead.
 
 terraform {
@@ -68,6 +68,6 @@ output "isolated" {
 }
 
 output "apiserver_endpoint" {
-  description = "Private endpoint of the apiserver — reachable from inside the network."
+  description = "Private endpoint of the apiserver: reachable from inside the network."
   value       = ccp_k8s_cluster.airgap.apiserver_internal_ip
 }

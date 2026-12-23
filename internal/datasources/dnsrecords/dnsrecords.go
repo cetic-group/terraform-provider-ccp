@@ -43,7 +43,7 @@ func (d *dnsRecordsDataSource) Metadata(_ context.Context, _ datasource.Metadata
 func (d *dnsRecordsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Every record of a private DNS zone. Records maintained by the " +
-			"platform are listed too, flagged with `is_system_managed` — they are read only.",
+			"platform are listed too, flagged with `is_system_managed`: they are read only.",
 		Attributes: map[string]schema.Attribute{
 			"zone_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of the zone (`ccp_dns_zone.id`).",

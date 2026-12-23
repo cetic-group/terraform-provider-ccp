@@ -118,7 +118,7 @@ func (r *listenerResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"acme_dns_credentials": schema.MapAttribute{
-				MarkdownDescription: "DNS provider credentials for the `dns01` challenge (write-only — never " +
+				MarkdownDescription: "DNS provider credentials for the `dns01` challenge (write-only: never " +
 					"returned by the API). The expected keys depend on the provider (see " +
 					"`ccp_acme_dns_providers`). Required when `acme_challenge = \"dns01\"`. **Immutable**.",
 				Optional:    true,
@@ -158,7 +158,7 @@ func (r *listenerResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 			},
 			"tls_private_key_pem": schema.StringAttribute{
 				MarkdownDescription: "With `acme_challenge = \"custom\"`: the certificate's private key, " +
-					"PEM-encoded and **not** protected by a passphrase. Write-only — never returned by the " +
+					"PEM-encoded and **not** protected by a passphrase. Write-only: never returned by the " +
 					"API; the value you provide is kept in state.",
 				Optional:  true,
 				Sensitive: true,

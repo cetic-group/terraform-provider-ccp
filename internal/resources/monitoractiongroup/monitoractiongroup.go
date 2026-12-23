@@ -94,7 +94,7 @@ func (r *actionGroupResource) Metadata(_ context.Context, _ resource.MetadataReq
 func (r *actionGroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a CCP Monitor **action group**: the receivers notified when an alert " +
-			"rule of the same workspace fires or resolves — CCP e-mail to any address, " +
+			"rule of the same workspace fires or resolves: CCP e-mail to any address, " +
 			"signed webhook, Slack or Microsoft Teams. Up to 20 groups per workspace, 10 receivers per group.\n\n" +
 			"~> **Receiver URLs are write-only.** The platform stores them encrypted and only returns " +
 			"`url_hint`. The configured URL is kept in state (sensitive); drift is detected only when " +
@@ -109,7 +109,7 @@ func (r *actionGroupResource) Schema(_ context.Context, _ resource.SchemaRequest
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"workspace_id": schema.StringAttribute{
-				MarkdownDescription: "UUID of the CCP Monitor workspace. **Immutable** — changing forces replacement.",
+				MarkdownDescription: "UUID of the CCP Monitor workspace. **Immutable**: changing forces replacement.",
 				Required:            true,
 				Validators:          []validator.String{stringvalidator.LengthAtLeast(1)},
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
@@ -196,7 +196,7 @@ func (r *actionGroupResource) Configure(_ context.Context, req resource.Configur
 	c, ok := req.ProviderData.(*client.Client)
 	if !ok {
 		resp.Diagnostics.AddError("Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData))
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData))
 		return
 	}
 	r.client = c

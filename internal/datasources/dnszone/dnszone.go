@@ -67,7 +67,7 @@ func (d *dnsZoneDataSource) Metadata(_ context.Context, _ datasource.MetadataReq
 
 func (d *dnsZoneDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Look up a private DNS zone by `id` **or** by `name` — exactly one of " +
+		MarkdownDescription: "Look up a private DNS zone by `id` **or** by `name`: exactly one of " +
 			"the two. Zone names are unique within your organisation.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -92,7 +92,7 @@ func (d *dnsZoneDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 			"record_sets_count": schema.Int64Attribute{Computed: true, MarkdownDescription: "Number of records you declared; the apex record the platform maintains is not counted."},
 			"created_at":        schema.StringAttribute{Computed: true, MarkdownDescription: "RFC 3339 creation timestamp."},
 			"resolver_addresses": schema.ListAttribute{
-				MarkdownDescription: "Addresses to use as name server from this network — one per " +
+				MarkdownDescription: "Addresses to use as name server from this network: one per " +
 					"subnet served. From a machine, use the address of ITS OWN subnet.",
 				Computed:    true,
 				ElementType: types.StringType,

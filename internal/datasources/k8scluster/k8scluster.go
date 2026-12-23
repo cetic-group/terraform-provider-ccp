@@ -123,7 +123,7 @@ func (d *k8sClusterDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 				Computed:            true,
 			},
 			"tier": schema.StringAttribute{
-				MarkdownDescription: "**Deprecated** — use `plan`. `dev` for the `starter` plan, `prod` for a paid plan.",
+				MarkdownDescription: "**Deprecated**: use `plan`. `dev` for the `starter` plan, `prod` for a paid plan.",
 				DeprecationMessage:  "Use `plan` instead.",
 				Computed:            true,
 			},
@@ -140,7 +140,7 @@ func (d *k8sClusterDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 				Computed:            true,
 			},
 			"proxy_vip_vnet": schema.StringAttribute{
-				MarkdownDescription: "Floating private address shared by the two apiserver frontends (paid plans only) — the address the kubeconfig points at in HA mode.",
+				MarkdownDescription: "Floating private address shared by the two apiserver frontends (paid plans only): the address the kubeconfig points at in HA mode.",
 				Computed:            true,
 			},
 			"patch_disponible": schema.SingleNestedAttribute{
@@ -226,7 +226,7 @@ func (d *k8sClusterDataSource) Read(ctx context.Context, req datasource.ReadRequ
 	switch {
 	case hasID && (hasName || hasRegion):
 		resp.Diagnostics.AddError("Conflicting lookup arguments",
-			"Provide either `id`, or both `name` and `region` — not both.")
+			"Provide either `id`, or both `name` and `region`, not both.")
 		return
 	case !hasID && !(hasName && hasRegion):
 		resp.Diagnostics.AddError("Missing lookup arguments",

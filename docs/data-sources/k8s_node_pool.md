@@ -27,18 +27,18 @@ data "ccp_k8s_node_pool" "workers" {
 
 ### Required
 
-- `cluster_id` — UUID of the parent K8s cluster.
+- `cluster_id`: UUID of the parent K8s cluster.
 
 ### Optional (exactly one)
 
-- `id` — UUID of the pool.
-- `name` — Name of the pool within the cluster.
+- `id`: UUID of the pool.
+- `name`: Name of the pool within the cluster.
 
 ## Attributes Reference
 
 - `id`, `cluster_id`, `name`, `plan`, `replicas`
-- `labels` — Map of Kubernetes node labels.
-- `taints` — List of `{key, value, effect}` taint objects.
+- `labels`: Map of Kubernetes node labels.
+- `taints`: List of `{key, value, effect}` taint objects.
 - `min_size`, `max_size` (nullable, set when autoscaling is enabled)
 - `machine_deployment_name` (nullable)
 - `status`, `error_message` (nullable)

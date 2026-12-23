@@ -7,25 +7,25 @@ description: |-
 
 # ccp_vpn_peer (Resource)
 
-Manages a **VPN peer** — a registered WireGuard client of a [`ccp_vpn_gateway`](vpn_gateway.md). Two enrollment models are supported, selected by whether you supply `public_key`:
+Manages a **VPN peer**: a registered WireGuard client of a [`ccp_vpn_gateway`](vpn_gateway.md). Two enrollment models are supported, selected by whether you supply `public_key`:
 
-- **Model A — bring-your-own-key.** You generate a WireGuard keypair yourself and pass the public key via `public_key`. The platform never sees a private key, so the returned `config` is a skeleton with no `PrivateKey` line. `store_private_key` / `one_time` have no effect.
-- **Model B — server-generated.** You omit `public_key`. The platform generates a keypair and (when `store_private_key` is `true`, the default) returns a ready-to-use `config` containing the **private key**. Set `one_time = true` to make the config retrievable only once.
+- **Model A: bring-your-own-key.** You generate a WireGuard keypair yourself and pass the public key via `public_key`. The platform never sees a private key, so the returned `config` is a skeleton with no `PrivateKey` line. `store_private_key` / `one_time` have no effect.
+- **Model B: server-generated.** You omit `public_key`. The platform generates a keypair and (when `store_private_key` is `true`, the default) returns a ready-to-use `config` containing the **private key**. Set `one_time = true` to make the config retrievable only once.
 
 A peer is also one of two **types**, selected by `peer_type`:
 
-- **`client`** (default) — a roaming WireGuard client (laptop, phone, …) that dials in and is assigned a single tunnel IP.
-- **`site`** — a remote router/gateway terminating a **site-to-site** tunnel. You list the remote subnets via `site_cidrs`, and the returned `config` is the WireGuard configuration to load onto that remote router.
+- **`client`** (default): a roaming WireGuard client (laptop, phone, …) that dials in and is assigned a single tunnel IP.
+- **`site`**: a remote router/gateway terminating a **site-to-site** tunnel. You list the remote subnets via `site_cidrs`, and the returned `config` is the WireGuard configuration to load onto that remote router.
 
 ~> **Note:** `gateway_id`, `name`, `peer_type`, and `site_cidrs` are immutable after creation. Changing any of them, or any Model-B knob, forces replacement. The CETIC Cloud API has no peer-update endpoint.
 
-~> **Note (site-to-site):** A `site` peer **requires** `site_cidrs` — the platform rejects a `site` peer without it (HTTP 409). For `client` peers, leave `site_cidrs` unset.
+~> **Note (site-to-site):** A `site` peer **requires** `site_cidrs`: the platform rejects a `site` peer without it (HTTP 409). For `client` peers, leave `site_cidrs` unset.
 
 ~> **Note (sensitive):** In Model B the `config` attribute embeds the peer's private key and is marked **sensitive**. It is returned **only at create time**; the API never re-exposes it on read, so the provider preserves it in state. After `terraform import` the `config` cannot be recovered.
 
 ## Example Usage
 
-### Model B — let the platform generate the keypair
+### Model B: let the platform generate the keypair
 
 ```hcl
 resource "ccp_vpn_peer" "laptop" {
@@ -36,14 +36,14 @@ resource "ccp_vpn_peer" "laptop" {
   one_time          = false
 }
 
-# The full client config (contains the private key) — handle as a secret.
+# The full client config (contains the private key): handle as a secret.
 output "laptop_wireguard_config" {
   value     = ccp_vpn_peer.laptop.config
   sensitive = true
 }
 ```
 
-### Model A — bring your own key
+### Model A: bring your own key
 
 ```hcl
 resource "ccp_vpn_peer" "router" {
@@ -53,7 +53,7 @@ resource "ccp_vpn_peer" "router" {
 }
 ```
 
-### Site-to-site — connect a remote network
+### Site-to-site: connect a remote network
 
 ```hcl
 resource "ccp_vpn_peer" "branch_site" {
@@ -68,7 +68,7 @@ resource "ccp_vpn_peer" "branch_site" {
   # (Model B); the returned `config` is loaded onto the remote router.
 }
 
-# The WireGuard config for the remote router — handle as a secret.
+# The WireGuard config for the remote router: handle as a secret.
 output "branch_router_config" {
   value     = ccp_vpn_peer.branch_site.config
   sensitive = true

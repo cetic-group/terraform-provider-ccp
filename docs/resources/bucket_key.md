@@ -17,7 +17,7 @@ before that date.
 
 ~> **The secret is returned once, at creation.** The platform does expose a
 reveal endpoint, but it is **single-use**: it marks the key as revealed and
-every later call returns `410 Gone`. This provider therefore never calls it —
+every later call returns `410 Gone`. This provider therefore never calls it:
 not on refresh, not on import. Keep the value in your state (or copy it into a
 secret store at creation); if it is lost, revoke the key and create another.
 
@@ -40,7 +40,7 @@ output "s3_endpoint" {
   value = ccp_bucket_key.backup_writer.endpoint_url
 }
 
-# The name S3 expects — not the displayed one.
+# The name S3 expects, not the displayed one.
 output "s3_bucket" {
   value = ccp_bucket_key.backup_writer.s3_bucket_name
 }
@@ -50,15 +50,15 @@ output "s3_bucket" {
 
 - `bucket_id` - (Required, Forces new resource) UUID of the bucket the key is scoped to.
 - `label` - (Required, Forces new resource) Human-readable label, 1–100 characters. The API has no rename route, so changing it replaces the key.
-- `access_level` - (Optional) `read`, `write`, `readwrite` (default) or `full`. Changed **in place** — the platform exposes a PATCH for this field alone, so tightening or widening a key does not rotate its secret.
-- `expires_in_days` - (Optional, Forces new resource) Lifetime in days, 1–3650. Omit for a key that never expires. The API accepts it only at creation and never echoes it back — read `expires_at` for the resulting date.
+- `access_level` - (Optional) `read`, `write`, `readwrite` (default) or `full`. Changed **in place**: the platform exposes a PATCH for this field alone, so tightening or widening a key does not rotate its secret.
+- `expires_in_days` - (Optional, Forces new resource) Lifetime in days, 1–3650. Omit for a key that never expires. The API accepts it only at creation and never echoes it back: read `expires_at` for the resulting date.
 
 ## Attributes Reference
 
 - `id` - UUID of the key.
 - `region` - Region of the bucket.
 - `access_key` - S3 access key. **Sensitive.**
-- `secret_key` - S3 secret key. **Sensitive**, and only ever populated by the creation that produced it — see the note above.
+- `secret_key` - S3 secret key. **Sensitive**, and only ever populated by the creation that produced it: see the note above.
 - `endpoint_url` - S3 endpoint for the region.
 - `s3_bucket_name` - Bucket name **as S3 sees it**. It differs from the displayed name, and it is the one external tools expect (Terraform S3 backend, `aws` CLI, `boto3`).
 - `access_key_prefix` - First characters of the access key, safe to display.

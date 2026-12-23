@@ -2,7 +2,7 @@
 page_title: "ccp_service_account Resource - ccp"
 subcategory: "Identity"
 description: |-
-  Manages a CETIC Cloud service account — a token-based machine identity that derives permissions from IAM role assignments.
+  Manages a CETIC Cloud service account: a token-based machine identity that derives permissions from IAM role assignments.
 ---
 
 # ccp_service_account (Resource)
@@ -10,7 +10,7 @@ description: |-
 Manages a CETIC Cloud service account. Service accounts are machine
 identities that authenticate via a Bearer token with the `ccp_sa_` prefix
 (distinct from API keys' `ccp_live_` prefix). Unlike API keys, service
-accounts have **no static `scope`** — their permissions come entirely from
+accounts have **no static `scope`**: their permissions come entirely from
 IAM role assignments (`ccp_iam_role_assignment` with
 `principal_type = "service_account"`).
 
@@ -21,7 +21,7 @@ state backend as a secret store.
 ~> **To rotate the token, taint the resource.** The destroy + create cycle
 issues a fresh token. The API exposes an inline rotation endpoint
 (`POST /v1/service-accounts/{id}/rotate`), but Terraform's declarative
-model maps poorly to it — taint or `terraform apply -replace` are the
+model maps poorly to it: taint or `terraform apply -replace` are the
 idiomatic answers.
 
 ~> **`name` / `description` are mutable in place.** Terraform issues a
@@ -99,5 +99,5 @@ Service accounts are imported using their UUID:
 terraform import ccp_service_account.ci <service_account_id>
 ```
 
-~> **Note:** After import, `token` is `null` in state — the API does not
+~> **Note:** After import, `token` is `null` in state: the API does not
 re-emit it. Taint the resource to issue a fresh token.

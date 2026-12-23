@@ -67,7 +67,7 @@ func (r *serviceAccountResource) Metadata(_ context.Context, req resource.Metada
 
 func (r *serviceAccountResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a CETIC Cloud service account — a machine identity that authenticates " +
+		MarkdownDescription: "Manages a CETIC Cloud service account: a machine identity that authenticates " +
 			"with a `ccp_sa_*` token and derives permissions exclusively from IAM role assignments " +
 			"(`ccp_iam_role_assignment` with `principal_type = \"service_account\"`).\n\n" +
 			"~> **`token` is returned only at creation** and never re-emitted by the API. It is written " +
@@ -113,7 +113,7 @@ func (r *serviceAccountResource) Schema(_ context.Context, _ resource.SchemaRequ
 			},
 			"token": schema.StringAttribute{
 				MarkdownDescription: "Full service account token (`ccp_sa_<43 chars>`). Returned **only at " +
-					"creation**, never re-emitted by the API. Persisted in the Terraform state — keep " +
+					"creation**, never re-emitted by the API. Persisted in the Terraform state: keep " +
 					"your state backend secure.",
 				Computed:      true,
 				Sensitive:     true,
@@ -131,7 +131,7 @@ func (r *serviceAccountResource) Schema(_ context.Context, _ resource.SchemaRequ
 			},
 			"rotated_at": schema.StringAttribute{
 				MarkdownDescription: "RFC 3339 timestamp of the last token rotation (server-side). Always null " +
-					"for SAs managed via Terraform — rotation through this resource happens via taint, " +
+					"for SAs managed via Terraform: rotation through this resource happens via taint, " +
 					"which destroys and re-creates the SA from scratch.",
 				Computed: true,
 			},

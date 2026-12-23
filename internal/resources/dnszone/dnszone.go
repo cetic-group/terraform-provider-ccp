@@ -111,14 +111,14 @@ func (r *dnsZoneResource) Metadata(_ context.Context, _ resource.MetadataRequest
 func (r *dnsZoneResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a private DNS zone. The zone is answered **only inside the " +
-			"private network you attach it to** — it is never published to the internet — and the " +
+			"private network you attach it to** (it is never published to the internet) and the " +
 			"machines of that network receive its name server automatically.\n\n" +
 			"~> **The service level is a property of the network, not of the zone.** All zones of the " +
 			"same `vpc_id` are answered by the same name server. Declaring a second zone in that " +
 			"network with a different `tier` is rejected; the error names the level already in place.\n\n" +
 			"~> **Machines already running keep the name server they were given at creation.** " +
 			"Turning private DNS on in a populated network does not make the zone visible from the " +
-			"existing machines — recreate them, or create the zone before the machines.\n\n" +
+			"existing machines: recreate them, or create the zone before the machines.\n\n" +
 			"Every argument forces replacement: a zone's name and the network it serves are its identity.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -130,7 +130,7 @@ func (r *dnsZoneResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				MarkdownDescription: "Zone name, e.g. `corp.internal`. Internal suffixes " +
 					"(`.internal`, `.lan`, `.home.arpa`, a single label such as `corp`…) are the main " +
 					"use of the product and are accepted as-is. A **public** domain name " +
-					"(`example.com`) additionally requires a proof of ownership — see " +
+					"(`example.com`) additionally requires a proof of ownership: see " +
 					"`wait_for_verification`. Normalised to lower case by the API. Forces replacement.",
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
@@ -147,7 +147,7 @@ func (r *dnsZoneResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"tier": schema.StringAttribute{
 				MarkdownDescription: "Service level of the name server: `dev` (single server) or " +
 					"`prod` (redundant name server with automatic failover). **Shared by every zone " +
-					"of `vpc_id`** — asking for a level other than the one already serving that " +
+					"of `vpc_id`**: asking for a level other than the one already serving that " +
 					"network is rejected. Defaults to `dev`. Forces replacement.",
 				Optional: true,
 				Computed: true,
@@ -159,7 +159,7 @@ func (r *dnsZoneResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"default_ttl": schema.Int64Attribute{
 				MarkdownDescription: "Default time-to-live of the zone, in seconds (60 to 604800). " +
-					"Omit to take the platform default (3600 s) — the value is then read back from " +
+					"Omit to take the platform default (3600 s): the value is then read back from " +
 					"the API. Forces replacement.",
 				Optional: true,
 				Computed: true,
@@ -173,7 +173,7 @@ func (r *dnsZoneResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"dnssec_enabled": schema.BoolAttribute{
 				MarkdownDescription: "Signs the zone. On a private zone this protects against very " +
-					"little — there is no chain of trust from the public root — so it defaults to " +
+					"little (there is no chain of trust from the public root) so it defaults to " +
 					"`false`. Forces replacement.",
 				Optional:      true,
 				Computed:      true,
@@ -186,7 +186,7 @@ func (r *dnsZoneResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 					"the public DNS of the domain before it can be served.\n\n" +
 					"Leave at `false` (the default) on the apply that creates the zone: the apply " +
 					"returns immediately with the record to publish. Once the record is live, set " +
-					"this to `true` and apply again — that apply asks the platform to check the " +
+					"this to `true` and apply again: that apply asks the platform to check the " +
 					"proof and waits until the zone is answered.\n\n" +
 					"Has no effect on an internal suffix, which has nothing to prove.",
 				Optional:      true,
@@ -201,7 +201,7 @@ func (r *dnsZoneResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Computed: true,
 			},
 			"region": schema.StringAttribute{
-				MarkdownDescription: "Region the zone is served from — that of its private network.",
+				MarkdownDescription: "Region the zone is served from: that of its private network.",
 				Computed:            true,
 			},
 			"error_message": schema.StringAttribute{
@@ -219,7 +219,7 @@ func (r *dnsZoneResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"resolver_addresses": schema.ListAttribute{
-				MarkdownDescription: "Addresses to use as name server from this network — **one per " +
+				MarkdownDescription: "Addresses to use as name server from this network: **one per " +
 					"subnet served**. Empty until the name server is up. From a machine, use the " +
 					"address of ITS OWN subnet: they all answer the same zones, but each one is only " +
 					"reachable from its own subnet. Use `resolver_endpoints` to know which is which.",
@@ -228,7 +228,7 @@ func (r *dnsZoneResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"resolver_endpoints": schema.ListNestedAttribute{
 				MarkdownDescription: "The same addresses, each with the subnet it serves. This is " +
-					"the attribute to read when the network has more than one subnet — an address " +
+					"the attribute to read when the network has more than one subnet: an address " +
 					"taken from the wrong subnet does not answer.",
 				Computed: true,
 				NestedObject: schema.NestedAttributeObject{
@@ -236,7 +236,7 @@ func (r *dnsZoneResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 						"address":   schema.StringAttribute{Computed: true, MarkdownDescription: "Name server address to use from this subnet."},
 						"vnet_id":   schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the subnet."},
 						"vnet_name": schema.StringAttribute{Computed: true, MarkdownDescription: "Name of the subnet. May be empty."},
-						"vnet_cidr": schema.StringAttribute{Computed: true, MarkdownDescription: "CIDR of the subnet — tells two same-named subnets apart."},
+						"vnet_cidr": schema.StringAttribute{Computed: true, MarkdownDescription: "CIDR of the subnet: tells two same-named subnets apart."},
 					},
 				},
 			},
@@ -247,7 +247,7 @@ func (r *dnsZoneResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Computed: true,
 			},
 			"resolver_status": schema.StringAttribute{
-				MarkdownDescription: "State of the name server itself — `provisioning`, `active` or " +
+				MarkdownDescription: "State of the name server itself: `provisioning`, `active` or " +
 					"`error`. Observed directly, never derived from the state of the zone.",
 				Computed: true,
 			},
@@ -489,7 +489,7 @@ func (r *dnsZoneResource) pollVerify(ctx context.Context, id string) (*client.DN
 		if time.Now().After(deadline) {
 			if lastErr != nil {
 				return nil, fmt.Errorf(
-					"still waiting for the ownership record after %s — last answer: %w",
+					"still waiting for the ownership record after %s: last answer: %w",
 					verifyTimeout, lastErr,
 				)
 			}
@@ -596,7 +596,7 @@ func (r *dnsZoneResource) Delete(ctx context.Context, req resource.DeleteRequest
 			resp.Diagnostics.AddError(
 				"DNS zone still carries records",
 				err.Error()+"\n\nDeleting a zone is not a cascade. Remove its `ccp_dns_record` "+
-					"resources first — Terraform does this on its own when they are declared in the "+
+					"resources first: Terraform does this on its own when they are declared in the "+
 					"same configuration.",
 			)
 			return
@@ -629,7 +629,7 @@ func (r *dnsZoneResource) ImportState(ctx context.Context, req resource.ImportSt
 	resp.Diagnostics.AddWarning(
 		"Check `tier` and `dnssec_enabled` before applying",
 		"Both carry a default (`dev`, `false`) and both force replacement. If this zone uses "+
-			"anything else, write the real values into the configuration before the next plan — "+
+			"anything else, write the real values into the configuration before the next plan: "+
 			"otherwise it will propose to destroy and recreate the zone. `resolver_tier` and "+
 			"`dnssec_enabled` in the imported state give you the values to write.",
 	)

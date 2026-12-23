@@ -38,5 +38,5 @@ output "mailboxes_over_80_percent" {
   `comment`, `displayed_name` and `created_at`. See
   [`ccp_email_account` (Resource)](../resources/email_account.md) for what each one means.
 
-~> `usage_bytes` is a reading, not a live figure — read it together with `usage_updated_at`, which
+~> `usage_bytes` is a reading, not a live figure: read it together with `usage_updated_at`, which
 can be hours old. Null means no reading has succeeded yet, which is not the same as an empty mailbox.

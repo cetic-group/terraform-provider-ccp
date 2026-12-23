@@ -74,7 +74,7 @@ func (r *tgResource) Metadata(_ context.Context, req resource.MetadataRequest, r
 
 func (r *tgResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a target group on a `ccp_application_gateway` — a pool of backends with " +
+		MarkdownDescription: "Manages a target group on a `ccp_application_gateway`: a pool of backends with " +
 			"load-balancing algorithm and L7 health-check configuration. Routes reference target groups via " +
 			"`target_group_id`. Members are managed via `ccp_appgw_target_group_member`.\n\n" +
 			"A target group is either a pool of servers (`kind = \"upstream\"`, the default) or a **bucket target** " +
@@ -100,7 +100,7 @@ func (r *tgResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 			},
 			"kind": schema.StringAttribute{
 				MarkdownDescription: "Target group type: `upstream` (default, a pool of servers) or `bucket` (a public bucket " +
-					"served by the gateway; requires `bucket_id`). **Immutable** — changing it replaces the target group. " +
+					"served by the gateway; requires `bucket_id`). **Immutable**: changing it replaces the target group. " +
 					"With `bucket`, the arguments of a pool of servers (`algorithm`, `hc_*`, `sticky_*`) are rejected even when " +
 					"set to their default value: leave them out. This check is made at plan time and is skipped while " +
 					"`kind` is not yet known (for example when it comes from another resource); the platform then " +

@@ -60,7 +60,7 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a single backend (member) inside a `ccp_appgw_target_group`. Exactly one of " +
 			"`container_id`, `vm_instance_id`, `target_ip`, `container_scale_set_id` or `vm_scale_set_id` " +
-			"must be set — checked at plan-time via `ValidateConfig`. A scale set is a **dynamic target**: " +
+			"must be set: checked at plan-time via `ValidateConfig`. A scale set is a **dynamic target**: " +
 			"every running instance receives traffic, including instances added later.\n\n" +
 			"~> **`appgw_id`, `target_group_id`, the target identifier and `port` are immutable.** Any change " +
 			"forces a destroy + create.",
@@ -98,7 +98,7 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			},
 			"container_scale_set_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of a container scale set used as a **dynamic** backend: every running " +
-					"instance receives traffic, including instances added later — no new apply needed after a " +
+					"instance receives traffic, including instances added later: no new apply needed after a " +
 					"scale-up. **Immutable**.",
 				Optional:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
@@ -197,7 +197,7 @@ func targetCountError(cfg memberResourceModel) string {
 		return ""
 	}
 	return fmt.Sprintf("Exactly one of `container_id`, `vm_instance_id`, `target_ip`, "+
-		"`container_scale_set_id` or `vm_scale_set_id` must be set — got %d.", n)
+		"`container_scale_set_id` or `vm_scale_set_id` must be set (got %d).", n)
 }
 
 func applyToModel(mm *client.AppGWTargetGroupMember, m *memberResourceModel) {

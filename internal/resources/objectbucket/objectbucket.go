@@ -214,7 +214,7 @@ func (r *objectBucketResource) Schema(_ context.Context, _ resource.SchemaReques
 			},
 			"access_key": schema.StringAttribute{
 				MarkdownDescription: "S3 access key for this bucket's tenant in the " +
-					"region. Tenant-region-wide master key — every bucket of the " +
+					"region. Tenant-region-wide master key: every bucket of the " +
 					"same `(tenant, region)` shares it. Sensitive.",
 				Computed:  true,
 				Sensitive: true,
@@ -256,7 +256,7 @@ func (r *objectBucketResource) Configure(_ context.Context, req resource.Configu
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}
@@ -502,7 +502,7 @@ func (r *objectBucketResource) Update(ctx context.Context, req resource.UpdateRe
 			"Object bucket tags cannot be updated in place",
 			"The CETIC Cloud API does not expose an endpoint to mutate bucket "+
 				"tags. Changing `tags` should force replacement; reaching this "+
-				"branch indicates a provider bug — please report it.",
+				"branch indicates a provider bug: please report it.",
 		)
 		return
 	}
@@ -760,7 +760,7 @@ func credentialsUnavailableDetail(id string, err error) string {
 		return fmt.Sprintf(
 			"Bucket %s is active, but this API key is not allowed to read its "+
 				"S3 credentials: %s\n\n"+
-				"This is a permanent IAM decision, not a transient failure — the "+
+				"This is a permanent IAM decision, not a transient failure: the "+
 				"credentials endpoint hands out the tenant's master key, so it is "+
 				"denied to `write`-scoped keys and re-running apply will not help. "+
 				"`access_key` and `secret_key` are therefore null; the bucket "+

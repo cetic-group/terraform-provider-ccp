@@ -7,7 +7,7 @@ description: |-
 
 # ccp_schedule (Data Source)
 
-Look up an existing start/stop schedule — either by `id` or by `name`.
+Look up an existing start/stop schedule, either by `id` or by `name`.
 Provide exactly one of the two.
 
 ## Example Usage

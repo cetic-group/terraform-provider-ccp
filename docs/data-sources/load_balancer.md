@@ -7,7 +7,7 @@ description: |-
 
 # ccp_load_balancer (Data Source)
 
-Look up a Load Balancer. Listeners and backends are not surfaced — they are managed separately.
+Look up a Load Balancer. Listeners and backends are not surfaced: they are managed separately.
 
 ## Example Usage
 

@@ -1,13 +1,13 @@
-# Hosted email — a mail domain, its mailboxes and its aliases.
+# Hosted email: a mail domain, its mailboxes and its aliases.
 #
 # A domain is created ON HOLD: the name is reserved and nothing is routed until
 # the ownership record is published in the public DNS of the domain. That is why
 # this example is applied TWICE:
 #
-#   1. `terraform apply` with `verify_domain = false` — returns the records to
+#   1. `terraform apply` with `verify_domain = false`: returns the records to
 #      publish (see the `records_to_publish` output);
 #   2. publish them at your DNS host, then
-#      `terraform apply -var verify_domain=true` — activates the domain and
+#      `terraform apply -var verify_domain=true`: activates the domain and
 #      creates the mailboxes.
 #
 # A mailbox on a domain that is not active is refused: it would have nowhere to
@@ -38,7 +38,7 @@ variable "verify_domain" {
 }
 
 variable "contact_password" {
-  description = "Mailbox password — 12 characters minimum."
+  description = "Mailbox password: 12 characters minimum."
   type        = string
   sensitive   = true
 }

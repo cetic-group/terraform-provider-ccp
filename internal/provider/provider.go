@@ -155,7 +155,7 @@ func (p *ccpProvider) Metadata(_ context.Context, _ provider.MetadataRequest, re
 
 func (p *ccpProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "The CETIC Cloud Platform (ccp) provider deploys infrastructure on CETIC Cloud — the sovereign cloud by CETIC Group.",
+		MarkdownDescription: "The CETIC Cloud Platform (ccp) provider deploys infrastructure on CETIC Cloud: the sovereign cloud by CETIC Group.",
 		Attributes: map[string]schema.Attribute{
 			"endpoint": schema.StringAttribute{
 				MarkdownDescription: "CETIC Cloud API base URL. Defaults to `https://api.cloud.cetic-group.com`. Falls back to `CCP_API_URL` env var.",
@@ -202,7 +202,7 @@ func (p *ccpProvider) Configure(ctx context.Context, req provider.ConfigureReque
 		resp.Diagnostics.AddAttributeWarning(
 			path.Root("api_key"),
 			"API key format looks unusual",
-			"Expected `ccp_live_<token>` or `ccp_test_<token>`. Continuing — but if you see 401 errors check the key.",
+			"Expected `ccp_live_<token>` or `ccp_test_<token>`. Continuing, but if you see 401 errors check the key.",
 		)
 	}
 

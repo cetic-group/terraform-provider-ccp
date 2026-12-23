@@ -1,4 +1,4 @@
-# `examples/iam-roles` — IAM Roles v1 end-to-end
+# `examples/iam-roles`: IAM Roles v1 end-to-end
 
 Composes a small but representative IAM setup that exercises every Roles v1
 building block:
@@ -16,7 +16,7 @@ building block:
 ```bash
 export CCP_API_KEY="ccp_live_..."
 
-# Find your tenant UUID — required to scope custom role ARNs:
+# Find your tenant UUID: required to scope custom role ARNs:
 #   cetic auth whoami | jq -r .tenant_id
 export TF_VAR_tenant_id="11111111-2222-3333-4444-555555555555"
 # Optional: override the default region (rnn|par|abj).
@@ -36,7 +36,7 @@ chmod 600 ci-sa.token
 ```
 
 To attach more principals (other API keys, additional service accounts,
-CCKS workloads), add further `ccp_iam_role_assignment` resources — see
+CCKS workloads), add further `ccp_iam_role_assignment` resources: see
 [`docs/resources/iam_role_assignment.md`](../../docs/resources/iam_role_assignment.md).
 
 ## What the custom role lets `ci-pipeline` do

@@ -116,7 +116,7 @@ func (r *alertRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"workspace_id": schema.StringAttribute{
-				MarkdownDescription: "UUID of the CCP Monitor workspace. **Immutable** — changing forces replacement.",
+				MarkdownDescription: "UUID of the CCP Monitor workspace. **Immutable**: changing forces replacement.",
 				Required:            true,
 				Validators:          []validator.String{stringvalidator.LengthAtLeast(1)},
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
@@ -137,7 +137,7 @@ func (r *alertRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"signal": schema.StringAttribute{
-				MarkdownDescription: "`metrics` (PromQL, Mimir) or `logs` (LogQL, Loki). **Immutable** — " +
+				MarkdownDescription: "`metrics` (PromQL, Mimir) or `logs` (LogQL, Loki). **Immutable**: " +
 					"changing forces replacement.",
 				Required:      true,
 				Validators:    []validator.String{stringvalidator.OneOf(signals...)},
@@ -253,7 +253,7 @@ func (r *alertRuleResource) Configure(_ context.Context, req resource.ConfigureR
 	c, ok := req.ProviderData.(*client.Client)
 	if !ok {
 		resp.Diagnostics.AddError("Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData))
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData))
 		return
 	}
 	r.client = c

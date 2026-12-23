@@ -2,7 +2,7 @@
 page_title: "ccp_dns_record Resource - ccp"
 subcategory: "Networking"
 description: |-
-  Manages one record of a private DNS zone — a name, a type, and all the values answered for it.
+  Manages one record of a private DNS zone: a name, a type, and all the values answered for it.
 ---
 
 # ccp_dns_record (Resource)
@@ -10,7 +10,7 @@ description: |-
 Manages one record of a private DNS zone: a name, a type, and **all** the values answered for that
 pair.
 
-~> **`records` is the whole answer, not an addition.** Every apply sends the complete set — a value
+~> **`records` is the whole answer, not an addition.** Every apply sends the complete set: a value
 removed from the configuration stops being answered. There is no incremental "add one value", and no
 delta for the provider to compute.
 
@@ -55,7 +55,7 @@ resource "ccp_dns_record" "spf" {
   with the zone name is still treated as relative: `intranet.corp` in `corp.internal` becomes
   `intranet.corp.corp.internal`. The fully qualified form is reported in `fqdn`.
 - `type` - (Required, Forces new resource) One of `A`, `AAAA`, `CNAME`, `MX`, `TXT`, `SRV`, `CAA`.
-- `records` - (Required) The values answered for this name and type, in presentation form —
+- `records` - (Required) The values answered for this name and type, in presentation form:
   `10 mail.example.com.` for a `MX`, `"v=spf1 -all"` **with the quotes** for a `TXT`. 1 to 32 values,
   none of them padded with whitespace.
 
@@ -80,12 +80,12 @@ resource "ccp_dns_record" "spf" {
 - **`NS` is not offered.** The one at the apex is placed by the platform and is read only; anywhere
   else it is a delegation, which a private zone refuses. Read the apex record through the
   `ccp_dns_records` data source.
-- **A zone will not delete while it carries records.** That is not a cascade — Terraform removes them
+- **A zone will not delete while it carries records.** That is not a cascade: Terraform removes them
   first on its own when they are declared in the same configuration.
 
 ## Import
 
-Records are imported by their identity, `<zone_id>/<name>/<type>` — the UUID is not something you
+Records are imported by their identity, `<zone_id>/<name>/<type>`: the UUID is not something you
 have at hand. `name` accepts the same forms as the attribute:
 
 ```

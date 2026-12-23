@@ -2,7 +2,7 @@
 page_title: "ccp_monitor_action_group Resource - ccp"
 subcategory: "Monitor"
 description: |-
-  CCP Monitor action group — the receivers (CCP e-mail, signed webhook, Slack, Microsoft Teams) notified by the alert rules of a workspace.
+  CCP Monitor action group: the receivers (CCP e-mail, signed webhook, Slack, Microsoft Teams) notified by the alert rules of a workspace.
 ---
 
 # ccp_monitor_action_group (Resource)
@@ -13,16 +13,16 @@ at action groups through `action_group_ids`.
 
 Receiver types (`type`):
 
-- **`email`** — a CCP e-mail to **any address**, organization member or not
+- **`email`**: a CCP e-mail to **any address**, organization member or not
   (on-call, mailing list, contractor). Only the address of a **disabled**
   member of the organization is refused, when saved and again at each
   sending. Emails to addresses outside the organization are capped at 30 per
   hour and per organization; removing a member also removes their address
   from the action groups.
-- **`webhook`** — a signed `POST` to your HTTPS endpoint (see
+- **`webhook`**: a signed `POST` to your HTTPS endpoint (see
   [Verifying webhook signatures](#verifying-webhook-signatures)).
-- **`slack`** — a Slack incoming webhook (`https://hooks.slack.com/…`).
-- **`teams`** — a Microsoft Teams webhook or Workflow (host ending in
+- **`slack`**: a Slack incoming webhook (`https://hooks.slack.com/…`).
+- **`teams`**: a Microsoft Teams webhook or Workflow (host ending in
   `.webhook.office.com`, `.logic.azure.com` or `.powerplatform.com`).
 
 Limits: 20 action groups per workspace, 10 receivers per group. Notifications
@@ -36,13 +36,13 @@ yet.
 ~> **Receiver URLs are write-only.** The platform stores them encrypted and
 never returns them: the API only gives `url_hint` (`https://host/…`). The
 provider keeps the configured URL in state (sensitive) and reports drift only
-when `url_hint` no longer matches it — a URL changed outside Terraform on the
+when `url_hint` no longer matches it: a URL changed outside Terraform on the
 **same host** is not detected.
 
 ~> **`signing_secret` is returned once, at creation**, and kept in state
 (sensitive). It is null after `terraform import`. Rotating it is done from
 the console, the API (`rotate-secret`) or the CLI (`cetic monitor alert
-action-group rotate-secret`), not by this resource — and the provider cannot
+action-group rotate-secret`), not by this resource, and the provider cannot
 see it: after a rotation made outside Terraform, `signing_secret` in state is
 **stale** (the old secret) until the resource is replaced. Read the new secret
 where the rotation was made, and do not verify signatures with the value from
@@ -114,9 +114,9 @@ redirects are not followed.
 Each webhook notification is a `POST` with `Content-Type: application/json`,
 `User-Agent: CCP-Monitor/1` and the headers:
 
-- `X-CCP-Event-Id` — UUID of the event;
-- `X-CCP-Timestamp` — Unix time, in seconds;
-- `X-CCP-Signature` — `v1=<hex>`, where `<hex>` is
+- `X-CCP-Event-Id`: UUID of the event;
+- `X-CCP-Timestamp`: Unix time, in seconds;
+- `X-CCP-Signature`: `v1=<hex>`, where `<hex>` is
   HMAC-SHA256(`signing_secret`, `"<timestamp>.<raw body>"`).
 
 Recompute the signature on the **raw** body (before any JSON parsing),

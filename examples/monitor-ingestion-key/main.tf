@@ -1,4 +1,4 @@
-# CCP Monitor — a key to send metrics, logs and traces to a workspace,
+# CCP Monitor: a key to send metrics, logs and traces to a workspace,
 # rotated every 90 days.
 
 terraform {

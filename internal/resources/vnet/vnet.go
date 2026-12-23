@@ -156,8 +156,8 @@ func (r *vnetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 			"cidr": schema.StringAttribute{
 				MarkdownDescription: "Private IPv4 CIDR for the VNet (`/16` to `/28`, e.g. " +
-					"`10.0.0.0/24`). Optional — auto-allocated by the platform from a free " +
-					"private range when omitted. Immutable after creation — changing it forces " +
+					"`10.0.0.0/24`). Optional: auto-allocated by the platform from a free " +
+					"private range when omitted. Immutable after creation: changing it forces " +
 					"replacement.",
 				Optional: true,
 				Computed: true,
@@ -175,7 +175,7 @@ func (r *vnetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			"dhcp_start": schema.StringAttribute{
 				MarkdownDescription: "First IPv4 address of the DHCP range (must lie inside `cidr`). " +
 					"Optional; if omitted the API picks defaults. Must be paired with `dhcp_end`. " +
-					"Immutable — change forces replacement.",
+					"Immutable: change forces replacement.",
 				Optional: true,
 				Computed: true,
 				Validators: []validator.String{
@@ -191,7 +191,7 @@ func (r *vnetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 			"dhcp_end": schema.StringAttribute{
 				MarkdownDescription: "Last IPv4 address of the DHCP range (must lie inside `cidr` " +
-					"and be >= `dhcp_start`). Optional; pair with `dhcp_start`. Immutable — change " +
+					"and be >= `dhcp_start`). Optional; pair with `dhcp_start`. Immutable: change " +
 					"forces replacement.",
 				Optional: true,
 				Computed: true,
@@ -214,14 +214,14 @@ func (r *vnetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				// published on the Terraform Registry.
 				MarkdownDescription: "Outbound mode of the subnet, and the one setting that " +
 					"distinguishes an isolated network:\n\n" +
-					"- `true` — resources in this subnet reach the internet, and a public address " +
+					"- `true`: resources in this subnet reach the internet, and a public address " +
 					"can be attached to them;\n" +
-					"- `false` (the default) — **isolated subnet**: no outbound internet access, " +
+					"- `false` (the default), **isolated subnet**: no outbound internet access, " +
 					"and **no public address can be attached** to anything in it. The platform " +
 					"rejects the attachment rather than creating an address that would never " +
 					"answer.\n\n" +
 					"Changed in place. Turning it off is rejected while public addresses are still " +
-					"attached to resources of this subnet — detach them first.\n\n" +
+					"attached to resources of this subnet: detach them first.\n\n" +
 					"A `ccp_k8s_cluster` runs in an isolated subnet: its nodes no longer need " +
 					"internet access to start. See its documentation for what that costs you.\n\n" +
 					"A machine started here with a `user_data` script gets a plan-time **warning**, " +
@@ -254,7 +254,7 @@ func (r *vnetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				},
 			},
 			"isolated": schema.BoolAttribute{
-				MarkdownDescription: "Whether VNet isolation is enabled. When `true`, the global firewall switch on this VNet is on — DROP applies by default to inter-VNet traffic and ACCEPT rules from `ccp_vnet_firewall_rule` are required to allow specific flows. The provider toggles this via the dedicated `PUT /v1/vnets/{id}/firewall/isolation` endpoint after the VNet is created (mutable in place).",
+				MarkdownDescription: "Whether VNet isolation is enabled. When `true`, the global firewall switch on this VNet is on: DROP applies by default to inter-VNet traffic and ACCEPT rules from `ccp_vnet_firewall_rule` are required to allow specific flows. The provider toggles this via the dedicated `PUT /v1/vnets/{id}/firewall/isolation` endpoint after the VNet is created (mutable in place).",
 				Optional:            true,
 				Computed:            true,
 				PlanModifiers: []planmodifier.Bool{
@@ -289,7 +289,7 @@ func (r *vnetResource) Configure(_ context.Context, req resource.ConfigureReques
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}

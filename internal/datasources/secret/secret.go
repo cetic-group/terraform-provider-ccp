@@ -47,7 +47,7 @@ func (d *secretDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 		MarkdownDescription: "Look up a CETIC Cloud secret by `id` or by `name`. Exactly one of `id` or " +
 			"`name` must be provided.\n\n" +
 			"~> **Returns metadata only.** The plaintext `data` is never exposed by a data source on the " +
-			"platform — calling the reveal endpoint is audit-logged and reserved for explicit operator " +
+			"platform: calling the reveal endpoint is audit-logged and reserved for explicit operator " +
 			"workflows (`cetic secret value <id>` in the CLI, or the resource `ccp_secret` whose state " +
 			"holds the plaintext from its most recent Create / Update).",
 		Attributes: map[string]schema.Attribute{

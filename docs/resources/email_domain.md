@@ -11,7 +11,7 @@ Manages a hosted mail domain.
 
 ~> **The domain is created on hold.** It is not routed until you publish the record given in
 `verification` in the public DNS of the domain, and the platform has seen it. Creating a
-`ccp_email_account` before that fails — the mailbox would have nowhere to exist.
+`ccp_email_account` before that fails: the mailbox would have nowhere to exist.
 
 The usual sequence is two applies: the first declares the domain and hands you the records to
 publish; the second, with `wait_for_verification = true`, activates it. When the DNS records are
@@ -19,7 +19,7 @@ managed by another provider in the same configuration, order them with `depends_
 
 ## Example Usage
 
-### First apply — declare and read the records to publish
+### First apply: declare and read the records to publish
 
 ```hcl
 resource "ccp_email_domain" "example" {
@@ -34,7 +34,7 @@ output "records_to_publish" {
 }
 ```
 
-### Second apply — activate once the record is live
+### Second apply: activate once the record is live
 
 ```hcl
 resource "ccp_email_domain" "example" {
@@ -74,28 +74,28 @@ resource "ccp_email_domain" "example" {
 - `status` - `pending_verification` (name reserved, nothing routed), `active`, or `suspended`
   (routing cut by the platform; configuration and mailboxes are kept).
 - `verified_at` - When ownership was established. Null while the domain waits.
-- `dkim_generated_at` - When the signing key was created. Null means no key exists yet — distinct
+- `dkim_generated_at` - When the signing key was created. Null means no key exists yet: distinct
   from a key that exists but is not published in your zone, which reads from `dns_records`.
 - `externally_managed` - Whether the CCP console is read-only on this domain because it is driven
   from infrastructure code. Set by the platform, not by this resource: one domain has one control
   plane, and two of them always diverge.
 - `accounts_count`, `aliases_count` - Number of mailboxes and aliases on the domain.
 - `created_at` - RFC 3339 creation timestamp.
-- `verification` - The `TXT` record proving you own the domain — the only one that blocks activation,
+- `verification` - The `TXT` record proving you own the domain: the only one that blocks activation,
   which is why it is kept apart from `dns_records`. Same shape as an entry of `dns_records`.
 - `dns_records` - The `MX`, SPF, DKIM and DMARC records expected in the public zone of the domain,
   each with the state observed there. Each entry has:
   - `type` - `MX`, `TXT`, `CNAME` or `TLSA`.
   - `name` - Name of the record to publish.
-  - `value` - Exact value to publish, complete — a `MX` includes its priority.
+  - `value` - Exact value to publish, complete: a `MX` includes its priority.
   - `status` - What was observed, and the gesture it calls for: `ok` (nothing to do), `missing`
     (publish the line), `mismatch` (a different value is published; correct it), `conflict` (the zone
-    carries several SPF records, which puts it in permanent error — merge them into the single line
+    carries several SPF records, which puts it in permanent error: merge them into the single line
     given in `value`), `over_lookup_limit` (the published value is right, but the zone as a whole
     exceeds the SPF lookup budget, so SPF fails for the entire domain).
   - `hostname`, `priority` - For a `MX`, the server and the priority separately, because DNS control
     panels ask for two fields. Always a pair; both null for other types, and both null for a `MX`
-    that could not be split — use `value` then.
+    that could not be split: use `value` then.
   - `exceeds_lookup_limit` - The value shown is not publishable as-is. Independent of `status`.
   - `purpose` - What the record is for, in one sentence.
 

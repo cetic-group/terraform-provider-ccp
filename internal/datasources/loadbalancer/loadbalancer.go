@@ -47,7 +47,7 @@ func (d *lbDataSource) Metadata(_ context.Context, req datasource.MetadataReques
 
 func (d *lbDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Look up a Load Balancer by `id` or by `(name, region)`. Listeners + backends are not surfaced — manage them via dedicated resources.",
+		MarkdownDescription: "Look up a Load Balancer by `id` or by `(name, region)`. Listeners + backends are not surfaced: manage them via dedicated resources.",
 		Attributes: map[string]schema.Attribute{
 			"id":                schema.StringAttribute{Optional: true, Computed: true},
 			"name":              schema.StringAttribute{Optional: true, Computed: true},

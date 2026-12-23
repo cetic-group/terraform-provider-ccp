@@ -79,7 +79,7 @@ func (r *dnsRecordResource) Metadata(_ context.Context, _ resource.MetadataReque
 
 func (r *dnsRecordResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages one record of a private DNS zone — a name, a type, and all " +
+		MarkdownDescription: "Manages one record of a private DNS zone: a name, a type, and all " +
 			"the values answered for that pair.\n\n" +
 			"~> **`records` is the whole answer, not an addition.** Every apply sends the complete " +
 			"set: a value removed from the configuration stops being answered.\n\n" +
@@ -123,7 +123,7 @@ func (r *dnsRecordResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 			},
 			"records": schema.SetAttribute{
 				MarkdownDescription: "The values answered for this name and type, in presentation " +
-					"form — `10 mail.example.com.` for a `MX`, `\"v=spf1 -all\"` **with the quotes** " +
+					"form: `10 mail.example.com.` for a `MX`, `\"v=spf1 -all\"` **with the quotes** " +
 					"for a `TXT`. 1 to 32 values.\n\n" +
 					"A set, not a list: the values of a record are unordered, and the API returns " +
 					"them in its own order. Ordering them would show a change at every plan without " +
@@ -136,7 +136,7 @@ func (r *dnsRecordResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 						stringvalidator.LengthBetween(1, 4096),
 						stringvalidator.RegexMatches(
 							noSurroundingSpace,
-							"must not start or end with whitespace — the platform trims it, which "+
+							"must not start or end with whitespace: the platform trims it, which "+
 								"would make the value read back differ from the one configured",
 						),
 					),

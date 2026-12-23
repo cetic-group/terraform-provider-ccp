@@ -160,7 +160,7 @@ func (r *containerInstanceResource) Schema(_ context.Context, _ resource.SchemaR
 				MarkdownDescription: "Compute plan key, e.g. `small`, `c-nano` (CPU family), " +
 					"`m-medium` (memory family). Each plan maps to a fixed " +
 					"(cores, memory, disk) tuple. Validated server-side against the live " +
-					"plan catalog (`compute_plans`) — no hardcoded list, so plans added to " +
+					"plan catalog (`compute_plans`): no hardcoded list, so plans added to " +
 					"the catalogue are usable without a provider release.",
 				Required: true,
 				PlanModifiers: []planmodifier.String{
@@ -178,7 +178,7 @@ func (r *containerInstanceResource) Schema(_ context.Context, _ resource.SchemaR
 			"vnet_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of the VNet to attach the container to. If omitted " +
 					"the container is created in the tenant's default network. Cannot be moved " +
-					"after creation — changing this attribute forces replacement.",
+					"after creation: changing this attribute forces replacement.",
 				Optional: true,
 				Validators: []validator.String{
 					stringvalidator.RegexMatches(uuidPattern, "must be a valid UUID"),
@@ -209,7 +209,7 @@ func (r *containerInstanceResource) Schema(_ context.Context, _ resource.SchemaR
 			},
 			"bastion_access": schema.BoolAttribute{
 				MarkdownDescription: "Allow SSH access to the container through the tenant " +
-					"Bastion (opt-in, default false). Write-only — the API does not return this " +
+					"Bastion (opt-in, default false). Write-only: the API does not return this " +
 					"field on read, so changes force replacement.",
 				Optional: true,
 				PlanModifiers: []planmodifier.Bool{
@@ -218,7 +218,7 @@ func (r *containerInstanceResource) Schema(_ context.Context, _ resource.SchemaR
 			},
 			"docker": schema.BoolAttribute{
 				MarkdownDescription: "Required to run Docker inside the container (enables " +
-					"nesting; opt-in, default false). Immutable — changing it forces " +
+					"nesting; opt-in, default false). Immutable: changing it forces " +
 					"replacement.",
 				Optional: true,
 				PlanModifiers: []planmodifier.Bool{
@@ -228,7 +228,7 @@ func (r *containerInstanceResource) Schema(_ context.Context, _ resource.SchemaR
 			"is_template_source": schema.BoolAttribute{
 				MarkdownDescription: "Create a template-preparation instance (opt-in, " +
 					"default false): hidden from the regular container listing, meant to " +
-					"be converted into a custom template then deleted. Immutable — " +
+					"be converted into a custom template then deleted. Immutable: " +
 					"changing it forces replacement.",
 				Optional: true,
 				PlanModifiers: []planmodifier.Bool{
@@ -289,10 +289,10 @@ func (r *containerInstanceResource) Schema(_ context.Context, _ resource.SchemaR
 				},
 			},
 			"disk_gb": schema.Int64Attribute{
-				MarkdownDescription: "Root disk size in GB. Optional — defaults to the " +
+				MarkdownDescription: "Root disk size in GB. Optional: defaults to the " +
 					"selected plan's disk size when omitted. Mutable in place: growing this " +
 					"value resizes the disk via the CETIC Cloud API without recreating the " +
-					"container. Shrinking is rejected by the provider with a diagnostic — " +
+					"container. Shrinking is rejected by the provider with a diagnostic: " +
 					"the underlying block storage does not support safe shrinking.",
 				Optional: true,
 				Computed: true,
@@ -409,7 +409,7 @@ func (r *containerInstanceResource) Configure(_ context.Context, req resource.Co
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}

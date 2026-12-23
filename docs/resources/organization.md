@@ -14,7 +14,7 @@ Manages an organization on CETIC Cloud Platform. Organizations group resources a
 ```hcl
 resource "ccp_organization" "engineering" {
   name        = "Acme Engineering"
-  description = "Main engineering team — all production infrastructure"
+  description = "Main engineering team: all production infrastructure"
 }
 
 resource "ccp_org_member" "alice" {

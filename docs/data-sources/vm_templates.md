@@ -36,10 +36,10 @@ resource "ccp_vm_instance" "web" {
 
 ### Attributes
 
-- `templates` (Attributes List) — List of active VM templates suitable for client VMs / VM scale sets.
+- `templates` (Attributes List): List of active VM templates suitable for client VMs / VM scale sets.
 
 ### Nested Schema for `templates`
 
-- `key` (String) — Template key used in `ccp_vm_instance.template`. Example: `ubuntu-24.04-cloud`.
-- `display_name` (String) — Human-readable template name.
-- `is_default` (Bool) — Whether this template is the default suggestion in the console.
+- `key` (String): Template key used in `ccp_vm_instance.template`. Example: `ubuntu-24.04-cloud`.
+- `display_name` (String): Human-readable template name.
+- `is_default` (Bool): Whether this template is the default suggestion in the console.

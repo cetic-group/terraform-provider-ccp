@@ -82,9 +82,9 @@ func (d *policyDocumentDataSource) Schema(_ context.Context, _ datasource.Schema
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Renders a CETIC Cloud IAM PolicyDocument (Roles v1) from ergonomic HCL " +
 			"blocks. The output `json` attribute is a canonical JSON string suitable for " +
-			"`ccp_iam_role.policy_document_json` — stable bit-for-bit across runs, sorted keys, no " +
+			"`ccp_iam_role.policy_document_json`: stable bit-for-bit across runs, sorted keys, no " +
 			"extraneous whitespace.\n\n" +
-			"This is a **pure local transformation** — no API call is performed. v1 condition " +
+			"This is a **pure local transformation**: no API call is performed. v1 condition " +
 			"operators: `StringEquals`, `StringNotEquals`, `StringLike`, `IpAddress`, `NotIpAddress`, " +
 			"`DateGreaterThan`, `DateLessThan`. v1 condition keys: `SourceIp`, `RequestTime`, " +
 			"`RequestRegion`, `ResourceTag`, `RequestTag`, `OrgId`, `ApiKeyPrefix`, `PrincipalType`.",
@@ -100,7 +100,7 @@ func (d *policyDocumentDataSource) Schema(_ context.Context, _ datasource.Schema
 				Computed:            true,
 			},
 			"json_sha256": schema.StringAttribute{
-				MarkdownDescription: "Hex SHA-256 of the canonical JSON — useful as a stable identifier " +
+				MarkdownDescription: "Hex SHA-256 of the canonical JSON: useful as a stable identifier " +
 					"for the policy content (e.g. as a Terraform key).",
 				Computed: true,
 			},

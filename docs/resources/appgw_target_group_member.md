@@ -7,11 +7,11 @@ description: |-
 
 # ccp_appgw_target_group_member (Resource)
 
-Manages a single backend (member) inside a [`ccp_appgw_target_group`](appgw_target_group.md). Exactly one of `container_id`, `vm_instance_id` or `target_ip` must be set — checked at plan-time via `ValidateConfig`.
+Manages a single backend (member) inside a [`ccp_appgw_target_group`](appgw_target_group.md). Exactly one of `container_id`, `vm_instance_id` or `target_ip` must be set: checked at plan-time via `ValidateConfig`.
 
 ~> **`appgw_id`, `target_group_id`, the target identifier and `port` are immutable.** Any change forces a destroy + create. `weight` and `enabled` can be changed in place.
 
-## Example Usage — Container backend
+## Example Usage: Container backend
 
 ```hcl
 resource "ccp_appgw_target_group_member" "api_01" {
@@ -24,11 +24,11 @@ resource "ccp_appgw_target_group_member" "api_01" {
 }
 ```
 
-## Example Usage — Scale set backend (dynamic)
+## Example Usage: Scale set backend (dynamic)
 
 ```hcl
 # Every running instance of the scale set receives traffic, including
-# instances added later — no new apply needed after a scale-up.
+# instances added later: no new apply needed after a scale-up.
 resource "ccp_appgw_target_group_member" "api_fleet" {
   appgw_id               = ccp_application_gateway.web.id
   target_group_id        = ccp_appgw_target_group.api_pool.id
@@ -37,7 +37,7 @@ resource "ccp_appgw_target_group_member" "api_fleet" {
 }
 ```
 
-## Example Usage — Raw IP backend
+## Example Usage: Raw IP backend
 
 ```hcl
 resource "ccp_appgw_target_group_member" "external" {

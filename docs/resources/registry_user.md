@@ -17,10 +17,10 @@ The auto-provisioned **admin** user (used for break-glass access) is owned
 by the [`ccp_registry`](registry.md) resource and does not need to be
 declared here.
 
-~> **Important — `password`:** The `password` attribute is delivered **only
+~> **Important: `password`:** The `password` attribute is delivered **only
 at creation** by the API. It is written to the Terraform state and cannot
 be retrieved afterwards. Treat your state file as sensitive. To rotate it,
-`terraform taint` this resource — the destroy + create cycle issues a new
+`terraform taint` this resource: the destroy + create cycle issues a new
 password.
 
 All attributes of this resource force replacement (no in-place update).
@@ -81,5 +81,5 @@ Registry users can be imported using `<registry_id>/<user_id>`:
 terraform import ccp_registry_user.ci_pull <registry_id>/<user_id>
 ```
 
-~> **Note:** After import, `password` is unset in state — it cannot be
+~> **Note:** After import, `password` is unset in state: it cannot be
 retrieved from the API. To recover the credential, taint the resource.

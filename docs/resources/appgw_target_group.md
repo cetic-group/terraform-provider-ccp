@@ -36,7 +36,7 @@ resource "ccp_appgw_target_group" "api_pool" {
 }
 ```
 
-## Example Usage — Bucket target
+## Example Usage: Bucket target
 
 ```hcl
 resource "ccp_object_bucket" "site" {

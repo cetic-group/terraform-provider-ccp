@@ -82,12 +82,12 @@ func (r *secretResource) Metadata(_ context.Context, req resource.MetadataReques
 
 func (r *secretResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a CETIC Cloud secret — an encrypted key/value blob stored in the " +
+		MarkdownDescription: "Manages a CETIC Cloud secret: an encrypted key/value blob stored in the " +
 			"Secret Manager. The Secret is K8s-agnostic: it holds a generic `string → string` map. " +
 			"When projected into a Kubernetes cluster via the `CCPSecret` CRD, the native Kubernetes " +
 			"Secret type (`Opaque`, `kubernetes.io/tls`, …) is specified on the CRD at the workload " +
-			"cluster — not on this resource.\n\n" +
-			"~> **`data` is Sensitive.** Plaintext values are persisted in the Terraform state — keep " +
+			"cluster, not on this resource.\n\n" +
+			"~> **`data` is Sensitive.** Plaintext values are persisted in the Terraform state: keep " +
 			"your state backend secure (encrypted at rest, restricted access).\n\n" +
 			"~> **Drift on `data` is NOT detected.** The provider does not call the audit-logged reveal " +
 			"endpoint on every refresh; it keeps the plaintext from the most recent Create / Update. " +
@@ -102,7 +102,7 @@ func (r *secretResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			},
 			"name": schema.StringAttribute{
 				MarkdownDescription: "DNS-friendly secret name, unique within the org. Matches " +
-					"`^[a-z][a-z0-9-]{0,62}$`. **Immutable** — changing forces replacement.",
+					"`^[a-z][a-z0-9-]{0,62}$`. **Immutable**: changing forces replacement.",
 				Required: true,
 				Validators: []validator.String{
 					stringvalidator.RegexMatches(nameRegex,
@@ -321,7 +321,7 @@ func (r *secretResource) Update(ctx context.Context, req resource.UpdateRequest,
 	if !plan.Name.Equal(state.Name) {
 		resp.Diagnostics.AddAttributeError(path.Root("name"),
 			"name is immutable",
-			"Changing `name` should have triggered a replace, not an update — please file a bug.")
+			"Changing `name` should have triggered a replace, not an update: please file a bug.")
 		return
 	}
 

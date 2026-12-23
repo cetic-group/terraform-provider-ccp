@@ -140,7 +140,7 @@ func (r *poolResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 					int64planmodifier.RequiresReplace(),
 				},
 				MarkdownDescription: "Root disk size (GB) of every node in this pool. " +
-					"Optional — when omitted the platform picks 20 GB (raised to the plan's minimum " +
+					"Optional, when omitted the platform picks 20 GB (raised to the plan's minimum " +
 					"disk if higher) and the value is read back without a diff. " +
 					"Forces replacement of the pool on change (no resize endpoint).",
 			},

@@ -34,21 +34,21 @@ data "ccp_vnet" "by_id" {
 
 ### Required
 
-- `vpc_id` — UUID of the parent VPC.
+- `vpc_id`: UUID of the parent VPC.
 
 ### Optional (exactly one)
 
-- `id` — UUID of the VNet.
-- `name` — Name of the VNet within the VPC.
+- `id`: UUID of the VNet.
+- `name`: Name of the VNet within the VPC.
 
 ## Attributes Reference
 
 - `id`, `vpc_id`, `name`
-- `cidr` — IPv4 CIDR block.
-- `gateway` — Gateway IP address (nullable).
-- `dhcp_start`, `dhcp_end` — DHCP range bounds (nullable).
-- `snat` — Outbound mode of the subnet, and the one setting that distinguishes an isolated network: `true` means resources reach the internet and a public address can be attached to them; `false` means an **isolated subnet** — no outbound internet access, and no public address can be attached to anything in it.
-- `isolated` — Whether the VNet is isolated (no L3 routing).
-- `status` — `active`, `deleting`, or `error`.
+- `cidr`: IPv4 CIDR block.
+- `gateway`: Gateway IP address (nullable).
+- `dhcp_start`, `dhcp_end`: DHCP range bounds (nullable).
+- `snat`: Outbound mode of the subnet, and the one setting that distinguishes an isolated network: `true` means resources reach the internet and a public address can be attached to them; `false` means an **isolated subnet**: no outbound internet access, and no public address can be attached to anything in it.
+- `isolated`: Whether the VNet is isolated (no L3 routing).
+- `status`: `active`, `deleting`, or `error`.
 - `tags`
-- `created_at` — RFC 3339 creation timestamp.
+- `created_at`: RFC 3339 creation timestamp.

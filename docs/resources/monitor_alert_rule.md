@@ -2,14 +2,14 @@
 page_title: "ccp_monitor_alert_rule Resource - ccp"
 subcategory: "Monitor"
 description: |-
-  CCP Monitor alert rule — a threshold on a PromQL (metrics) or LogQL (logs) query, notifying action groups.
+  CCP Monitor alert rule: a threshold on a PromQL (metrics) or LogQL (logs) query, notifying action groups.
 ---
 
 # ccp_monitor_alert_rule (Resource)
 
 Manages a CCP Monitor **alert rule**: the expression
 `(<query>) <operator> <threshold>` is evaluated by the ruler of the workspace
-— Mimir for `metrics` (PromQL), Loki for `logs` (LogQL) — and, when it holds
+Mimir for `metrics` (PromQL), Loki for `logs` (LogQL), and, when it holds
 for `for_seconds`, the action groups listed in `action_group_ids` are
 notified (and again when it resolves).
 
@@ -24,7 +24,7 @@ creation is refused (`503 monitor_alerting_unavailable`).
 or update the provider waits (up to 3 minutes) for `sync_status` to leave
 `pending`. When the ruler refuses the rule (`sync_status = error`, e.g. a
 syntax error), the apply fails with `sync_error`; the rule is kept on the
-platform and in state — fix `query` and apply again (a rule refused at
+platform and in state: fix `query` and apply again (a rule refused at
 creation is tainted, so that apply replaces it). Still `pending` after 3
 minutes: a warning, the platform keeps reconciling.
 

@@ -7,7 +7,7 @@ description: |-
 
 # ccp_vpn_gateway (Resource)
 
-Manages a **VPN gateway** — a managed WireGuard appliance that fronts the private networks of one or more VPCs. Remote clients (modelled by [`ccp_vpn_peer`](vpn_peer.md)) reach otherwise-unreachable private hosts (containers, VMs, …) through an encrypted tunnel instead of exposing instances to the public internet. The gateway exposes one public WireGuard endpoint (`endpoint_host:endpoint_port`) and a `public_key`; each peer's configuration references them.
+Manages a **VPN gateway**: a managed WireGuard appliance that fronts the private networks of one or more VPCs. Remote clients (modelled by [`ccp_vpn_peer`](vpn_peer.md)) reach otherwise-unreachable private hosts (containers, VMs, …) through an encrypted tunnel instead of exposing instances to the public internet. The gateway exposes one public WireGuard endpoint (`endpoint_host:endpoint_port`) and a `public_key`; each peer's configuration references them.
 
 ~> **Note:** Every settable attribute (`name`, `region`, `plan`, `vpc_ids`, `public_ip_id`, `peer_pool_cidr`, `dns`, `tags`) is immutable after creation. To change any of them, create a new `ccp_vpn_gateway` and delete the old one. The CETIC Cloud API has no update endpoint for gateway core fields.
 

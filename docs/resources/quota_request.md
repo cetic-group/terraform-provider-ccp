@@ -7,9 +7,9 @@ description: |-
 
 # ccp_quota_request (Resource)
 
-Submits a self-service quota increase request to the CETIC Cloud team. Requests are reviewed and approved or rejected by administrators. Only one pending request per quota field is allowed at a time — submitting a second request for the same field returns the existing pending request.
+Submits a self-service quota increase request to the CETIC Cloud team. Requests are reviewed and approved or rejected by administrators. Only one pending request per quota field is allowed at a time: submitting a second request for the same field returns the existing pending request.
 
-~> **Note:** This resource submits a request — it does not immediately change your quota. The quota limit is updated only after an administrator approves the request. Destroying a pending request cancels it. Destroying an approved or rejected request has no effect on the quota already applied.
+~> **Note:** This resource submits a request: it does not immediately change your quota. The quota limit is updated only after an administrator approves the request. Destroying a pending request cancels it. Destroying an approved or rejected request has no effect on the quota already applied.
 
 ## Example Usage
 
@@ -35,7 +35,7 @@ resource "ccp_quota_request" "more_cores" {
 
 - `field` - (Required, Forces new resource) The quota field to increase. Supported values: `max_containers`, `max_vms`, `max_scale_sets`, `max_vpcs`, `max_vnets`, `max_volumes`, `max_buckets`, `max_public_ips`, `max_load_balancers`, `max_cores`, `max_memory_mb`, `max_disk_gb`.
 - `requested_value` - (Required, Forces new resource) The desired new limit value (must be higher than the current limit).
-- `reason` - (Required, Forces new resource) Justification for the increase. Be specific — requests with detailed business context are approved faster.
+- `reason` - (Required, Forces new resource) Justification for the increase. Be specific: requests with detailed business context are approved faster.
 
 ## Attributes Reference
 

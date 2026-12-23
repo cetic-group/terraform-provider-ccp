@@ -32,6 +32,6 @@ resource "ccp_appgw_target_group_member" "prod" {
 }
 ```
 
-~> **This set drifts as soon as the size changes.** A member added or removed outside Terraform is not in state, and the next `plan` will offer to adjust the backends accordingly. It is usable on a fixed-size set; a set that actually scales needs a `scale_set_id` target reconciled by the platform, which does not exist yet — see [issue #75](https://github.com/cetic-group/terraform-provider-ccp/issues/75).
+~> **This set drifts as soon as the size changes.** A member added or removed outside Terraform is not in state, and the next `plan` will offer to adjust the backends accordingly. It is usable on a fixed-size set; a set that actually scales needs a `scale_set_id` target reconciled by the platform, which does not exist yet: see [issue #75](https://github.com/cetic-group/terraform-provider-ccp/issues/75).
 
 ~> A `for_each` over a value that is unknown at plan time forces a two-step apply when the scale set is created in the same run. Create the scale set first, then the members.

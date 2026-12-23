@@ -48,27 +48,27 @@ func (r *peerResource) Metadata(_ context.Context, req resource.MetadataRequest,
 
 func (r *peerResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Peering inter-VPC : connecte deux VPCs entiers (tout le VPC voit le pair) " +
-			"au niveau L3, en IPs privées, sans traverser l'internet public. " +
-			"Le peering est symétrique — ne déclarez qu'une seule ressource par couple de VPCs.",
+		MarkdownDescription: "Inter-VPC peering: connects two whole VPCs (the whole VPC sees its peer) " +
+			"at L3, over private IPs, without crossing the public internet. " +
+			"Peering is symmetric: declare only one resource per pair of VPCs.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Nom lisible du peering (2-100 caractères). Tout changement force un remplacement.",
+				MarkdownDescription: "Human-readable name of the peering (2-100 characters). Any change forces replacement.",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"vpc_a_id": schema.StringAttribute{
-				MarkdownDescription: "UUID du premier VPC. L'ordre à la création est libre (le provider normalise a < b avant envoi à l'API), " +
-					"mais une fois stocké, intervertir `vpc_a_id` et `vpc_b_id` en HCL force un remplacement.",
+				MarkdownDescription: "UUID of the first VPC. The order at creation is free (the provider normalises a < b before sending to the API), " +
+					"but once stored, swapping `vpc_a_id` and `vpc_b_id` in HCL forces replacement.",
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"vpc_b_id": schema.StringAttribute{
-				MarkdownDescription: "UUID du second VPC (différent de vpc_a_id). Tout changement force un remplacement.",
+				MarkdownDescription: "UUID of the second VPC (different from vpc_a_id). Any change forces replacement.",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
@@ -76,7 +76,7 @@ func (r *peerResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				// Lecture seule : l'API n'accepte aucun tag pour un peering (ni à
 				// la création, ni ensuite). Des tags déclarés étaient ignorés et
 				// l'état devenait incohérent après apply (cetic-cloud-platform#2004).
-				MarkdownDescription: "Tags renvoyés par l'API (lecture seule : un peering ne se tague pas).",
+				MarkdownDescription: "Tags returned by the API (read only: a peering cannot be tagged).",
 				ElementType:         types.StringType,
 				Computed:            true,
 				PlanModifiers:       []planmodifier.List{listplanmodifier.UseStateForUnknown()},

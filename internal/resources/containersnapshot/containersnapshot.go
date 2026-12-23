@@ -47,8 +47,8 @@ func (r *snapResource) Metadata(_ context.Context, req resource.MetadataRequest,
 
 func (r *snapResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Snapshot d'un container. " +
-			"Immutable — toute modification force la recréation.",
+		MarkdownDescription: "Snapshot of a container. " +
+			"Immutable: any change forces replacement.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:      true,

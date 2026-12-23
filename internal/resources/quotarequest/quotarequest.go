@@ -46,7 +46,7 @@ func (r *qrResource) Metadata(_ context.Context, req resource.MetadataRequest, r
 func (r *qrResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Self-service quota increase request. The admin approves/rejects " +
-			"out-of-band — `status` reflects the current state. Destroying the resource removes it " +
+			"out-of-band: `status` reflects the current state. Destroying the resource removes it " +
 			"from TF state but doesn't recall the request.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -54,7 +54,7 @@ func (r *qrResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"field": schema.StringAttribute{
-				MarkdownDescription: "Champ quota visé (ex: `max_containers`, `max_cores`, `max_memory_mb`).",
+				MarkdownDescription: "Targeted quota field (e.g. `max_containers`, `max_cores`, `max_memory_mb`).",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
@@ -70,7 +70,7 @@ func (r *qrResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 				Computed: true,
 			},
 			"status": schema.StringAttribute{
-				MarkdownDescription: "pending | approved | rejected. Polling après création possible côté Terraform en utilisant `data.ccp_quota_request`.",
+				MarkdownDescription: "pending | approved | rejected. Poll it after creation from Terraform with `data.ccp_quota_request`.",
 				Computed:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},

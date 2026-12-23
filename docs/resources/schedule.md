@@ -2,14 +2,14 @@
 page_title: "ccp_schedule Resource - ccp"
 subcategory: "Scheduler"
 description: |-
-  Weekly start/stop planner — powers a VM, container, scale set, Kubernetes node pool or database instance off during declared windows and back on outside of them.
+  Weekly start/stop planner: powers a VM, container, scale set, Kubernetes node pool or database instance off during declared windows and back on outside of them.
 ---
 
 # ccp_schedule (Resource)
 
 Manages a **start/stop schedule** on CETIC Cloud. A schedule powers its
 target resource **off** during the weekly windows you declare and back
-**on** the rest of the time — the classic way to cut the bill on
+**on** the rest of the time: the classic way to cut the bill on
 non-production workloads by turning them off nights and week-ends.
 
 The target is addressed polymorphically by `resource_type` +
@@ -17,8 +17,8 @@ The target is addressed polymorphically by `resource_type` +
 containers, scale sets, Kubernetes node pools or database instances.
 
 ~> **Stopping is not destroying.** A scheduled-off resource is powered
-down, never deleted. For a `db_instance` the stored data is kept — only
-the compute is scaled to zero — so storage keeps billing while compute
+down, never deleted. For a `db_instance` the stored data is kept, only
+the compute is scaled to zero, so storage keeps billing while compute
 charges pause. Deleting the schedule powers the target back on.
 
 ~> **`resource_type` and `resource_id` are immutable.** Re-pointing a
@@ -29,7 +29,7 @@ schedule at a different target forces destroy + create. `name`,
 hour, so the platform rejects windows shorter than one hour, gaps shorter
 than one hour, overlapping windows, or more than two on/off cycles per day
 with a `422` and a clear message (e.g. *"a stop shorter than one hour or
-more than two cycles a day brings no saving — space your windows at least
+more than two cycles a day brings no saving: space your windows at least
 one hour apart"*). The provider surfaces that message verbatim in the plan
 error.
 
@@ -62,7 +62,7 @@ resource "ccp_schedule" "office_hours" {
 
 ### Turn a Kubernetes node pool off over the week-end
 
-`resource_type = "ccks_node_pool"` targets a single node pool — the
+`resource_type = "ccks_node_pool"` targets a single node pool: the
 control plane and the other pools are untouched.
 
 ```hcl
@@ -81,7 +81,7 @@ resource "ccp_schedule" "ci_pool_weekend" {
 
 ### Keep a plan without applying it
 
-Set `enabled = false` to keep the schedule defined but paused — the target
+Set `enabled = false` to keep the schedule defined but paused: the target
 stays in whatever power state it is currently in.
 
 ```hcl

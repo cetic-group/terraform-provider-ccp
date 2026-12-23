@@ -8,10 +8,10 @@ terraform {
 }
 
 provider "ccp" {
-  # api_key depuis env CCP_API_KEY
+  # api_key from env CCP_API_KEY
 }
 
-# ─── Pré-requis réseau ──────────────────────────────────────────────────────
+# ─── Network prerequisites ──────────────────────────────────────────────────────
 
 resource "ccp_vpc" "demo" {
   name   = "appgw-demo-vpc"

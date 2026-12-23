@@ -7,9 +7,9 @@ description: |-
 
 # ccp_db_valkey_instance (Resource)
 
-Manages a managed Valkey instance — an open-source, BSD-licensed Redis fork fully compatible with the Redis protocol and all Redis clients. Instances run on the shared regional Kubernetes workload cluster, isolated per tenant. Data is persisted on high-performance block storage.
+Manages a managed Valkey instance: an open-source, BSD-licensed Redis fork fully compatible with the Redis protocol and all Redis clients. Instances run on the shared regional Kubernetes workload cluster, isolated per tenant. Data is persisted on high-performance block storage.
 
-~> **Note:** `replicas` is set at creation and immutable — `1` provisions a single instance (`tier = "dev"`), `3` provisions an HA cluster (`tier = "prod"`). To migrate from dev to prod, create a new instance.
+~> **Note:** `replicas` is set at creation and immutable: `1` provisions a single instance (`tier = "dev"`), `3` provisions an HA cluster (`tier = "prod"`). To migrate from dev to prod, create a new instance.
 
 ~> **Note:** Provisioning is asynchronous. The provider polls until the instance reaches `active` status (~3 minutes single, ~5 minutes HA).
 
@@ -23,7 +23,7 @@ resource "ccp_db_valkey_instance" "app_cache" {
   vnet_id        = ccp_vnet.web.id
   plan           = "small"
   storage_gb     = 10
-  replicas       = 3 # HA cluster — `tier` will be computed as "prod"
+  replicas       = 3 # HA cluster: `tier` will be computed as "prod"
   engine_version = "8"
   tags           = ["cache", "valkey", "env:prod"]
 }
@@ -62,7 +62,7 @@ In addition to all arguments above, the following attributes are exported:
 
 - `id` - UUID of the instance.
 - `status` - Current status. One of: `provisioning`, `active`, `error`.
-- `tier` - Derived from `replicas` — `dev` (1 replica) or `prod` (3 replicas, HA).
+- `tier` - Derived from `replicas`: `dev` (1 replica) or `prod` (3 replicas, HA).
 - `endpoint_vnet_ip` - Private IP within the VNet for Valkey/Redis connections.
 - `endpoint_port` - TCP port (typically `6379`).
 - `cpu_millicores` - CPU allocation in millicores. Derived from `plan`.

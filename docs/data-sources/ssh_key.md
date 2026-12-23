@@ -20,6 +20,6 @@ data "ccp_ssh_key" "laptop" {
 ## Attributes Reference
 
 - `id`, `name`, `fingerprint`
-- `scope` — `user`, `org`, or `tenant`
+- `scope`: `user`, `org`, or `tenant`
 - `created_by_tenant_id`
 - `created_at`

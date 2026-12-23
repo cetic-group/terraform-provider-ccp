@@ -132,7 +132,7 @@ func (d *dbCredsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 			Required:            true,
 		},
 		"password": schema.StringAttribute{
-			MarkdownDescription: "Admin password — sensitive, do not commit.",
+			MarkdownDescription: "Admin password: sensitive, do not commit.",
 			Computed:            true,
 			Sensitive:           true,
 		},

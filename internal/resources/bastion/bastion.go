@@ -87,7 +87,7 @@ func (r *bastionResource) Metadata(_ context.Context, _ resource.MetadataRequest
 
 func (r *bastionResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a CETIC Cloud bastion — a managed secure SSH access appliance that " +
+		MarkdownDescription: "Manages a CETIC Cloud bastion: a managed secure SSH access appliance that " +
 			"fronts the private instances of one or more VPCs. Operators reach their otherwise-unreachable " +
 			"private hosts through a single, audited entry point instead of exposing every instance to the " +
 			"public internet. The CETIC Cloud API has no update endpoint, so any settable attribute " +
@@ -102,7 +102,7 @@ func (r *bastionResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Human-readable name (max 100 chars; alphanumerics, `_`, `-`, and spaces). " +
-					"Immutable — changing forces replacement.",
+					"Immutable: changing forces replacement.",
 				Required: true,
 				Validators: []validator.String{
 					stringvalidator.LengthAtMost(100),
@@ -117,7 +117,7 @@ func (r *bastionResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"region": schema.StringAttribute{
 				MarkdownDescription: "Region code the bastion is provisioned in (e.g. `RNN`). " +
-					"Immutable — changing forces replacement.",
+					"Immutable: changing forces replacement.",
 				Required: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -125,7 +125,7 @@ func (r *bastionResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"plan": schema.StringAttribute{
 				MarkdownDescription: "Sizing plan: `small`, `medium`, or `large` (defaults to `small`). " +
-					"Immutable — changing forces replacement.",
+					"Immutable: changing forces replacement.",
 				Optional: true,
 				Computed: true,
 				Default:  stringdefault.StaticString("small"),
@@ -138,7 +138,7 @@ func (r *bastionResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"vpc_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of the primary VPC whose private instances the bastion grants SSH " +
-					"access to. Immutable — changing forces replacement. For multi-VPC bastions, add the extra " +
+					"access to. Immutable: changing forces replacement. For multi-VPC bastions, add the extra " +
 					"VPCs through `vpc_ids` (this primary VPC is always included).",
 				Required: true,
 				PlanModifiers: []planmodifier.String{
@@ -147,8 +147,8 @@ func (r *bastionResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"vpc_ids": schema.ListAttribute{
 				MarkdownDescription: "UUIDs of all the VPCs the bastion fronts (1–5). The primary `vpc_id` is " +
-					"always part of the set — list it explicitly to control ordering, or add only the extra " +
-					"VPCs. If omitted, the bastion covers just `vpc_id`. Immutable — changing forces replacement.",
+					"always part of the set: list it explicitly to control ordering, or add only the extra " +
+					"VPCs. If omitted, the bastion covers just `vpc_id`. Immutable: changing forces replacement.",
 				Optional:    true,
 				Computed:    true,
 				ElementType: types.StringType,
@@ -159,7 +159,7 @@ func (r *bastionResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"public_ip_id": schema.StringAttribute{
 				MarkdownDescription: "UUID of a reserved public IP to attach to the bastion endpoint. " +
-					"If omitted, the platform allocates one. Immutable — changing forces replacement.",
+					"If omitted, the platform allocates one. Immutable: changing forces replacement.",
 				Optional: true,
 				Computed: true,
 				PlanModifiers: []planmodifier.String{
@@ -219,7 +219,7 @@ func (r *bastionResource) Configure(_ context.Context, req resource.ConfigureReq
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected provider data type",
-			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider — please report it.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got %T. This is a bug in the provider: please report it.", req.ProviderData),
 		)
 		return
 	}
@@ -398,7 +398,7 @@ func (r *bastionResource) Update(_ context.Context, _ resource.UpdateRequest, re
 	resp.Diagnostics.AddError(
 		"Update not supported",
 		"ccp_bastion has no mutable attributes; all changes force replacement. "+
-			"Reaching Update means the schema and the implementation are out of sync — please report this as a provider bug.",
+			"Reaching Update means the schema and the implementation are out of sync: please report this as a provider bug.",
 	)
 }
 

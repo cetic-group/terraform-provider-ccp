@@ -119,7 +119,7 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 	q := s.queue[k]
 	if len(q) == 0 {
 		s.mu.Unlock()
-		s.t.Errorf("testutil: unexpected request %s %s — no fixture left", r.Method, r.URL.Path)
+		s.t.Errorf("testutil: unexpected request %s %s: no fixture left", r.Method, r.URL.Path)
 		http.Error(w, `{"detail":"unexpected request in test"}`, http.StatusInternalServerError)
 		return
 	}

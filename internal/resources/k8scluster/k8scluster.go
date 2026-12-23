@@ -243,7 +243,7 @@ func (r *k8sResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 					"pools that inherited it on their current OS, so no existing node changes; only pools created " +
 					"afterwards get the new OS. The region must have a template of that OS for the cluster version. " +
 					"`rocky9` (Rocky Linux 9, withdrawn) is refused in a configuration; a state that holds it is read " +
-					"as is — leave `os_image` unset to keep it.",
+					"as is: leave `os_image` unset to keep it.",
 				Optional: true,
 				Computed: true,
 				Validators: []validator.String{
@@ -283,26 +283,26 @@ func (r *k8sResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 			},
 			// ── Autoscaler timers ──────────────────────────────────────────
 			"autoscaler_scale_down_delay_after_add": schema.StringAttribute{
-				MarkdownDescription: "Cluster Autoscaler — délai avant scale-down après un scale-up (ex: `10m`, `2h`). Mutable.",
+				MarkdownDescription: "Cluster Autoscaler: delay before a scale-down after a scale-up (e.g. `10m`, `2h`). Mutable.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("10m"),
 			},
 			"autoscaler_scale_down_unneeded_time": schema.StringAttribute{
-				MarkdownDescription: "Cluster Autoscaler — temps d'attente avant suppression d'un nœud inutilisé. Mutable.",
+				MarkdownDescription: "Cluster Autoscaler: how long a node must be unneeded before it is removed. Mutable.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("10m"),
 			},
 			// ── Ingress controller ─────────────────────────────────────────
 			"ingress_controller_enabled": schema.BoolAttribute{
-				MarkdownDescription: "Déployer un ingress controller dans le cluster. Mutable.",
+				MarkdownDescription: "Deploy an ingress controller in the cluster. Mutable.",
 				Optional:            true,
 				Computed:            true,
 				Default:             booldefault.StaticBool(true),
 			},
 			"ingress_controller_scope": schema.StringAttribute{
-				MarkdownDescription: "`internal` (VNet seul) ou `external` (IP publique). Mutable.",
+				MarkdownDescription: "`internal` (VNet only) or `external` (public IP). Mutable.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("internal"),
@@ -311,7 +311,7 @@ func (r *k8sResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 				},
 			},
 			"ingress_controller_class": schema.StringAttribute{
-				MarkdownDescription: "Implémentation de l'ingress : `incluster` (ingress controller Cilium déployé dans le cluster, IP gérée en interne — aucun load balancer additionnel) ou `managed` (load balancer dédié CETIC Cloud, paire HA avec bascule automatique). Mutable.",
+				MarkdownDescription: "Ingress implementation: `incluster` (Cilium ingress controller deployed in the cluster, IP managed internally, no additional load balancer) or `managed` (dedicated CETIC Cloud load balancer, HA pair with automatic failover). Mutable.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("incluster"),
@@ -320,36 +320,36 @@ func (r *k8sResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 				},
 			},
 			"ingress_public_ip_id": schema.StringAttribute{
-				MarkdownDescription: "UUID d'une IP publique pré-réservée pour l'ingress (scope `external`). Mutable.",
+				MarkdownDescription: "UUID of a pre-reserved public IP for the ingress (scope `external`). Mutable.",
 				Optional:            true,
 				Computed:            true,
 			},
 			"ingress_internal_ip": schema.StringAttribute{
-				MarkdownDescription: "IP privée VNet pré-réservée pour l'ingress (scope `internal`). Mutable.",
+				MarkdownDescription: "Pre-reserved private VNet IP for the ingress (scope `internal`). Mutable.",
 				Optional:            true,
 				Computed:            true,
 			},
 			"ingress_public_ip_address": schema.StringAttribute{
-				MarkdownDescription: "Adresse IP publique effective de l'ingress (computed).",
+				MarkdownDescription: "Effective public IP address of the ingress (computed).",
 				Computed:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			// ── Apiserver public IP (attach/détach, mutable) ───────────────
 			"apiserver_public_ip_id": schema.StringAttribute{
-				MarkdownDescription: "UUID d'une IP publique attachée à l'apiserver (kubeconfig public). " +
-					"Mutable : définir l'UUID attache l'IP, le retirer (`null`) la détache — " +
-					"sans recréer le cluster. Fonctionne à la création comme après coup.",
+				MarkdownDescription: "UUID of a public IP attached to the apiserver (public kubeconfig). " +
+					"Mutable: setting the UUID attaches the IP, removing it (`null`) detaches it, " +
+					"without recreating the cluster. Works at creation as well as later on.",
 				Optional:      true,
 				Computed:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"apiserver_internal_ip": schema.StringAttribute{
-				MarkdownDescription: "IP privée VNet pour l'endpoint apiserver. Forces replacement.",
+				MarkdownDescription: "Private VNet IP for the apiserver endpoint. Forces replacement.",
 				Optional:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"public_ip_address": schema.StringAttribute{
-				MarkdownDescription: "Adresse IP publique de l'apiserver (computed).",
+				MarkdownDescription: "Public IP address of the apiserver (computed).",
 				Computed:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
@@ -368,7 +368,7 @@ func (r *k8sResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 				PlanModifiers: []planmodifier.String{planAttrModifier{}},
 			},
 			"tier": schema.StringAttribute{
-				MarkdownDescription: "**Deprecated** — use `plan`. `dev` is `plan = \"starter\"`, `prod` is a paid " +
+				MarkdownDescription: "**Deprecated**: use `plan`. `dev` is `plan = \"starter\"`, `prod` is a paid " +
 					"plan (`standard` unless the cluster is already `pro`). Always consistent with `plan`; " +
 					"setting both with different topologies is an error.",
 				DeprecationMessage: "Use `plan` (starter, standard or pro) instead: `tier = \"dev\"` is " +
@@ -403,7 +403,7 @@ func (r *k8sResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 				"delete": "Teardown until the cluster is gone. Default `20m`.",
 			}),
 			"proxy_vip_vnet": schema.StringAttribute{
-				MarkdownDescription: "Adresse flottante sur le VNet partagée entre les frontaux apiserver primary+secondary (plans `standard` et `pro`, sinon null). C'est l'IP que le kubeconfig pointe en mode HA.",
+				MarkdownDescription: "Floating VNet address shared by the primary and secondary apiserver frontends (`standard` and `pro` plans, null otherwise). It is the IP the kubeconfig points at in HA mode.",
 				Computed:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
@@ -465,7 +465,7 @@ func (r *k8sResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 					},
 					"disk_gb": schema.Int64Attribute{
 						MarkdownDescription: "Root disk size (GB) of every node in the initial pool. " +
-							"Optional — the platform picks 20 GB (or the plan's minimum disk if higher) when omitted. No resize " +
+							"Optional: the platform picks 20 GB (or the plan's minimum disk if higher) when omitted. No resize " +
 							"endpoint exists for node pools, so changing it forces destroy + recreate " +
 							"of the cluster (like `name`/`plan`).",
 						Optional: true,
@@ -918,7 +918,7 @@ func (r *k8sResource) Create(ctx context.Context, req resource.CreateRequest, re
 	oidcGot, d := r.applyOIDC(ctx, final.ID, plan.OIDC, types.ObjectNull(oidcAttrTypes), defaultSettle)
 	if d.HasError() {
 		for _, e := range d.Errors() {
-			resp.Diagnostics.AddWarning("SSO OIDC not configured yet — retried by the next apply",
+			resp.Diagnostics.AddWarning("SSO OIDC not configured yet: retried by the next apply",
 				e.Summary()+": "+e.Detail())
 		}
 	} else if oidcGot != nil {
@@ -929,7 +929,7 @@ func (r *k8sResource) Create(ctx context.Context, req resource.CreateRequest, re
 	dnsGot, dnsDiags := r.applyCustomDNS(ctx, final.ID, plan.CustomDNS, final.CustomDNS, defaultSettle)
 	if dnsDiags.HasError() {
 		for _, e := range dnsDiags.Errors() {
-			resp.Diagnostics.AddWarning("Custom DNS not set yet — retried by the next apply",
+			resp.Diagnostics.AddWarning("Custom DNS not set yet: retried by the next apply",
 				e.Summary()+": "+e.Detail())
 		}
 	} else if dnsGot != nil {
@@ -946,7 +946,7 @@ func (r *k8sResource) Create(ctx context.Context, req resource.CreateRequest, re
 	if md := r.applyMaintenance(ctx, final.ID, &state, config.Maintenance,
 		types.ObjectNull(maintenanceAttrTypes), plan.Maintenance); md.HasError() {
 		for _, e := range md.Errors() {
-			resp.Diagnostics.AddWarning("Maintenance settings not applied yet — retried by the next apply",
+			resp.Diagnostics.AddWarning("Maintenance settings not applied yet: retried by the next apply",
 				e.Summary()+": "+e.Detail())
 		}
 		state.Maintenance = r.plannedMaintenanceFallback(ctx, final.ID, config.Maintenance)

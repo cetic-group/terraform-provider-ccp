@@ -2,20 +2,20 @@
 page_title: "ccp_secret Resource - ccp"
 subcategory: "Secret Manager"
 description: |-
-  Manages an encrypted secret in the CETIC Cloud Secret Manager — a generic key/value blob, K8s-agnostic.
+  Manages an encrypted secret in the CETIC Cloud Secret Manager: a generic key/value blob, K8s-agnostic.
 ---
 
 # ccp_secret (Resource)
 
 Manages a secret in the **CETIC Cloud Secret Manager**. A secret holds an
-encrypted `string → string` map (AES-256-GCM at rest) — it is a generic
+encrypted `string → string` map (AES-256-GCM at rest): it is a generic
 vault entry, **K8s-agnostic** by design. When projecting it into a
 Kubernetes cluster via the `CCPSecret` CRD, the native Kubernetes Secret
 type (`Opaque`, `kubernetes.io/tls`, …) is specified on the CRD at the
-workload cluster — not on this resource.
+workload cluster, not on this resource.
 
 ~> **`data` is `Sensitive` and stored in Terraform state.** Plaintext
-values are persisted in your state backend — keep it encrypted at rest
+values are persisted in your state backend: keep it encrypted at rest
 with restricted access (S3 SSE-KMS, Terraform Cloud workspace, etc.).
 
 ~> **Drift on `data` is NOT detected.** The CETIC Cloud reveal endpoint
@@ -26,12 +26,12 @@ out-of-band rotation, either change `data` in the config (which triggers
 a fresh rotate) or taint the resource and re-apply.
 
 ~> **`name` is immutable.** Changing it forces destroy + create (the
-API also rejects the change with `422` — the provider surfaces it as a
+API also rejects the change with `422`: the provider surfaces it as a
 clean `RequiresReplace` plan modifier).
 
 ~> **`description` and `tags` are mutable in place** via `PATCH`. When
 both `data` and metadata change in the same plan, the provider issues
-the `rotate` call first and the `PATCH` second — this keeps the audit
+the `rotate` call first and the `PATCH` second: this keeps the audit
 trail ordered (version bump precedes metadata edit).
 
 ## Example Usage
@@ -51,14 +51,14 @@ resource "ccp_secret" "db_password" {
 ### Secret carrying files (e.g. TLS keypair)
 
 The native Kubernetes Secret type (`kubernetes.io/tls`, etc.) is **not**
-specified here — it is decided on the `CCPSecret` CRD applied inside the
+specified here: it is decided on the `CCPSecret` CRD applied inside the
 workload cluster. From the platform's point of view this is just a
 key/value blob.
 
 ```hcl
 resource "ccp_secret" "wildcard_tls" {
   name        = "wildcard-cetic-tls"
-  description = "Wildcard TLS keypair — type set on the CCPSecret CRD"
+  description = "Wildcard TLS keypair: type set on the CCPSecret CRD"
   data = {
     "tls.crt" = file("./certs/wildcard.crt")
     "tls.key" = file("./certs/wildcard.key")
@@ -102,7 +102,7 @@ Secrets are imported using their UUID:
 terraform import ccp_secret.db_creds <secret_id>
 ```
 
-~> **Note:** After import, `data` is `null` in state — the provider does
+~> **Note:** After import, `data` is `null` in state: the provider does
 not implicitly call the audit-logged reveal endpoint. Run
 `terraform apply` with the expected `data` to reconcile (this will issue
 a `rotate` call, which bumps `version`). If you absolutely need to import

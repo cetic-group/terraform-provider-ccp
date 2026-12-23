@@ -1,4 +1,4 @@
-# CCP Monitor — watch the availability of a public web site and of a private
+# CCP Monitor: watch the availability of a public web site and of a private
 # TCP port, tested from the inside of its VPC.
 
 terraform {

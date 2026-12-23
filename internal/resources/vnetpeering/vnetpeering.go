@@ -49,7 +49,7 @@ func (r *peerResource) Metadata(_ context.Context, req resource.MetadataRequest,
 
 func (r *peerResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "L3 peering between two VNets — same tenant, intra-VPC or inter-VPC. " +
+		MarkdownDescription: "L3 peering between two VNets: same tenant, intra-VPC or inter-VPC. " +
 			"Both VNets must already exist. The peering is symmetric (only declare once).",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
