@@ -464,7 +464,7 @@ func (r *tgResource) Read(ctx context.Context, req resource.ReadRequest, resp *r
 		resp.Diagnostics.AddError("Failed to read AppGW target group", err.Error())
 		return
 	}
-	if got.HCEnabled == nil && state.HCEnabled.Equal(types.BoolValue(false)) {
+	if got.HCEnabled == nil && got.Kind != kindBucket && state.HCEnabled.Equal(types.BoolValue(false)) {
 		resp.Diagnostics.AddError("Health check state unavailable",
 			"The API omitted hc_enabled for a target group previously recorded as unmonitored. Upgrade the API before refreshing this resource.")
 		return

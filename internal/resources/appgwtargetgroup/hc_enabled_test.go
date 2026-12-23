@@ -1,10 +1,13 @@
 package appgwtargetgroup
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
 
 	"github.com/cetic-group/terraform-provider-ccp/internal/client"
+	"github.com/cetic-group/terraform-provider-ccp/internal/client/testutil"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -79,3 +82,33 @@ func TestHealthCheckConfirmation(t *testing.T) {
 }
 
 func boolPtr(v bool) *bool { return &v }
+
+// A bucket target is always recorded as unmonitored: an API that omits
+// hc_enabled must not fail its refresh, while an upstream recorded as
+// unmonitored still refuses to guess.
+func TestReadLegacyAPIWithoutHealthCheckState(t *testing.T) {
+	for name, tc := range map[string]struct {
+		api     client.AppGWTargetGroup
+		kind    string
+		wantErr bool
+	}{
+		"bucket":   {bucketAPI("", nil, nil), "bucket", false},
+		"upstream": {upstreamAPI(), "upstream", true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			ctx := context.Background()
+			server := testutil.NewTestServer(t, testutil.Routes{
+				{Method: "GET", Path: listPath, Body: []client.AppGWTargetGroup{tc.api}},
+			})
+			defer server.Close()
+			r := &tgResource{client: client.New(server.URL, "test", "test")}
+			m := tgResourceModel{ID: types.StringValue("tg"), AppGWID: types.StringValue("gw"), Name: types.StringValue("assets"),
+				Kind: types.StringValue(tc.kind), HCEnabled: types.BoolValue(false)}
+			resp := resource.ReadResponse{State: stateOf(t, r, m)}
+			r.Read(ctx, resource.ReadRequest{State: stateOf(t, r, m)}, &resp)
+			if resp.Diagnostics.HasError() != tc.wantErr {
+				t.Fatalf("error = %v, want %v: %v", resp.Diagnostics.HasError(), tc.wantErr, resp.Diagnostics)
+			}
+		})
+	}
+}
