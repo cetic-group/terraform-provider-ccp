@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// cetic-cloud-platform#2226 — `ccp_monitor_workspace` et
+// cetic-cloud-platform#2226: `ccp_monitor_workspace` et
 // `ccp_monitor_diagnostic_setting` à travers le vrai serveur du provider
 // (plan, apply, refresh, plan, import) contre une API simulée qui suit le code
 // de la plateforme (app/api/v1/monitor_workspaces.py) :
@@ -217,7 +217,7 @@ type monHarness struct {
 	*vpcHarness
 	typeName string
 	// computed : attributs Computed (ou Optional+Computed), qui reprennent
-	// l'état antérieur quand la configuration les laisse null — comme le
+	// l'état antérieur quand la configuration les laisse null: comme le
 	// ProposedNewState de Terraform core.
 	computed map[string]bool
 }

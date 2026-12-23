@@ -1,4 +1,4 @@
-// Tests for the ccp_iam_role data source — lookup by id or by name + built_in.
+// Tests for the ccp_iam_role data source: lookup by id or by name + built_in.
 package iamrole
 
 import (
@@ -100,10 +100,10 @@ func TestClient_GetRoleByName_BuiltInMismatch(t *testing.T) {
 	}
 }
 
-// ─── 4. Schema sanity — schema is registered without errors ────────────────
+// ─── 4. Schema sanity: schema is registered without errors ────────────────
 
 func TestSchema_RegistersWithoutDiagnostics(t *testing.T) {
-	// Light sanity check — instantiating the datasource and calling Schema
+	// Light sanity check: instantiating the datasource and calling Schema
 	// should not panic or set up diagnostics. Full schema validation is
 	// done by terraform plugin framework at plugin start.
 	d := &iamRoleDataSource{}

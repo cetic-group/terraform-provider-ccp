@@ -9,7 +9,7 @@
 //
 // L'attribut est donc `Optional` simple : la configuration fait autorité,
 // absence comprise, parce que l'API sait revenir à « pas de page ». Retirer
-// l'attribut du HCL doit alors envoyer `null` EXPLICITEMENT — d'où
+// l'attribut du HCL doit alors envoyer `null` EXPLICITEMENT: d'où
 // PatchValue, qui ne laisse jamais la clé absente quand la valeur change.
 package errorpage
 
@@ -59,7 +59,7 @@ func (pageValidator) ValidateString(_ context.Context, req validator.StringReque
 }
 
 // PatchValue rend le champ à mettre dans le PATCH, ou nil si rien ne change.
-// Quand la page est retirée du HCL, il rend `null` explicite — jamais une clé
+// Quand la page est retirée du HCL, il rend `null` explicite: jamais une clé
 // absente, que l'API lirait comme « inchangé ».
 func PatchValue(plan, state types.String) *client.NullableString {
 	if plan.IsUnknown() || plan.Equal(state) {
@@ -75,7 +75,7 @@ func PatchValue(plan, state types.String) *client.NullableString {
 // FromAPI projette la valeur relue sur l'état. Le serveur retire les espaces
 // de bord : une page écrite en heredoc (terminée par un saut de ligne) revient
 // sans lui. Si la valeur relue est exactement la valeur connue, une fois ses
-// bords nettoyés, on garde la valeur connue — sinon le plan suivant
+// bords nettoyés, on garde la valeur connue: sinon le plan suivant
 // proposerait de la réécrire, indéfiniment. Toute autre différence est une
 // dérive réelle et remonte telle quelle.
 func FromAPI(known types.String, api *string) types.String {

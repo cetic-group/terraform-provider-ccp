@@ -10,7 +10,7 @@
 //  1. `tier` belongs to the NETWORK, not to the zone. Every zone of the same
 //     `vpc_id` shares one name server. Declaring a second zone in the same
 //     network with a different `tier` is refused (409), and the message names
-//     the level actually in place — it is relayed verbatim.
+//     the level actually in place: it is relayed verbatim.
 //  2. The name server is not a resource. It appears with the first zone of a
 //     network and is torn down with the last one; there is nothing to create
 //     or destroy on its own.
@@ -290,7 +290,7 @@ func (r *dnsZoneResource) Configure(_ context.Context, req resource.ConfigureReq
 
 // stateFrom maps the API zone onto the model. `wantWait` is carried over from
 // the plan/state because `wait_for_verification` is a provider-side switch the
-// API knows nothing about — mapping it from a response would blank it.
+// API knows nothing about: mapping it from a response would blank it.
 func stateFrom(ctx context.Context, z *client.DNSZone, wantWait types.Bool) (dnsZoneModel, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
@@ -385,7 +385,7 @@ func stateFrom(ctx context.Context, z *client.DNSZone, wantWait types.Bool) (dns
 // `tier` is Required-like intent: the API answers with `resolver.tier`, the
 // level actually serving the network, which can differ from the request while
 // the zone waits for its ownership proof. Writing the API value over the
-// configured one would produce "inconsistent result after apply" — so the
+// configured one would produce "inconsistent result after apply", so the
 // configured value wins in `tier`, and the served one stays in `resolver_tier`.
 func applyTier(m *dnsZoneModel, configured types.String) {
 	if !configured.IsNull() && !configured.IsUnknown() {
@@ -470,7 +470,7 @@ func (r *dnsZoneResource) settle(ctx context.Context, z *client.DNSZone, wait bo
 }
 
 // pollVerify replays POST /verify until the platform accepts the proof. The
-// call is idempotent, and a rejection is not an error state — the record is
+// call is idempotent, and a rejection is not an error state: the record is
 // simply not visible yet from the platform's resolvers.
 func (r *dnsZoneResource) pollVerify(ctx context.Context, id string) (*client.DNSZone, error) {
 	deadline := time.Now().Add(verifyTimeout)
@@ -559,7 +559,7 @@ func (r *dnsZoneResource) Read(ctx context.Context, req resource.ReadRequest, re
 // Update handles the only non-replacing attribute of this resource:
 // `wait_for_verification`. Flipping it to `true` is the deliberate second
 // apply that checks the proof of ownership and waits for the zone to be
-// served — everything else forces replacement.
+// served: everything else forces replacement.
 func (r *dnsZoneResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state dnsZoneModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)

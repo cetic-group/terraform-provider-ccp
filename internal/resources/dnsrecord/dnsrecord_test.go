@@ -31,7 +31,7 @@ func recordSchema(t *testing.T) schema.Schema {
 }
 
 // A list would propose a change at every `terraform plan` as soon as the API
-// returned the values in a different order — with nothing having moved.
+// returned the values in a different order, with nothing having moved.
 func TestRecordsIsASet(t *testing.T) {
 	attr, ok := recordSchema(t).Attributes["records"]
 	if !ok {
@@ -55,7 +55,7 @@ func TestIdentityAttributesForceReplacement(t *testing.T) {
 			t.Fatalf("%s missing or not a string attribute", name)
 		}
 		if len(attr.PlanModifiers) == 0 {
-			t.Errorf("%s must force replacement — the API cannot change it in place", name)
+			t.Errorf("%s must force replacement: the API cannot change it in place", name)
 		}
 	}
 	ttl, ok := s.Attributes["ttl"].(schema.Int64Attribute)
@@ -114,7 +114,7 @@ func TestQualify(t *testing.T) {
 
 // The configured name must come back untouched. Writing the API's fully
 // qualified form over a Required attribute is what raises "inconsistent result
-// after apply" — the canonical form belongs in `fqdn`.
+// after apply": the canonical form belongs in `fqdn`.
 func TestStateFrom_KeepsTheConfiguredName(t *testing.T) {
 	rs := &client.DNSRecordSet{
 		ID: "r-1", ZoneID: "z-1", Name: "www.corp.internal", RecordType: "A",
@@ -133,7 +133,7 @@ func TestStateFrom_KeepsTheConfiguredName(t *testing.T) {
 }
 
 // On import there is no configured name yet, so the canonical form is the best
-// answer available — and the only one.
+// answer available, and the only one.
 func TestStateFrom_FallsBackToTheCanonicalNameOnImport(t *testing.T) {
 	rs := &client.DNSRecordSet{
 		ID: "r-1", ZoneID: "z-1", Name: "www.corp.internal", RecordType: "A",

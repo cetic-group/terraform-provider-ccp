@@ -1,7 +1,7 @@
 // Package vmsnapshot implements the ccp_vm_snapshot resource.
 //
 // Snapshot d'une VM. La création est
-// asynchrone — le resource bloque jusqu'à status=available.
+// asynchrone: le resource bloque jusqu'à status=available.
 // Note TF : un snapshot est immutable (pas d'Update). Pour modifier sa
 // description ou le renommer, il faut supprimer + recréer.
 package vmsnapshot

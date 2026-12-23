@@ -1,6 +1,6 @@
 // Package iampolicydocument implements the ccp_iam_policy_document data source.
 //
-// This is a pure HCL → JSON transformation — no API call. It mirrors the
+// This is a pure HCL → JSON transformation: no API call. It mirrors the
 // ergonomic interface popularised by `aws_iam_policy_document`:
 //
 //	data "ccp_iam_policy_document" "this" {
@@ -18,7 +18,7 @@
 //	}
 //
 // The `json` output attribute is a stable, JCS-style canonicalised JSON
-// string (UTF-8, sorted keys, no extra whitespace) — bit-for-bit
+// string (UTF-8, sorted keys, no extra whitespace): bit-for-bit
 // reproducible across runs given the same input. It can be plugged into
 // `ccp_iam_role.policy_document_json` without further processing; the
 // API will re-canonicalise but the SHA-256 hash will be identical.
@@ -168,7 +168,7 @@ func (d *policyDocumentDataSource) Schema(_ context.Context, _ datasource.Schema
 	}
 }
 
-// Configure is a no-op — the data source does not need the HTTP client.
+// Configure is a no-op: the data source does not need the HTTP client.
 func (d *policyDocumentDataSource) Configure(_ context.Context, _ datasource.ConfigureRequest, _ *datasource.ConfigureResponse) {
 }
 

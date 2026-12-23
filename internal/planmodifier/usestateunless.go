@@ -25,7 +25,7 @@ type useStateUnlessChanged struct{ watched []path.Path }
 // framework runs attribute plan modifiers in no guaranteed order, so an
 // Optional+Computed watched attribute may still be unknown here; it then counts
 // as unchanged, which holds only if it keeps its state value when unconfigured
-// (UseStateForUnknown) — the case of every attribute watched today.
+// (UseStateForUnknown): the case of every attribute watched today.
 func UseStateUnlessChanged(watched ...path.Path) planmodifier.String {
 	return useStateUnlessChanged{watched: watched}
 }

@@ -1,4 +1,4 @@
-// Package vnet implements the ccp_vnet data source — look up an existing
+// Package vnet implements the ccp_vnet data source: look up an existing
 // VNet by `(id, vpc_id)` or by `(name, vpc_id)`.
 package vnet
 

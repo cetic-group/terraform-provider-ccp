@@ -66,7 +66,7 @@ func IsAbove(target, current string) bool {
 // version when the control plane is upgraded. It never moves them down, and
 // the provider never downgrades either. So the desired version kept in the
 // state is the prior one (the configuration, written as the user wrote it,
-// `v` prefix included) as long as the actual version is at or above it — no
+// `v` prefix included) as long as the actual version is at or above it: no
 // perpetual diff, no attempt to roll a patched cluster back. The actual
 // version is exposed separately (`current_k8s_version`).
 //

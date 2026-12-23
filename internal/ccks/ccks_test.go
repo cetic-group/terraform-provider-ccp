@@ -44,7 +44,7 @@ func TestCompare(t *testing.T) {
 }
 
 // Floor: the desired version stays in the state while the platform runs it
-// or higher (automatic patch, pinned pool, console upgrade) — no perpetual
+// or higher (automatic patch, pinned pool, console upgrade): no perpetual
 // diff, no downgrade attempt.
 func TestFloor(t *testing.T) {
 	cases := []struct {
@@ -150,7 +150,7 @@ type fakeCCKS struct {
 	ops      []map[string]any
 	polls    int
 	fail     bool // the next operation fails
-	// finalContract: #2146 final — a failed upgrade leaves the cluster and the
+	// finalContract: #2146 final: a failed upgrade leaves the cluster and the
 	// pool `active` with error_message, effective unchanged (below k8s_version).
 	finalContract bool
 	relaunch      bool
@@ -292,7 +292,7 @@ func TestEnsureControlPlane_FailureThenSecondApplyRelaunches(t *testing.T) {
 			if err == nil || !strings.Contains(err.Error(), "rollout bloqué") || !strings.Contains(err.Error(), "Apply again") {
 				t.Fatalf("1st apply: want the failure and the hint, got %v", err)
 			}
-			// 2nd apply: k8s_version reads 1.35.0 (target) — must not be taken as done.
+			// 2nd apply: k8s_version reads 1.35.0 (target): must not be taken as done.
 			final, res, err := EnsureControlPlane(context.Background(), c, "cl-1", "v1.35.0", cpT)
 			if err != nil {
 				t.Fatalf("2nd apply: %v", err)

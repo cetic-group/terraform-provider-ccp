@@ -3,16 +3,16 @@
 // A VPN peer is a registered WireGuard client of a ccp_vpn_gateway. Two
 // enrollment models are supported, selected by whether `public_key` is set:
 //
-//   - Model A — bring-your-own-key: the user supplies `public_key`. The server
+//   - Model A: bring-your-own-key: the user supplies `public_key`. The server
 //     never sees a private key; the returned `config` is a skeleton with no
 //     `PrivateKey` line. `store_private_key`/`one_time` are irrelevant.
-//   - Model B — server-generated: `public_key` is omitted. The server generates
+//   - Model B: server-generated: `public_key` is omitted. The server generates
 //     a keypair and (when `store_private_key` is true, the default) returns a
 //     ready-to-use `config` containing the private key. `one_time` (default
 //     false) makes the config retrievable only once.
 //
 // CRUD semantics:
-//   - Create : POST /v1/vpn/gateways/{gateway_id}/peers — returns id, ip,
+//   - Create : POST /v1/vpn/gateways/{gateway_id}/peers: returns id, ip,
 //     public_key, model and config. `config` is returned ONLY here, so it is
 //     persisted in state and never re-fetched.
 //   - Read   : the API exposes no single-peer GET, so Read LISTS the gateway's
@@ -225,7 +225,7 @@ func (r *vpnPeerResource) Configure(_ context.Context, req resource.ConfigureReq
 }
 
 // applyCreateToModel maps the full create response (id, ip, public_key, model,
-// config) onto the model. Only call this from Create — the list response used
+// config) onto the model. Only call this from Create: the list response used
 // by Read omits config/model, so Read must NOT use this helper.
 func applyCreateToModel(ctx context.Context, m *vpnPeerResourceModel, p *client.VPNPeer) diag.Diagnostics {
 	var diags diag.Diagnostics

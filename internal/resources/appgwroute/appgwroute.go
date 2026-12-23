@@ -1,4 +1,4 @@
-// Package appgwroute implements the ccp_appgw_route resource — a single
+// Package appgwroute implements the ccp_appgw_route resource: a single
 // HTTP route (condition + policies) attached to a `ccp_appgw_listener`.
 //
 // Routes match on path + headers + methods against the listener's hostname
@@ -364,7 +364,7 @@ func apiBasicAuthUsers(in []basicAuthUserModel) []client.AppGWBasicAuthUser {
 	return out
 }
 
-// applyToModel maps the API route back onto the model. IMPORTANT — does
+// applyToModel maps the API route back onto the model. IMPORTANT: does
 // NOT touch BasicAuthUsers: the API never returns plaintext passwords,
 // so the caller must preserve the plan-side list before invoking this
 // (mirrors the secret.applySecretToModel pattern).

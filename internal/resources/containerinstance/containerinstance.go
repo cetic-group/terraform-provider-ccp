@@ -370,7 +370,7 @@ func (r *containerInstanceResource) Schema(_ context.Context, _ resource.SchemaR
 	}
 }
 
-// ModifyPlan warns — it does not refuse — when a `user_data` script is set on
+// ModifyPlan warns (it does not refuse) when a `user_data` script is set on
 // an isolated subnet. What the script downloads will not resolve, and the
 // container finishes starting without it; the failure shows in its own boot
 // logs. An isolated subnet is a supported configuration: see the package doc

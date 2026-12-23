@@ -384,7 +384,7 @@ func (r *vmInstanceResource) Schema(_ context.Context, _ resource.SchemaRequest,
 	}
 }
 
-// ModifyPlan warns — it does not refuse — when a `user_data` script is set on
+// ModifyPlan warns (it does not refuse) when a `user_data` script is set on
 // an isolated subnet. What the script downloads will not resolve, and the VM
 // finishes starting without it; the failure shows in its own boot logs. An
 // isolated subnet is a supported configuration, and a script that only writes
@@ -662,7 +662,7 @@ func (r *vmInstanceResource) Read(ctx context.Context, req resource.ReadRequest,
 // only returns the resolved IPv4 address, not the UUID, so we list+filter
 // to keep `public_ip_id` accurate in state for Read/Create/Update paths.
 // Quiet failures (network blip, transient API error) leave the prior value
-// untouched — the next plan/refresh will retry.
+// untouched: the next plan/refresh will retry.
 func refreshPublicIPID(ctx context.Context, c *client.Client, vmID string, dst *types.String) {
 	if c == nil || vmID == "" {
 		return
@@ -1037,7 +1037,7 @@ func stringsFromList(ctx context.Context, list types.List) ([]string, diag.Diagn
 
 // stringSlicesEqual compares two []string by length and element-wise (order
 // significant). Used to decide whether the tag list changed across a plan/
-// state delta — the API treats tag order as significant in the PATCH body.
+// state delta: the API treats tag order as significant in the PATCH body.
 func stringSlicesEqual(a, b []string) bool {
 	if len(a) != len(b) {
 		return false

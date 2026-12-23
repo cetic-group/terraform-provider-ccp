@@ -1,4 +1,4 @@
-// Tests for ccp_secret — covers the rotate vs PATCH split in Update(),
+// Tests for ccp_secret: covers the rotate vs PATCH split in Update(),
 // `data` preservation across Read() (no implicit reveal-endpoint call),
 // 404 idempotence on Delete, and applySecretToModel mapping.
 package secret
@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// baseFixture returns the JSON shape the API uses for /v1/secrets — note
+// baseFixture returns the JSON shape the API uses for /v1/secrets: note
 // the absence of `data`: the API never returns plaintext outside the
 // dedicated reveal endpoint.
 func baseFixture(id string) map[string]any {
@@ -30,7 +30,7 @@ func baseFixture(id string) map[string]any {
 	}
 }
 
-// ─── 1. Create — POST body carries data + payload, response stores metadata ─
+// ─── 1. Create: POST body carries data + payload, response stores metadata ─
 
 func TestCreateSecret_SendsDataAndMetadata(t *testing.T) {
 	srv := testutil.NewTestServer(t, testutil.Routes{
@@ -75,11 +75,11 @@ func TestCreateSecret_SendsDataAndMetadata(t *testing.T) {
 	}
 }
 
-// ─── 2. Read — GET response never carries `data` ───────────────────────────
+// ─── 2. Read: GET response never carries `data` ───────────────────────────
 
 func TestReadSecret_NoPlaintextInResponse(t *testing.T) {
 	body := baseFixture("sec-1")
-	// Explicit absence — the production API NEVER serializes `data` here.
+	// Explicit absence: the production API NEVER serializes `data` here.
 
 	srv := testutil.NewTestServer(t, testutil.Routes{
 		{Method: "GET", Path: "/v1/secrets/sec-1", Status: http.StatusOK, Body: body},
@@ -97,7 +97,7 @@ func TestReadSecret_NoPlaintextInResponse(t *testing.T) {
 	}
 }
 
-// ─── 3. Update — PATCH metadata only (no rotate when data unchanged) ───────
+// ─── 3. Update: PATCH metadata only (no rotate when data unchanged) ───────
 
 func TestUpdateSecret_PatchOnlyMetadata(t *testing.T) {
 	updated := baseFixture("sec-1")
@@ -141,7 +141,7 @@ func TestUpdateSecret_PatchOnlyMetadata(t *testing.T) {
 	}
 }
 
-// ─── 4. Rotate — POST to /rotate bumps version ─────────────────────────────
+// ─── 4. Rotate: POST to /rotate bumps version ─────────────────────────────
 
 func TestRotateSecret_BumpsVersion(t *testing.T) {
 	rotated := baseFixture("sec-1")
@@ -169,7 +169,7 @@ func TestRotateSecret_BumpsVersion(t *testing.T) {
 	}
 }
 
-// ─── 5. Delete — 404 is idempotent ─────────────────────────────────────────
+// ─── 5. Delete: 404 is idempotent ─────────────────────────────────────────
 
 func TestDeleteSecret_404IsIdempotent(t *testing.T) {
 	srv := testutil.NewTestServer(t, testutil.Routes{
@@ -183,7 +183,7 @@ func TestDeleteSecret_404IsIdempotent(t *testing.T) {
 	}
 }
 
-// ─── 6. GetSecretByName — client-side filter on /v1/secrets ────────────────
+// ─── 6. GetSecretByName: client-side filter on /v1/secrets ────────────────
 
 func TestGetSecretByName_FiltersClientSide(t *testing.T) {
 	list := []map[string]any{
@@ -224,7 +224,7 @@ func TestGetSecretByName_NotFound(t *testing.T) {
 	}
 }
 
-// ─── 7. applySecretToModel — mapping API → state, preserves Data ───────────
+// ─── 7. applySecretToModel: mapping API → state, preserves Data ───────────
 
 func TestApplySecretToModel_PreservesData(t *testing.T) {
 	desc := "test"
@@ -248,7 +248,7 @@ func TestApplySecretToModel_PreservesData(t *testing.T) {
 	if diags := applySecretToModel(context.Background(), m, api); diags.HasError() {
 		t.Fatalf("applySecretToModel diagnostics: %v", diags)
 	}
-	// applySecretToModel must NOT touch Data — callers handle that explicitly.
+	// applySecretToModel must NOT touch Data: callers handle that explicitly.
 	if !m.Data.Equal(preExistingData) {
 		t.Errorf("applySecretToModel clobbered Data: got %v", m.Data)
 	}
@@ -281,7 +281,7 @@ func TestApplySecretToModel_NullDescription(t *testing.T) {
 	}
 }
 
-// ─── 8. Schema enforcement — name regex ────────────────────────────────────
+// ─── 8. Schema enforcement: name regex ────────────────────────────────────
 
 func TestNameRegex(t *testing.T) {
 	cases := []struct {
@@ -291,7 +291,7 @@ func TestNameRegex(t *testing.T) {
 		{"db-creds", true},
 		{"a", true},
 		{"a-b-c-1-2-3", true},
-		// Path-based (Vault KV style) — segments joined by `/`.
+		// Path-based (Vault KV style): segments joined by `/`.
 		{"prod/db/credentials", true},
 		{"team-a/api-tokens/github", true},
 		{"a/b", true},

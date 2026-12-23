@@ -1,4 +1,4 @@
-// Package dnsrecords implements the ccp_dns_records data source — every record
+// Package dnsrecords implements the ccp_dns_records data source: every record
 // of a private DNS zone, including the ones the platform maintains.
 package dnsrecords
 

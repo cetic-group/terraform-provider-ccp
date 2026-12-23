@@ -1,4 +1,4 @@
-// Package emailaccounts implements the ccp_email_accounts data source — the
+// Package emailaccounts implements the ccp_email_accounts data source: the
 // mailboxes of the organisation, optionally restricted to one domain.
 //
 // No password appears here, in any shape: a mailbox password is reset, never

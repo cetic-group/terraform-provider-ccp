@@ -79,7 +79,7 @@ func (c corpusCase) hasNonASCII() bool {
 }
 
 // The plan-time validation must never refuse what the API accepts, and must
-// refuse everything it refuses — except where a value holds non-ASCII text,
+// refuse everything it refuses, except where a value holds non-ASCII text,
 // left to the API on purpose (Python/Go whitespace and length rules differ).
 func TestValidation_MatchesThePlatformCorpus(t *testing.T) {
 	raw, err := os.ReadFile("testdata/api_corpus.json")
@@ -101,7 +101,7 @@ func TestValidation_MatchesThePlatformCorpus(t *testing.T) {
 			t.Fatalf("cas %d : verdict PATCH absent du corpus (régénérer avec gen_corpus.py)", i)
 		}
 		if *c.APIAcceptsPatch != c.APIAccepts {
-			t.Errorf("cas %d : POST et PATCH divergent côté API (%v / %v) — une seule validation ne suffit plus : %+v",
+			t.Errorf("cas %d : POST et PATCH divergent côté API (%v / %v): une seule validation ne suffit plus : %+v",
 				i, c.APIAccepts, *c.APIAcceptsPatch, c)
 		}
 		if c.APIAccepts {

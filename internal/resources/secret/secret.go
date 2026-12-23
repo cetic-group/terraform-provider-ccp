@@ -5,7 +5,7 @@
 // Manager. It is intentionally K8s-agnostic: the Secret resource is a
 // generic vault entry. When projected into a Kubernetes cluster via the
 // `CCPSecret` CRD, the Kubernetes Secret type is specified at the CRD
-// level on the workload cluster — not here.
+// level on the workload cluster, not here.
 //
 // The plaintext `data` map is persisted in the Terraform state
 // (`Sensitive`) and never re-fetched from the API: the dedicated reveal
@@ -16,16 +16,16 @@
 // through the regular GET endpoint.
 //
 // CRUD semantics :
-//   - Create : POST /v1/secrets — sends the full payload, stores returned
+//   - Create : POST /v1/secrets: sends the full payload, stores returned
 //     metadata + the plan-side `data`.
-//   - Read   : GET /v1/secrets/{id} — refreshes metadata only. 404 ⇒
+//   - Read   : GET /v1/secrets/{id}: refreshes metadata only. 404 ⇒
 //     removed from state.
 //   - Update : PATCH for description/tags, POST .../rotate for `data`.
 //     When both change in a single plan, rotate happens first (cleaner
 //     audit log: version-bump preceeds metadata edit).
 //   - Delete : DELETE /v1/secrets/{id}. 404 ⇒ idempotent no-op.
 //
-// `name` is immutable — modifying it forces a replace (the API itself
+// `name` is immutable: modifying it forces a replace (the API itself
 // rejects the change with 422; we surface it as a RequiresReplace plan
 // modifier for cleaner UX).
 package secret
@@ -164,7 +164,7 @@ func (r *secretResource) Configure(_ context.Context, req resource.ConfigureRequ
 	r.client = c
 }
 
-// applySecretToModel maps an API Secret onto the model — WITHOUT touching
+// applySecretToModel maps an API Secret onto the model, WITHOUT touching
 // state.Data. Callers must pose Data themselves (Create / Update set it
 // from the plan; Read preserves the state value). Tags are normalised so
 // a `nil` API response and an empty list both produce an empty list in
@@ -408,7 +408,7 @@ func (r *secretResource) Delete(ctx context.Context, req resource.DeleteRequest,
 }
 
 // ImportState rebinds an existing secret by UUID. The `data` attribute
-// will be NULL after import — the API does not re-emit plaintext outside
+// will be NULL after import: the API does not re-emit plaintext outside
 // of the audit-logged reveal endpoint, and the provider chooses not to
 // call it implicitly. Run a `terraform apply` after import with the
 // expected `data` to reconcile.

@@ -11,8 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// ⚠️ Contrairement au bastion et à la passerelle VPN — dont l'API fige
-// elle-même `("small","medium","large")` et refuse le reste en 422 —, celle du
+// ⚠️ Contrairement au bastion et à la passerelle VPN: dont l'API fige
+// elle-même `("small","medium","large")` et refuse le reste en 422: , celle du
 // load balancer accepte `plan: str` sans validateur et le résout au catalogue
 // (`compute_plans`, clé `lb-<plan>`, kind `lb`). Le `OneOf` du provider y
 // rendait donc inaccessible tout plan ajouté au backoffice, sans que l'API
@@ -38,7 +38,7 @@ func TestPlan_NeFigePasLeCatalogue(t *testing.T) {
 			}, &vr)
 			if vr.Diagnostics.HasError() {
 				t.Fatalf("le schéma refuse le plan %q avant tout appel à l'API : %v\n"+
-					"l'API du load balancer ne fige aucune liste — elle résout la clé "+
+					"l'API du load balancer ne fige aucune liste: elle résout la clé "+
 					"au catalogue", cle, vr.Diagnostics.Errors())
 			}
 		}

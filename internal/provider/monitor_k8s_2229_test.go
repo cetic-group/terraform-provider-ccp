@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// cetic-cloud-platform#2229 — `ccp_monitor_k8s_collector` à travers le vrai
+// cetic-cloud-platform#2229: `ccp_monitor_k8s_collector` à travers le vrai
 // serveur du provider, contre une API simulée qui suit
 // app/api/v1/monitor_ccks.py.
 

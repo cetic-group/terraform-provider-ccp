@@ -6,12 +6,12 @@
 // instance to the public internet.
 //
 // CRUD semantics:
-//   - Create : POST /v1/bastions — returns the appliance metadata. The SSH
+//   - Create : POST /v1/bastions: returns the appliance metadata. The SSH
 //     endpoint (`endpoint_host` / `endpoint_port`) is populated once the
 //     appliance finishes provisioning, so both are Computed.
 //   - Read   : GET /v1/bastions/{id}. 404 ⇒ removed from state (drift).
 //   - Delete : DELETE /v1/bastions/{id}, then poll until the appliance is
-//     really gone — teardown is asynchronous, and without the wait a replace
+//     really gone: teardown is asynchronous, and without the wait a replace
 //     (destroy-then-create with the same name) would race the still-present
 //     appliance and get a 409.
 //
@@ -227,7 +227,7 @@ func (r *bastionResource) Configure(_ context.Context, req resource.ConfigureReq
 }
 
 // applyToModel maps an API Bastion onto the Terraform model. `status` is
-// volatile (known-after-apply) so it carries no UseStateForUnknown — see
+// volatile (known-after-apply) so it carries no UseStateForUnknown: see
 // the v2.0.4 fix. The endpoint fields are nullable until the
 // appliance finishes provisioning. Optional+Computed fields that the API may
 // omit from its response are preserved on the model rather than blindly

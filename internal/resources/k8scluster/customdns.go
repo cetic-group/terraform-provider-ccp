@@ -152,7 +152,7 @@ func customDNSValue(ctx context.Context, api []client.K8sCustomDNSEntry, prior t
 }
 
 // applyCustomDNS sends the PUT when the planned list differs from current
-// once normalised — never otherwise. Like `oidc`, the cluster is waited
+// once normalised: never otherwise. Like `oidc`, the cluster is waited
 // `active` first (an automatic maintenance may be running). Returns the
 // cluster read after the call, nil when nothing was sent.
 func (r *k8sResource) applyCustomDNS(ctx context.Context, id string, planned types.List, current []client.K8sCustomDNSEntry, activeTimeout time.Duration) (*client.K8sCluster, diag.Diagnostics) {

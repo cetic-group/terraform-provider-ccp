@@ -2,7 +2,7 @@
 //
 // Clé S3 scopée pour un tenant CETIC Cloud.
 // Les credentials (access_key, secret_key) sont retournés UNIQUEMENT à la
-// création — ils sont stockés sensibles dans l'état Terraform.
+// création: ils sont stockés sensibles dans l'état Terraform.
 // Immutable : toute modification force la recréation.
 package objectstoragekey
 

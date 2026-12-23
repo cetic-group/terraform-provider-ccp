@@ -2,7 +2,7 @@
 //
 // The resource manages the full lifecycle of a load balancer including its
 // listeners and their backends. Listeners are sent in the initial POST that
-// creates the LB — the backend exposes NO endpoint to add, patch or delete a
+// creates the LB: the backend exposes NO endpoint to add, patch or delete a
 // listener afterwards. Any change to an immutable listener field therefore
 // forces replacement of the whole LB (see ModifyPlan). Backends, on the other
 // hand, can be reconciled in place (add/update/remove) after creation.
@@ -436,7 +436,7 @@ func (r *lbResource) ValidateConfig(ctx context.Context, req resource.ValidateCo
 // knownListeners décode les blocs `listener` en tolérant les valeurs encore
 // inconnues : une liste de listeners inconnue rend nil, un listener inconnu est
 // rendu vide (aucun contrôle ne s'y déclenche), une liste de backends inconnue
-// — ou contenant un backend inconnu — laisse `Backends` vide. Les index sont
+// (ou contenant un backend inconnu) laisse `Backends` vide. Les index sont
 // préservés pour que les diagnostics visent le bon bloc.
 func knownListeners(ctx context.Context, raw types.List) ([]lbListenerModel, diag.Diagnostics) {
 	var diags diag.Diagnostics
@@ -500,7 +500,7 @@ func knownListeners(ctx context.Context, raw types.List) ([]lbListenerModel, dia
 	return out, diags
 }
 
-// listenerBlocksKnown — la liste et chacun de ses blocs sont connus.
+// listenerBlocksKnown: la liste et chacun de ses blocs sont connus.
 func listenerBlocksKnown(raw types.List) bool {
 	if raw.IsUnknown() {
 		return false
@@ -513,7 +513,7 @@ func listenerBlocksKnown(raw types.List) bool {
 	return true
 }
 
-// unknownListener — listener dont aucun champ n'est connu : validateCustomCert
+// unknownListener: listener dont aucun champ n'est connu : validateCustomCert
 // sort d'emblée et il n'a aucun backend à contrôler.
 func unknownListener() lbListenerModel {
 	return lbListenerModel{
@@ -522,7 +522,7 @@ func unknownListener() lbListenerModel {
 	}
 }
 
-// validateListeners — fonction pure, testée sans framework. Les valeurs encore
+// validateListeners: fonction pure, testée sans framework. Les valeurs encore
 // inconnues (références non résolues) ne déclenchent rien : `terraform
 // validate` ne doit pas échouer avant le plan.
 func validateListeners(listeners []lbListenerModel) diag.Diagnostics {
@@ -561,7 +561,7 @@ func validateCustomCert(l lbListenerModel, p path.Path) diag.Diagnostics {
 	return diags
 }
 
-// validateBackendTarget — exactement une cible, aligné sur `LbBackendCreate`
+// validateBackendTarget: exactement une cible, aligné sur `LbBackendCreate`
 // (4 cibles possibles à la création ; `target_ip` n'y figure pas).
 func validateBackendTarget(b lbBackendModel, p path.Path) diag.Diagnostics {
 	var diags diag.Diagnostics
@@ -586,7 +586,7 @@ func validateBackendTarget(b lbBackendModel, p path.Path) diag.Diagnostics {
 // ModifyPlan forces replacement of the whole LB when an immutable listener
 // field changes. Listeners cannot be added/removed/patched after creation
 // (no backend endpoint), so the only safe reconciliation is destroy+create.
-// Backend blocks and Computed-only fields are excluded — they reconcile in
+// Backend blocks and Computed-only fields are excluded: they reconcile in
 // place in Update(). Per the framework rules, ModifyPlan only appends to
 // RequiresReplace; it never rewrites Required attribute values.
 func (r *lbResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
@@ -618,7 +618,7 @@ func (r *lbResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequ
 
 // listenersRequireReplace returns true when the set of listeners differs on any
 // immutable field (count, protocol, listen_port, algorithm, health check,
-// domain, ACME settings). Backend blocks and weight are NOT considered — those
+// domain, ACME settings). Backend blocks and weight are NOT considered: those
 // reconcile in place. ACME credentials are write-only and never compared.
 // Listeners are matched by (protocol, listen_port).
 func listenersRequireReplace(plan, state []lbListenerModel) bool {
@@ -1114,7 +1114,7 @@ func (r *lbResource) ImportState(ctx context.Context, req resource.ImportStateRe
 }
 
 // backendKey returns a stable string key for backend deduplication during
-// reconcile. The identity is (target, port) — a backend has exactly one target
+// reconcile. The identity is (target, port): a backend has exactly one target
 // (container, VM, container scale set or VM scale set).
 func backendKey(b lbBackendModel) string {
 	var target string

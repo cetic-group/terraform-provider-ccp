@@ -15,7 +15,7 @@
 //     compute, and no incremental "add one value".
 //
 // `name` and `type` identify the record set: there is no route to change them.
-// They force replacement, which is the correct gesture — destroy and recreate.
+// They force replacement, which is the correct gesture: destroy and recreate.
 package dnsrecord
 
 import (
@@ -57,7 +57,7 @@ type dnsRecordResource struct{ client *client.Client }
 var recordTypes = []string{"A", "AAAA", "CNAME", "MX", "TXT", "SRV", "CAA"}
 
 // A value is sent as written. Padding it with spaces would be trimmed by the
-// API and the value read back would differ from the configured one — which
+// API and the value read back would differ from the configured one, which
 // Terraform reports as "inconsistent result after apply", far from the cause.
 var noSurroundingSpace = regexp.MustCompile(`^\S(.*\S)?$`)
 
@@ -179,7 +179,7 @@ func (r *dnsRecordResource) Configure(_ context.Context, req resource.ConfigureR
 // with the fully qualified name, while the configuration is free to use the
 // relative form. Overwriting a Required attribute with a value that differs
 // from the configuration is exactly what raises "inconsistent result after
-// apply" (provider pitfall #1) — so the configured name stays in `name`, and
+// apply" (provider pitfall #1), so the configured name stays in `name`, and
 // the canonical one is reported in `fqdn`.
 func stateFrom(ctx context.Context, rs *client.DNSRecordSet, name, recordType types.String) (dnsRecordModel, diag.Diagnostics) {
 	var diags diag.Diagnostics
@@ -262,7 +262,7 @@ func (r *dnsRecordResource) Read(ctx context.Context, req resource.ReadRequest, 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &next)...)
 }
 
-// Update sends the value set whole — that is the API's model, and trying to
+// Update sends the value set whole: that is the API's model, and trying to
 // compute a delta would be both wrong and racy.
 func (r *dnsRecordResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state dnsRecordModel
@@ -326,7 +326,7 @@ func qualify(name, zoneName string) string {
 	return n + "." + z
 }
 
-// ImportState takes `<zone_id>/<name>/<type>` — the identity of the record,
+// ImportState takes `<zone_id>/<name>/<type>`: the identity of the record,
 // since its UUID is not something a user has at hand. `name` accepts the same
 // forms as the attribute.
 func (r *dnsRecordResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {

@@ -1,7 +1,7 @@
 // Package quotarequest implements the ccp_quota_request Terraform resource.
 //
 // Demande d'augmentation de quota self-service. **One-shot** (pas de PATCH côté
-// API — l'admin approve/reject puis la demande est figée). Destroy = retire du
+// API: l'admin approve/reject puis la demande est figée). Destroy = retire du
 // state TF, ne supprime pas la demande côté API.
 package quotarequest
 
@@ -163,7 +163,7 @@ func (r *qrResource) Update(_ context.Context, _ resource.UpdateRequest, resp *r
 	resp.Diagnostics.AddError("Update not supported", "Quota requests are immutable; status is updated by the admin out-of-band.")
 }
 
-// Delete : NO-OP — l'API ne propose pas de DELETE sur quota_requests
+// Delete : NO-OP: l'API ne propose pas de DELETE sur quota_requests
 // (l'admin reject une demande au lieu). On retire juste du state TF.
 func (r *qrResource) Delete(_ context.Context, _ resource.DeleteRequest, _ *resource.DeleteResponse) {
 }

@@ -1,4 +1,4 @@
-// Package schedule implements the ccp_schedule data source — looks up an
+// Package schedule implements the ccp_schedule data source: looks up an
 // existing start/stop schedule by `id` or by `name` (exactly one must be
 // provided) and exposes its target, windows and computed power state / fee.
 package schedule

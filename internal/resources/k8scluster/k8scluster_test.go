@@ -1,11 +1,11 @@
-// Tests for ccp_k8s_cluster — the CCKS HA contract: `plan` (#2143) and its
+// Tests for ccp_k8s_cluster: the CCKS HA contract: `plan` (#2143) and its
 // deprecated alias `tier` (see plan_test.go for the planning rules). The
 // sibling HA field `proxy_vip_vnet` is Computed-only and only populated for a
 // paid plan.
 //
 // These are unit tests against the typed client and the resource Schema()
 // builder. Full acceptance tests (TF_ACC=1) require a live CCP API and are
-// out of scope here — the tier wiring at the HTTP layer is the critical
+// out of scope here: the tier wiring at the HTTP layer is the critical
 // surface, plus the schema metadata Terraform consumers depend on.
 package k8scluster
 
@@ -70,7 +70,7 @@ func TestCreate_TierDev(t *testing.T) {
 		VnetID:                   "vnet-1",
 		InitialPool:              client.K8sInitialPool{Name: "default", Plan: "small", Replicas: 1},
 		IngressControllerEnabled: true,
-		// Tier omitted — backend will stamp "dev" via API default.
+		// Tier omitted: backend will stamp "dev" via API default.
 	})
 	if err != nil {
 		t.Fatalf("CreateK8sCluster: %v", err)
@@ -83,7 +83,7 @@ func TestCreate_TierDev(t *testing.T) {
 	}
 
 	// When the caller leaves Tier empty, the JSON body must omit the field
-	// (json tag `tier,omitempty`) — the API then applies its own default.
+	// (json tag `tier,omitempty`): the API then applies its own default.
 	calls := srv.Calls()
 	if len(calls) != 1 {
 		t.Fatalf("expected exactly 1 call, got %d", len(calls))
@@ -137,7 +137,7 @@ func TestCreate_TierProd(t *testing.T) {
 
 // TestRead_LegacyClusterMissingTier verifies that clusters created before
 // the HA backend migration (no `tier` in the JSON response) don't break the
-// client — Go's JSON decoder leaves the field empty, and stateFromAPI
+// client: Go's JSON decoder leaves the field empty, and stateFromAPI
 // collapses it to the default ("dev").
 func TestRead_LegacyClusterMissingTier(t *testing.T) {
 	body := map[string]any{

@@ -1,8 +1,8 @@
-// Code for CETIC Container Registry (CCR) — Phase 6.
+// Code for CETIC Container Registry (CCR): Phase 6.
 //
 // CCR is a Distribution-based registry deployed in a per-tenant K8s
 // namespace within the regional shared workload cluster. Tenant-side it
-// has NO network resource (no VPC/VNet/Public IP) — exposure is via the
+// has NO network resource (no VPC/VNet/Public IP): exposure is via the
 // 2 shared regional Gateways (`registry-gateway-public` /
 // `registry-gateway-private` in `cilium-system`) controlled by the
 // `expose_public` / `expose_private` toggles. A single hostname is
@@ -32,7 +32,7 @@ type Registry struct {
 	StorageUsedGB  *int64  `json:"storage_used_gb,omitempty"`
 	// StorageGB is the provisioned storage quota (GB), distinct from
 	// StorageUsedGB (actual blob usage). Nil when the API does not echo it
-	// back — the provider then preserves the configured value (#577).
+	// back: the provider then preserves the configured value (#577).
 	StorageGB     *int      `json:"storage_gb,omitempty"`
 	LastPushAt    *string   `json:"last_push_at,omitempty"`
 	AdminUsername *string   `json:"admin_username,omitempty"`
@@ -43,7 +43,7 @@ type Registry struct {
 
 // RegistryCreateResponse is returned by POST /v1/registries.
 //
-// `admin_password` is delivered ONCE — same one-shot creds pattern as
+// `admin_password` is delivered ONCE: same one-shot creds pattern as
 // `ApiKeyCreateResponse.Token`. Callers MUST capture it before any Read()
 // (the API never re-emits it).
 type RegistryCreateResponse struct {
@@ -59,12 +59,12 @@ type RegistryCreateRequest struct {
 	ExposePrivate bool     `json:"expose_private"`
 	ImageTag      *string  `json:"image_tag,omitempty"`
 	Tags          []string `json:"tags,omitempty"`
-	// StorageGB overrides the provisioned storage quota (GB). Optional —
+	// StorageGB overrides the provisioned storage quota (GB). Optional:
 	// defaults to the platform-managed default when omitted (#577).
 	StorageGB *int `json:"storage_gb,omitempty"`
 }
 
-// RegistryUpdateRequest — PATCH /v1/registries/{id}. Toggle exposure +
+// RegistryUpdateRequest: PATCH /v1/registries/{id}. Toggle exposure +
 // edit tags. Name/cron/image not mutable post-creation in v1.
 type RegistryUpdateRequest struct {
 	ExposePublic  *bool    `json:"expose_public,omitempty"`
@@ -73,7 +73,7 @@ type RegistryUpdateRequest struct {
 }
 
 // RegistryResizeDiskRequest is sent to POST /v1/registries/{id}/resize-disk.
-// Grow-only — the API rejects a size smaller than the current quota (#577).
+// Grow-only: the API rejects a size smaller than the current quota (#577).
 type RegistryResizeDiskRequest struct {
 	StorageGB int `json:"storage_gb"`
 }

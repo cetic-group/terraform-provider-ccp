@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// cetic-cloud-platform#1734 — cycle complet de `ccp_vpc` à travers le vrai
+// cetic-cloud-platform#1734: cycle complet de `ccp_vpc` à travers le vrai
 // serveur du provider (plan, apply, refresh, plan) contre une API simulée qui
 // suit le contrat : `dedicated_egress_ip` false par défaut, IP attribuée
 // dans la requête qui active l'option, rendue dans celle qui la désactive.
@@ -118,7 +118,7 @@ func (h *vpcHarness) fail(step string, diags []*tfprotov6.Diagnostic) {
 	h.t.Helper()
 	for _, d := range diags {
 		if d.Severity == tfprotov6.DiagnosticSeverityError {
-			h.t.Fatalf("%s: %s — %s", step, d.Summary, d.Detail)
+			h.t.Fatalf("%s: %s: %s", step, d.Summary, d.Detail)
 		}
 	}
 }
@@ -340,7 +340,7 @@ func TestVPCCreatedWithDedicatedEgress(t *testing.T) {
 	}
 }
 
-// cetic-cloud-platform#1977 — état écrit par un provider d'avant, qui contient
+// cetic-cloud-platform#1977: état écrit par un provider d'avant, qui contient
 // encore `egress_ip_type`, puis `apply -refresh=false` alors que le statut de
 // l'IP a bougé côté plateforme. `alwaysNull` planifie un update en place ;
 // l'état rendu doit ÊTRE le plan (Terraform refuse tout écart : « Provider

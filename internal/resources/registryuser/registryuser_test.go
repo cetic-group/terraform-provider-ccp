@@ -1,4 +1,4 @@
-// Tests for ccp_registry_user — focuses on the one-shot password
+// Tests for ccp_registry_user: focuses on the one-shot password
 // preservation pattern (apikey-style).
 package registryuser
 
@@ -60,7 +60,7 @@ func TestList_ReadDoesNotReturnPassword(t *testing.T) {
 	if len(users) != 1 {
 		t.Fatalf("expected 1 user, got %d", len(users))
 	}
-	// Decode raw to verify password is absent — no field for it on
+	// Decode raw to verify password is absent: no field for it on
 	// RegistryUser by design.
 	raw, _ := json.Marshal(users[0])
 	if want := `"password"`; bytesContains(raw, want) {

@@ -1,4 +1,4 @@
-// Package emaildomain implements the ccp_email_domain data source — look up a
+// Package emaildomain implements the ccp_email_domain data source: look up a
 // hosted mail domain by `id` or by `name`.
 //
 // The reason to reach for it is `verification` and `dns_records`: the records

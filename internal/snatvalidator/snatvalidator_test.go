@@ -2,8 +2,8 @@
 //
 // The behaviour under test is a DIAGNOSTIC SEVERITY, and severity is the whole
 // point: the previous version raised a hard error, which closed a supported
-// configuration — a subnet with `snat = false` where the startup script needs
-// no internet at all — and left no way around it.
+// configuration: a subnet with `snat = false` where the startup script needs
+// no internet at all, and left no way around it.
 package snatvalidator
 
 import (
@@ -43,7 +43,7 @@ func run(t *testing.T, routes testutil.Routes, vnetID string) diag.Diagnostics {
 }
 
 // The core of #67: an isolated subnet is a supported configuration. Refusing it
-// closed valid work — a script that writes a file or starts software already in
+// closed valid work: a script that writes a file or starts software already in
 // the image needs no internet, and the check never looks at the script.
 func TestIsolatedSubnetWarnsAndDoesNotBlock(t *testing.T) {
 	diags := run(t, vnetRoutes(false), "vn-1")
@@ -74,7 +74,7 @@ func TestSubnetWithEgressSaysNothing(t *testing.T) {
 	}
 }
 
-// A probe failure says nothing about the subnet, so it must stay silent —
+// A probe failure says nothing about the subnet, so it must stay silent:
 // warning on every network blip would cry wolf.
 //
 // This silence is also WHY the verdict is a warning and not an error: a gate

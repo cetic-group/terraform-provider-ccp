@@ -6,7 +6,7 @@
 // of exposing instances to the public internet.
 //
 // CRUD semantics (mirrors ccp_bastion):
-//   - Create : POST /v1/vpn/gateways — returns the appliance metadata in
+//   - Create : POST /v1/vpn/gateways: returns the appliance metadata in
 //     `provisioning`, then poll GetVPNGateway until `active`. Waiting matters:
 //     the WireGuard endpoint (`endpoint_host`/`endpoint_port`/`public_key`) and
 //     the attached public IP are populated only once provisioning finishes (so
@@ -14,7 +14,7 @@
 //     ready") if they fire before the gateway is active.
 //   - Read   : GET /v1/vpn/gateways/{id}. 404 ⇒ removed from state (drift).
 //   - Delete : DELETE /v1/vpn/gateways/{id}, then poll until the appliance is
-//     really gone — teardown is asynchronous, and without the wait a replace
+//     really gone: teardown is asynchronous, and without the wait a replace
 //     (destroy-then-create with the same name) would race the still-present
 //     appliance and get a 409.
 //
@@ -82,7 +82,7 @@ type vpnGatewayResourceModel struct {
 // hyphen, and space, max 100 chars (length enforced separately).
 var nameValidatorPattern = regexp.MustCompile(`^[a-zA-Z0-9_\- ]+$`)
 
-// Polling parameters — Create waits up to createPollTimeout for the appliance
+// Polling parameters: Create waits up to createPollTimeout for the appliance
 // to leave `provisioning` and reach `active` (WireGuard appliance bring-up).
 const (
 	createPollInterval = 5 * time.Second
@@ -264,7 +264,7 @@ func (r *vpnGatewayResource) Configure(_ context.Context, req resource.Configure
 }
 
 // applyToModel maps an API VPNGateway onto the Terraform model. `status` is
-// volatile (known-after-apply) so it carries no UseStateForUnknown — see
+// volatile (known-after-apply) so it carries no UseStateForUnknown: see
 // the v2.0.4 fix. Optional+Computed fields that the API may omit from
 // its response are preserved on the model rather than blindly overwritten with
 // a zero value (provider pitfall #5).

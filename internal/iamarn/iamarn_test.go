@@ -1,6 +1,6 @@
 // Tests porting the API's ARN parser cases (66 distinct cases + helpers,
 // total 75 t.Run invocations) to Go. Behaviour parity with the Python parser
-// is the contract — if a test fails here it means the Go port diverges from
+// is the contract: if a test fails here it means the Go port diverges from
 // the source-of-truth implementation in `app/services/iam_arn.py`.
 package iamarn
 
@@ -14,7 +14,7 @@ const (
 	t2 = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
 )
 
-// ─── ParseArn — valid ────────────────────────────────────────────────────────
+// ─── ParseArn: valid ────────────────────────────────────────────────────────
 
 func TestParseArn_Valid(t *testing.T) {
 	cases := []struct {
@@ -111,7 +111,7 @@ func TestParseArn_Valid(t *testing.T) {
 	}
 }
 
-// ─── ParseArn — invalid ─────────────────────────────────────────────────────
+// ─── ParseArn: invalid ─────────────────────────────────────────────────────
 
 func TestParseArn_Invalid(t *testing.T) {
 	cases := []struct {

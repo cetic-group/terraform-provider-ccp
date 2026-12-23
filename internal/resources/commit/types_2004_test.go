@@ -58,7 +58,7 @@ func TestAutoRenewRefuseAuPlan(t *testing.T) {
 }
 
 // Revue de #121 : changer commit_type (remplacement) ET auto_renew dans le
-// même plan crée un nouvel engagement avec le nouvel auto_renew — pas
+// même plan crée un nouvel engagement avec le nouvel auto_renew: pas
 // d'erreur au plan.
 func TestAutoRenewAccepteAvecUnRemplacement(t *testing.T) {
 	ctx := context.Background()

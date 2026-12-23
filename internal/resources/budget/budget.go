@@ -1,4 +1,4 @@
-// Package budget provides the ccp_budget resource — manages a tenant's
+// Package budget provides the ccp_budget resource: manages a tenant's
 // monthly budget cap + alert thresholds.
 package budget
 

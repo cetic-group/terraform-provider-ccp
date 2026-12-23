@@ -188,7 +188,7 @@ const (
 )
 
 // isUniversal mirrors `motif_universel`: no literal character and at least
-// one `*` — on a repository pattern `/` is not a literal either.
+// one `*`: on a repository pattern `/` is not a literal either.
 func isUniversal(m string, repo bool) bool {
 	if m == "" || !strings.Contains(m, "*") {
 		return false

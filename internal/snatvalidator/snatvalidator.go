@@ -1,5 +1,5 @@
 // Package snatvalidator centralises the plan-time notice raised when a
-// resource carries a cloud-init `user_data` script in an ISOLATED subnet —
+// resource carries a cloud-init `user_data` script in an ISOLATED subnet:
 // one whose `snat` is `false`, with no outbound internet access.
 //
 // **It warns; it does not refuse.** That is a deliberate change (#67), and the
@@ -10,11 +10,11 @@
 //     platform preloads images and serves name resolution from inside the
 //     network, whole clusters live there. A `user_data` that writes a file,
 //     creates a user or starts software already in the image needs no internet
-//     at all — and the check never looks at the script, only at its presence.
+//     at all, and the check never looks at the script, only at its presence.
 //     A hard error therefore closed valid configurations, with no escape hatch.
 //  2. The check FAILED OPEN. The lookup below returns silently on any probe
 //     error, so a hard verdict was raised only when the probe worked, and
-//     skipped when it did not — it blocked whoever it could reach and let
+//     skipped when it did not: it blocked whoever it could reach and let
 //     everyone else through. A gate that is bypassed by breaking its own probe
 //     is not protecting anything; a warning that is occasionally absent is
 //     honest about what it is.
@@ -35,7 +35,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 )
 
-// CheckVnetSnat resolves the VNet by ID (no parent `vpc_id` required — see
+// CheckVnetSnat resolves the VNet by ID (no parent `vpc_id` required: see
 // `client.FindVNetByID`) and adds a WARNING to `diags` when the subnet is
 // isolated. Skips silently when `vnetID` is empty or the lookup itself fails.
 func CheckVnetSnat(ctx context.Context, c *client.Client, vnetID, reason string, diags *diag.Diagnostics) {

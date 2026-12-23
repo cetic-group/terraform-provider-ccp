@@ -2,7 +2,7 @@
 //
 // Kept in a dedicated file because client.go already exceeds 1500 lines.
 //
-// SECURITY — the `data` field (raw secret values) is intentionally NOT
+// SECURITY: the `data` field (raw secret values) is intentionally NOT
 // exposed by the typed `Secret` shape: GET endpoints never return it. Only
 // the dedicated reveal endpoint `/v1/secrets/{id}/value` returns it, and
 // the provider does NOT call it from CRUD (drift detection on `data` is
@@ -17,7 +17,7 @@ import (
 // ─── Secret ────────────────────────────────────────────────────────────────
 
 // Secret is the response shape for /v1/secrets{,/<id>}.
-// `data` is intentionally absent — the reveal endpoint is separate and
+// `data` is intentionally absent: the reveal endpoint is separate and
 // audit-logged.
 type Secret struct {
 	ID            string   `json:"id"`
@@ -39,7 +39,7 @@ type SecretCreatePayload struct {
 }
 
 // SecretUpdatePayload is the body of PATCH /v1/secrets/{id}.
-// All fields optional — pass nil to leave unchanged.
+// All fields optional: pass nil to leave unchanged.
 type SecretUpdatePayload struct {
 	Description *string   `json:"description,omitempty"`
 	Tags        *[]string `json:"tags,omitempty"`
@@ -51,7 +51,7 @@ type SecretRotatePayload struct {
 }
 
 // CreateSecret creates a secret with its initial encrypted payload.
-// The response does NOT echo `data` back — callers must keep the plan
+// The response does NOT echo `data` back: callers must keep the plan
 // values to persist into state.
 func (c *Client) CreateSecret(ctx context.Context, p SecretCreatePayload) (*Secret, error) {
 	var out Secret

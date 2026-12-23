@@ -1,7 +1,7 @@
 // Package registryuser implements the ccp_registry_user Terraform resource.
 //
 // Registry users are non-admin credentials provisioned through cesanta
-// docker_auth — used by CI pipelines and human contributors who need
+// docker_auth: used by CI pipelines and human contributors who need
 // scoped pull/push access. The admin user is auto-created with the
 // `ccp_registry` resource and not exposed here.
 //
@@ -9,7 +9,7 @@
 // again. It is captured into state at Create() and explicitly preserved
 // during Read() (same pattern as ccp_api_key.token / ccp_registry.admin_password).
 //
-// There is no Update — `username` is RequiresReplace and that's the only
+// There is no Update: `username` is RequiresReplace and that's the only
 // mutable field. To rotate a password, taint the resource: Terraform will
 // destroy + re-create which re-issues a fresh password.
 package registryuser

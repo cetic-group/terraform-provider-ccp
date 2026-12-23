@@ -2,7 +2,7 @@
 //
 // Instance Valkey managée (Bitnami Valkey chart sur le cluster K8s tenant).
 // 2 offres : replicas=1 (dev / standalone) ou replicas=3 (prod / HA replication).
-// Provisioning asynchrone (5-10 min) — Create poll jusqu'à status=active.
+// Provisioning asynchrone (5-10 min): Create poll jusqu'à status=active.
 // Pas d'Update (toutes les modifs forcent un replace en v1).
 package dbvalkeyinstance
 
@@ -277,7 +277,7 @@ func (r *dbvalkeyResource) ImportState(ctx context.Context, req resource.ImportS
 // several minutes on top. The former flat 10 minutes was shorter than a
 // 3-replica HA cluster actually takes: measured at 14m40s from provision_start
 // to service_ready, so an apply timed out on a provisioning that was
-// progressing normally — and left the instance tainted for no good reason.
+// progressing normally, and left the instance tainted for no good reason.
 func provisionTimeout(replicas types.Int64) time.Duration {
 	n := int64(1)
 	if !replicas.IsNull() && !replicas.IsUnknown() && replicas.ValueInt64() > 1 {

@@ -1,5 +1,5 @@
 // Package apikey implements the ccp_api_key data source.
-// The secret token is NEVER exposed — only at create time on the resource.
+// The secret token is NEVER exposed, only at create time on the resource.
 package apikey
 
 import (

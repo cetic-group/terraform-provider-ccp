@@ -21,7 +21,7 @@ var waitCalls = []string{
 // TestCreatePersistsStateBeforeWaiting guards the contract broken in #82: once
 // the create API call returns, the remote object exists. If the provider then
 // waits for provisioning and returns on failure without having written the
-// state, Terraform holds no record of the object — it is neither destroyed nor
+// state, Terraform holds no record of the object: it is neither destroyed nor
 // re-planned, and the next apply strands it and creates a second one.
 //
 // The check is deliberately made on the source rather than through a mocked
@@ -76,7 +76,7 @@ func TestCreatePersistsStateBeforeWaiting(t *testing.T) {
 			if !firstSet.IsValid() || firstSet > firstWait {
 				t.Errorf(
 					"%s: Create waits for provisioning at %s without having written the "+
-						"state first — a provisioning failure would strand the remote object "+
+						"state first: a provisioning failure would strand the remote object "+
 						"outside Terraform (see issue #82)",
 					file, fset.Position(firstWait))
 			}
@@ -85,7 +85,7 @@ func TestCreatePersistsStateBeforeWaiting(t *testing.T) {
 }
 
 // TestEarlyStateWriteDoesNotClobberThePlan guards the regression that shipped in
-// v6.6.2. The early write projects the create response into a model — and if it
+// v6.6.2. The early write projects the create response into a model, and if it
 // projects into `plan` itself, it overwrites what the practitioner asked for
 // with what the backend currently reports. Code further down reads `plan` to
 // decide follow-up calls, so that intent must survive.
@@ -153,7 +153,7 @@ func TestEarlyStateWriteDoesNotClobberThePlan(t *testing.T) {
 				if strings.HasPrefix(b.String(), "resp.State.Set(ctx, &plan)") {
 					t.Errorf(
 						"%s: the state write at %s targets `plan` itself. Project the create "+
-							"response into a copy — later code reads `plan` for the practitioner's "+
+							"response into a copy: later code reads `plan` for the practitioner's "+
 							"intent, and overwriting it drops that intent silently (see v6.6.2)",
 						file, fset.Position(call.Pos()))
 				}

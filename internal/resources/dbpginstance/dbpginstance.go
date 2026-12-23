@@ -1,6 +1,6 @@
 // Package dbpginstance implements the ccp_db_pg_instance Terraform resource.
 //
-// Instance PostgreSQL managée. Provisioning asynchrone — Create poll jusqu'à
+// Instance PostgreSQL managée. Provisioning asynchrone: Create poll jusqu'à
 // status=active. Seuls les réglages d'extensions se modifient en place
 // (extensions.go) ; le reste force un replace ou est refusé en Update.
 package dbpginstance
@@ -438,7 +438,7 @@ func (r *dbpgResource) ImportState(ctx context.Context, req resource.ImportState
 // several minutes on top. The former flat 10 minutes was shorter than a
 // 3-replica HA cluster actually takes: measured at 14m40s from provision_start
 // to service_ready, so an apply timed out on a provisioning that was
-// progressing normally — and left the instance tainted for no good reason.
+// progressing normally, and left the instance tainted for no good reason.
 func provisionTimeout(replicas types.Int64) time.Duration {
 	n := int64(1)
 	if !replicas.IsNull() && !replicas.IsUnknown() && replicas.ValueInt64() > 1 {

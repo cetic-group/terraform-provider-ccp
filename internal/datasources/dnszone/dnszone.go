@@ -1,4 +1,4 @@
-// Package dnszone implements the ccp_dns_zone data source — look up a private
+// Package dnszone implements the ccp_dns_zone data source: look up a private
 // DNS zone by `id` or by `name`.
 //
 // The main reason to reach for it is `resolver_endpoints`: the address to hand

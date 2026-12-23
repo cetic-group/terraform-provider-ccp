@@ -77,7 +77,7 @@ func TestLookupByLabelAmbiguous(t *testing.T) {
 	}
 }
 
-// #1612 — le type de l'IP est rendu par l'API et lisible via la data source.
+// #1612: le type de l'IP est rendu par l'API et lisible via la data source.
 func TestLookupReturnsType(t *testing.T) {
 	srv := testutil.NewTestServer(t, testutil.Routes{
 		{Method: "GET", Path: "/v1/public-ips", Status: http.StatusOK, Body: []map[string]any{
@@ -95,7 +95,7 @@ func TestLookupReturnsType(t *testing.T) {
 	}
 }
 
-// cetic-cloud-platform#1977 — l'IP de sortie d'un VPC arrive avec `type`
+// cetic-cloud-platform#1977: l'IP de sortie d'un VPC arrive avec `type`
 // null (ou sans la clé) : décodée sans erreur, null dans l'état.
 func TestLookupEgressIPWithoutType(t *testing.T) {
 	liste := []map[string]any{

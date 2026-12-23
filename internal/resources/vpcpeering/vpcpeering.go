@@ -113,7 +113,7 @@ func (r *peerResource) Configure(_ context.Context, req resource.ConfigureReques
 	r.client = c
 }
 
-// canonicalOrder returns (a, b) such that a <= b lexicographically — required
+// canonicalOrder returns (a, b) such that a <= b lexicographically: required
 // by the backend's CheckConstraint(vpc_a_id < vpc_b_id).
 func canonicalOrder(a, b string) (string, string) {
 	if a <= b {

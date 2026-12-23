@@ -1,7 +1,7 @@
 // Package containersnapshot implements the ccp_container_snapshot resource.
 //
 // Snapshot d'un container. La création est
-// asynchrone — le resource bloque jusqu'à status=available.
+// asynchrone: le resource bloque jusqu'à status=available.
 // Note TF : un snapshot est immutable (pas d'Update). Pour modifier sa
 // description ou le renommer, il faut supprimer + recréer.
 package containersnapshot

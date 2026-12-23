@@ -13,7 +13,7 @@ import (
 
 // ⚠️ Depuis IAM S3 v2 (2026-05-09), `POST /v1/object-storage/keys` rend
 // **410 Gone**. Laisser l'appel partir donnait un message d'API brut au milieu
-// d'un apply — vrai, mais sans dire quoi faire. On refuse au plus tôt, en
+// d'un apply: vrai, mais sans dire quoi faire. On refuse au plus tôt, en
 // nommant le remplaçant.
 //
 // Le test n'utilise AUCUN serveur : si la ressource appelait encore l'API, le
@@ -44,7 +44,7 @@ func TestCreate_RefuseEtNommeLeRemplacant(t *testing.T) {
 	detail := resp.Diagnostics.Errors()[0].Detail()
 	for _, attendu := range []string{"ccp_bucket_key", "410", "bucket_id"} {
 		if !strings.Contains(detail, attendu) {
-			t.Fatalf("le refus ne mentionne pas %q — l'utilisateur ne sait pas "+
+			t.Fatalf("le refus ne mentionne pas %q: l'utilisateur ne sait pas "+
 				"quoi faire :\n%s", attendu, detail)
 		}
 	}

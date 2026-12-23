@@ -1,5 +1,5 @@
 // Package applicationgateway implements the ccp_application_gateway
-// data source — look up an existing Application Gateway by `id` or by
+// data source: look up an existing Application Gateway by `id` or by
 // `(name, region)`.
 package applicationgateway
 

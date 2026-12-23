@@ -19,18 +19,18 @@ import (
 // ⚠️ **Pourquoi ce test existe.** La page de `ccp_container_scale_set`
 // documentait `replicas`, `min_replicas`, `max_replicas` et `current_replicas`
 // alors que le provider livre `desired_instances`, `min_instances`,
-// `max_instances` — et rien pour le quatrième. L'exemple de la page échouait
+// `max_instances`: et rien pour le quatrième. L'exemple de la page échouait
 // donc tel quel sur `Unsupported argument`. Même chose sur
 // `ccp_vnet_firewall_rule`, qui décrivait `src_cidr` / `dst_cidr` là où la v6
 // attend `source_cidr` / `dest_cidr`.
 //
 // Une relecture ne l'attrape pas : les deux fichiers sont justes séparément,
 // c'est leur ACCORD qui manque. On le vérifie donc contre les schémas réels,
-// obtenus en instanciant chaque ressource — pas en relisant le source.
+// obtenus en instanciant chaque ressource: pas en relisant le source.
 //
 // ⚠️ `_DETTE` liste les pages encore en écart, constatées en posant ce test.
 // Elles ne sont pas corrigées ici parce que le bon libellé demande de savoir ce
-// que la page VOULAIT dire — le deviner rendrait la doc fausse dans l'autre
+// que la page VOULAIT dire: le deviner rendrait la doc fausse dans l'autre
 // sens. La liste est là pour être vidée, pas pour durer.
 var _DETTE = map[string][]string{
 	"api_key":             {"access_key_prefix", "expires_at", "last_used_at"},
@@ -102,7 +102,7 @@ func attributsDuSchema(attrs map[string]rsschema.Attribute, blocs map[string]rss
 
 // ⚠️ Les BLOCS comptent aussi. Une première version ne parcourait que les
 // attributs et accusait `iam_policy_document` de documenter un `statement`
-// inexistant — alors que c'est un `ListNestedBlock`. Le test aurait fait
+// inexistant: alors que c'est un `ListNestedBlock`. Le test aurait fait
 // supprimer une ligne de documentation juste.
 func attributsDuSchemaDS(attrs map[string]dsschema.Attribute, blocs map[string]dsschema.Block) map[string]bool {
 	out := map[string]bool{}
@@ -176,7 +176,7 @@ func TestDoc_NeDecritQueDesAttributsLIVRES(t *testing.T) {
 		sort.Strings(manquants)
 		if len(manquants) > 0 {
 			fautes = append(fautes, "  docs/resources/"+court+".md décrit "+
-				strings.Join(manquants, ", ")+" — absent(s) du schéma livré")
+				strings.Join(manquants, ", ")+": absent(s) du schéma livré")
 		}
 	}
 
@@ -202,14 +202,14 @@ func TestDoc_NeDecritQueDesAttributsLIVRES(t *testing.T) {
 		sort.Strings(manquants)
 		if len(manquants) > 0 {
 			fautes = append(fautes, "  docs/data-sources/"+court+".md décrit "+
-				strings.Join(manquants, ", ")+" — absent(s) du schéma livré")
+				strings.Join(manquants, ", ")+": absent(s) du schéma livré")
 		}
 	}
 
 	if len(fautes) > 0 {
 		sort.Strings(fautes)
 		t.Fatalf("la documentation publiée décrit des attributs que le provider "+
-			"ne livre pas — un `terraform apply` copié depuis ces pages echoue "+
+			"ne livre pas: un `terraform apply` copié depuis ces pages echoue "+
 			"sur `Unsupported argument` :\n%s", strings.Join(fautes, "\n"))
 	}
 }

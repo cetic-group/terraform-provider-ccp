@@ -2,14 +2,14 @@
 //
 // CCR (CETIC Container Registry) is a Distribution-based registry deployed
 // in a per-tenant K8s namespace within the regional shared workload cluster.
-// Tenant-side it has NO network resource (no VPC/VNet/Public IP) — exposure
+// Tenant-side it has NO network resource (no VPC/VNet/Public IP): exposure
 // is via the 2 shared regional Gateways (`registry-gateway-public` /
 // `registry-gateway-private` in `cilium-system`) controlled by the
 // `expose_public` / `expose_private` toggles. A single hostname is served
 // via DNS split-horizon (public → public Gateway IP, private → private
 // Gateway IP).
 //
-// `admin_password` is returned ONLY by POST /v1/registries — Read() must
+// `admin_password` is returned ONLY by POST /v1/registries: Read() must
 // preserve the existing state value (same one-shot pattern as
 // ccp_api_key.token).
 package registry
@@ -250,7 +250,7 @@ func (r *registryResource) Configure(_ context.Context, req resource.ConfigureRe
 
 // setState maps the API representation onto the Terraform model.
 //
-// IMPORTANT — never touch m.AdminPassword here: it's a write-once attribute
+// IMPORTANT: never touch m.AdminPassword here: it's a write-once attribute
 // captured by Create() and the API never re-emits it.
 func setState(ctx context.Context, m *registryResourceModel, p *client.Registry) {
 	m.ID = types.StringValue(p.ID)

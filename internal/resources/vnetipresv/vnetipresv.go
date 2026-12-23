@@ -1,7 +1,7 @@
 // Package vnetipresv implements the ccp_vnet_ip_reservation resource.
 //
 // Réservation d'une plage IP privée dans un VNet CETIC Cloud.
-// La ressource est immutable — toute modification force la recréation.
+// La ressource est immutable: toute modification force la recréation.
 package vnetipresv
 
 import (

@@ -60,7 +60,7 @@ func (c *Client) RecheckEmailDomain(ctx context.Context, id string) (*EmailDomai
 }
 
 // DeleteEmailDomain removes the domain. Refused (409) while it still carries
-// mailboxes or aliases — deleting is not a cascade, it would destroy mail.
+// mailboxes or aliases: deleting is not a cascade, it would destroy mail.
 func (c *Client) DeleteEmailDomain(ctx context.Context, id string) error {
 	return c.do(ctx, http.MethodDelete, "/v1/email/domains/"+url.PathEscape(id), nil, nil)
 }

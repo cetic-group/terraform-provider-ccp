@@ -1,7 +1,7 @@
 // Package publicip implements the ccp_public_ip Terraform resource.
 //
 // A public IP in CETIC Cloud is allocated from a regional pool. Allocation and
-// release are synchronous — the API returns 201 with the full PublicIP record
+// release are synchronous: the API returns 201 with the full PublicIP record
 // and 204 on release. Attach/detach may complete asynchronously, so the
 // provider polls GetPublicIP after every attach/detach until the IP reaches a
 // quiescent status.
@@ -74,7 +74,7 @@ type publicIPResourceModel struct {
 // uuidPattern is a permissive RFC 4122 matcher for CETIC Cloud resource IDs.
 var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
-// noEdgeWhitespace rejects values with leading/trailing whitespace — the API
+// noEdgeWhitespace rejects values with leading/trailing whitespace: the API
 // trims them server-side, which would otherwise cause a perma-diff between
 // the configured and stored value.
 var noEdgeWhitespace = regexp.MustCompile(`^\S(.*\S)?$`)
@@ -83,7 +83,7 @@ var noEdgeWhitespace = regexp.MustCompile(`^\S(.*\S)?$`)
 //
 //   - attachPollTimeout: time we wait for `allocated` → `attached` (or vice
 //     versa on detach). Attaches converge asynchronously on the platform side.
-//     60s was too tight under load — convergence can take more than a minute,
+//     60s was too tight under load: convergence can take more than a minute,
 //     surfacing as a spurious timeout even though the attach succeeds.
 const (
 	pollInterval      = 5 * time.Second

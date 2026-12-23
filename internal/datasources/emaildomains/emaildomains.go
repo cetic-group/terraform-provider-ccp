@@ -1,4 +1,4 @@
-// Package emaildomains implements the ccp_email_domains data source — every
+// Package emaildomains implements the ccp_email_domains data source: every
 // hosted mail domain of the organisation.
 //
 // The list shape of the API carries no expected DNS records and no

@@ -1,5 +1,5 @@
 // Package applicationgateway implements the ccp_application_gateway
-// Terraform resource — the L7 Application Gateway, a managed
+// Terraform resource: the L7 Application Gateway, a managed
 // reverse proxy with TLS termination, SNI multi-cert, rate limiting and WAF presets.
 //
 // Listeners, target groups, target group members and routes are managed
@@ -297,7 +297,7 @@ func (r *appgwResource) Configure(_ context.Context, req resource.ConfigureReque
 
 // applyToModel maps an API ApplicationGateway onto the Terraform model.
 // CALLERS must preserve any plan-side intent (e.g. tags lists that the
-// API normalised) BEFORE invoking this helper — see provider pitfall #3.
+// API normalised) BEFORE invoking this helper: see provider pitfall #3.
 func applyToModel(ctx context.Context, gw *client.ApplicationGateway, m *appgwResourceModel) []string {
 	m.L7Policy = appgwpolicy.FromL7(m.L7Policy, gw.L7Policy)
 	m.SecurityRevision = types.Int64PointerValue(gw.SecurityRevision)
@@ -808,7 +808,7 @@ func (r *appgwResource) ImportState(ctx context.Context, req resource.ImportStat
 
 // pollUntilReady polls GetApplicationGateway until status == active, or
 // stops on error/deleting. The backend only ever surfaces creating →
-// active → error → deleting (no `updating` since v1.8.x — patches are
+// active → error → deleting (no `updating` since v1.8.x: patches are
 // applied in-place and the row stays `active` throughout).
 func pollUntilReady(ctx context.Context, c *client.Client, id string, timeout time.Duration) (*client.ApplicationGateway, error) {
 	deadline := time.Now().Add(timeout)

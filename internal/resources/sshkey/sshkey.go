@@ -5,7 +5,7 @@
 // `public_key` and `scope` therefore all force replacement on change.
 //
 // The CETIC Cloud API exposes no GET-by-id endpoint; the typed client emulates
-// it via list-and-filter and surfaces a 404 APIError when the key is gone —
+// it via list-and-filter and surfaces a 404 APIError when the key is gone:
 // callers detect that with client.IsNotFound for standard drift handling.
 package sshkey
 
@@ -297,7 +297,7 @@ func (r *sshKeyResource) Delete(ctx context.Context, req resource.DeleteRequest,
 // ImportState lets users adopt an existing key with `terraform import
 // ccp_ssh_key.example <uuid>`. Read fills the rest. The `public_key`
 // attribute remains unknown after import (the API never returns it); on the
-// next plan Terraform will see a diff and propose a replace — this is
+// next plan Terraform will see a diff and propose a replace: this is
 // expected and documented.
 func (r *sshKeyResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)

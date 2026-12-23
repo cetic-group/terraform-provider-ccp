@@ -1,4 +1,4 @@
-// Unit tests for ccp_application_gateway — exercises the client +
+// Unit tests for ccp_application_gateway: exercises the client +
 // pollUntilReady helper using testutil.NewTestServer. Acceptance tests
 // (TF_ACC=1) live in the consuming modules repo.
 package applicationgateway
@@ -16,7 +16,7 @@ import (
 )
 
 func fixtureCreating(id string) map[string]any {
-	// NOTE: pas de "vpc_id" — la vraie API (AppGwResponse) ne renvoie PAS ce champ.
+	// NOTE: pas de "vpc_id": la vraie API (AppGwResponse) ne renvoie PAS ce champ.
 	// Les fixtures doivent refléter le contrat réel pour attraper les régressions
 	// de mapping (cf. fix v4.1.2 : vpc_id écrasé par "" après apply).
 	return map[string]any{
@@ -157,7 +157,7 @@ func TestDelete_Idempotent(t *testing.T) {
 
 func TestApplyToModel_PreservesVpcIDWhenAPIOmitsIt(t *testing.T) {
 	// La vraie API (AppGwResponse) ne renvoie pas vpc_id. applyToModel ne doit
-	// jamais écraser la valeur configurée par une chaîne vide — sinon Terraform
+	// jamais écraser la valeur configurée par une chaîne vide: sinon Terraform
 	// échoue avec "Provider produced inconsistent result after apply" (fix v4.1.2).
 	m := appgwResourceModel{
 		VpcID: types.StringValue("vpc-from-config"),
@@ -169,7 +169,7 @@ func TestApplyToModel_PreservesVpcIDWhenAPIOmitsIt(t *testing.T) {
 		Plan:   "appgw-small",
 		VnetID: "vnet-1",
 		Status: "active",
-		// VpcID volontairement absent (zero value) — comme la vraie réponse API.
+		// VpcID volontairement absent (zero value): comme la vraie réponse API.
 	}
 	applyToModel(context.Background(), gw, &m)
 

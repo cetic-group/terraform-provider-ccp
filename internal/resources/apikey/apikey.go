@@ -1,6 +1,6 @@
 // Package apikey implements the ccp_api_key Terraform resource.
 //
-// Le token est retourné UNIQUEMENT à la création — sensible, écrit en state
+// Le token est retourné UNIQUEMENT à la création: sensible, écrit en state
 // (`token` attribute marqué Sensitive). Toute modification de scopes ou
 // expires_in_days force un replace (le token change).
 package apikey

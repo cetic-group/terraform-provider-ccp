@@ -2,7 +2,7 @@
 //
 // Le scale set fait grandir/réduire un pool de containers identiques selon
 // `desired_instances` (entre min et max). Les containers individuels sont
-// gérés par CL en interne — pas exposés en TF state pour éviter les drifts
+// gérés par CL en interne: pas exposés en TF state pour éviter les drifts
 // avec l'auto-repair / auto-scale.
 package containerscaleset
 
@@ -212,7 +212,7 @@ func (r *cssResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 	}
 }
 
-// ModifyPlan warns — it does not refuse — when the scale set carries a
+// ModifyPlan warns (it does not refuse) when the scale set carries a
 // `user_data` script in an isolated subnet. Every cloned container runs the
 // same script, so whatever in it reaches outside fails identically on all of
 // them. Isolated subnets are a supported configuration and plenty of scripts

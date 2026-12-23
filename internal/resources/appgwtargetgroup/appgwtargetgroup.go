@@ -1,5 +1,5 @@
 // Package appgwtargetgroup implements the ccp_appgw_target_group
-// Terraform resource — either a pool of backends with load-balancing algorithm
+// Terraform resource, either a pool of backends with load-balancing algorithm
 // and health-check configuration (`kind = "upstream"`), or a public bucket
 // served directly by the gateway (`kind = "bucket"`), used by routes via
 // `target_group_id`.

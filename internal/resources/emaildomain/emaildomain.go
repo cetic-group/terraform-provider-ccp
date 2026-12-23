@@ -5,7 +5,7 @@
 // domain. That shapes the whole resource:
 //
 //   - `verification` carries the record to publish, and `dns_records` the MX,
-//     SPF, DKIM and DMARC lines expected in the public zone — each with the
+//     SPF, DKIM and DMARC lines expected in the public zone: each with the
 //     state actually observed there. Both are computed: the apply does not
 //     block waiting for a gesture that happens outside Terraform.
 //   - `wait_for_verification` is the deliberate second apply that checks the
@@ -107,7 +107,7 @@ func (r *emailDomainResource) Metadata(_ context.Context, _ resource.MetadataReq
 }
 
 // dnsRecordSchema is the shape of `verification` and of each `dns_records`
-// entry — one description, used in both places.
+// entry: one description, used in both places.
 func dnsRecordAttributes() map[string]schema.Attribute {
 	return map[string]schema.Attribute{
 		"type":  schema.StringAttribute{Computed: true, MarkdownDescription: "Record type: `MX`, `TXT`, `CNAME` or `TLSA`."},

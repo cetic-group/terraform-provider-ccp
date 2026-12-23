@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// cetic-cloud-platform#1984 — cycle complet de `ccp_registry_cleanup_schedule`
+// cetic-cloud-platform#1984: cycle complet de `ccp_registry_cleanup_schedule`
 // à travers le vrai serveur du provider (validate, plan, apply, refresh, plan,
 // import) contre une API simulée qui suit le code de la plateforme :
 //
@@ -37,7 +37,7 @@ type fakeCleanupAPI struct {
 	posts   []map[string]any
 	patches []map[string]any
 	deletes int
-	// registryGone: la registry a été supprimée — la liste répond 404.
+	// registryGone: la registry a été supprimée: la liste répond 404.
 	registryGone bool
 }
 
@@ -210,7 +210,7 @@ func (h *cleanupHarness) cfg(set map[string]any) tftypes.Value {
 }
 
 // computedAttrs: seuls les attributs Computed (ou Optional+Computed) reprennent
-// l'état antérieur quand la configuration les laisse null — comme le
+// l'état antérieur quand la configuration les laisse null: comme le
 // ProposedNewState de Terraform core. Un Optional pur (`cron`, `value`) retiré
 // de la configuration est proposé null.
 var computedAttrs = map[string]bool{"id": true, "slot": true, "last_dispatched_at": true,

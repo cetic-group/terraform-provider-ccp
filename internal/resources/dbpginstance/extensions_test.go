@@ -412,8 +412,8 @@ func activeWithExtensions() map[string]any {
 }
 
 // TestCreateFailsWhenExtensionsAreStillPending: accepted but not in effect
-// when the wait ends. The state holds what the platform reports — the
-// accepted settings, with extensions_status "pending" — and the message says
+// when the wait ends. The state holds what the platform reports: the
+// accepted settings, with extensions_status "pending", and the message says
 // the next apply waits for them.
 func TestCreateFailsWhenExtensionsAreStillPending(t *testing.T) {
 	fastWait(t, 0)

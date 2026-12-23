@@ -1,7 +1,7 @@
 // Application Gateway v1 client wrappers.
 //
 // Endpoints under `/v1/app-gateways/...`. Mutation calls trigger an async
-// configuration reload — provider Read() must poll the gateway
+// configuration reload: provider Read() must poll the gateway
 // `status` field for stabilisation.
 package client
 
@@ -107,7 +107,7 @@ func (c *Client) ListAppGWListeners(ctx context.Context, appgwID string) ([]AppG
 	return out, nil
 }
 
-// GetAppGWListener — the API exposes single-listener GET; if not available
+// GetAppGWListener: the API exposes single-listener GET; if not available
 // we fall back to list-and-filter at call site. For consistency with other
 // resources we expose a single-entity wrapper here.
 func (c *Client) GetAppGWListener(ctx context.Context, appgwID, listenerID string) (*AppGWListener, error) {
@@ -155,7 +155,7 @@ func (c *Client) DeleteAppGWListener(ctx context.Context, appgwID, listenerID st
 }
 
 // RotateAppGWListenerCert pose un nouveau certificat client sur un listener
-// existant (#1579) — rotation en place, sans recréer le listener.
+// existant (#1579): rotation en place, sans recréer le listener.
 func (c *Client) RotateAppGWListenerCert(ctx context.Context, appgwID, listenerID string, body ListenerCertificateUpload) (*AppGWListener, error) {
 	var out AppGWListener
 	if err := c.do(ctx, http.MethodPost, "/v1/app-gateways/"+appgwID+"/listeners/"+listenerID+"/renew-cert", body, &out); err != nil {
@@ -182,7 +182,7 @@ func (c *Client) ListAppGWTargetGroups(ctx context.Context, appgwID string) ([]A
 	return out, nil
 }
 
-// GetAppGWTargetGroup — the API does not expose a single-entity GET
+// GetAppGWTargetGroup: the API does not expose a single-entity GET
 // (GET /target-groups/{id} → 405 Method Not Allowed). We list and filter
 // client-side, same pattern as GetAppGWListener.
 func (c *Client) GetAppGWTargetGroup(ctx context.Context, appgwID, tgID string) (*AppGWTargetGroup, error) {
@@ -220,9 +220,9 @@ func (c *Client) DeleteAppGWTargetGroup(ctx context.Context, appgwID, tgID strin
 
 // ─── Target Group Member ─────────────────────────────────────────────────────
 
-// ListAppGWTargetGroupMembers — the API does not expose a member list
+// ListAppGWTargetGroupMembers: the API does not expose a member list
 // endpoint (GET /target-groups/{id}/members does not exist). Members are
-// embedded in the target-group list response — we resolve the TG and
+// embedded in the target-group list response: we resolve the TG and
 // return its embedded members.
 func (c *Client) ListAppGWTargetGroupMembers(ctx context.Context, appgwID, tgID string) ([]AppGWTargetGroupMember, error) {
 	tg, err := c.GetAppGWTargetGroup(ctx, appgwID, tgID)
@@ -275,7 +275,7 @@ func (c *Client) ListAppGWRoutes(ctx context.Context, appgwID string) ([]AppGWRo
 	return out, nil
 }
 
-// GetAppGWRoute — the API does not expose a single-entity GET
+// GetAppGWRoute: the API does not expose a single-entity GET
 // (GET /routes/{id} → 405 Method Not Allowed). We list and filter client-side.
 func (c *Client) GetAppGWRoute(ctx context.Context, appgwID, routeID string) (*AppGWRoute, error) {
 	list, err := c.ListAppGWRoutes(ctx, appgwID)

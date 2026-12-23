@@ -188,7 +188,7 @@ func isSegmentValidCharset(segment string) bool {
 //     resources: ["*"]).
 //   - Otherwise, the 6 segments are matched segment-by-segment, with `*`/`?`
 //     wildcards allowed within each segment. For the 6th segment
-//     (resource_path), free fnmatch is allowed — `*` can traverse `/`.
+//     (resource_path), free fnmatch is allowed: `*` can traverse `/`.
 //
 // Returns false if either argument is malformed (no panic).
 func MatchArn(pattern, target string) bool {

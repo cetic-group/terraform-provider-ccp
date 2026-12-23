@@ -1,4 +1,4 @@
-// Tests for ccp_registry_acl — CRUD with a focus on actions validation
+// Tests for ccp_registry_acl: CRUD with a focus on actions validation
 // and PATCH idempotence.
 package registryacl
 

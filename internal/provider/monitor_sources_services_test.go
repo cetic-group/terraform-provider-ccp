@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// Plateforme v4.48.0 (#2307 à #2310) — les sources « services » de CCP
+// Plateforme v4.48.0 (#2307 à #2310): les sources « services » de CCP
 // Monitor : passerelle VPN, registry, load balancer, application gateway et
 // bastion se connectent comme une VM, sans agent. Contrat : `SourceType` de
 // app/schemas/monitor.py et CHECK `ck_monitor_sources_resource_type`.

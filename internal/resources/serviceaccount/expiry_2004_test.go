@@ -42,7 +42,7 @@ func TestKeepConfiguredExpiry(t *testing.T) {
 }
 
 // Revue de #121 : `TimeWithinTolerance` doit passer AVANT `RequiresReplace`
-// dans le schéma de `expires_at` — sinon le premier plan après la montée du
+// dans le schéma de `expires_at`: sinon le premier plan après la montée du
 // provider remplace le compte (état écrit avec l'heure exacte de l'API).
 func TestToleranceAvantRequiresReplace(t *testing.T) {
 	var resp resource.SchemaResponse

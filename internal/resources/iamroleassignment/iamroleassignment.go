@@ -2,7 +2,7 @@
 //
 // An assignment attaches a role to a principal of one of the 4 types:
 // `org_member`, `api_key`, `service_account`, `ccks_workload`. All
-// attributes (role_id, principal_*, expires_at) force replacement — there
+// attributes (role_id, principal_*, expires_at) force replacement: there
 // is no PATCH endpoint and v1 keeps the model immutable.
 package iamroleassignment
 

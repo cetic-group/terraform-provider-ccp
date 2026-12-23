@@ -1,7 +1,7 @@
 // Package serviceaccount implements the ccp_service_account Terraform resource.
 //
 // A service account is a machine identity (token-based, prefix `ccp_sa_`) used
-// to attach IAM roles to a non-human caller — e.g. a CI pipeline or a
+// to attach IAM roles to a non-human caller, e.g. a CI pipeline or a
 // long-running automation job. Service accounts are scoped to the calling
 // org and authenticate by Bearer token like API keys, but their permissions
 // come **only** from IAM role assignments (no static `scope` like
@@ -16,7 +16,7 @@
 // To rotate the token, taint the resource: the destroy + create cycle
 // issues a fresh token. (Native rotation is exposed by the API on
 // `POST /v1/service-accounts/{id}/rotate` but Terraform's declarative
-// model maps poorly to it — taint or `terraform apply -replace` are the
+// model maps poorly to it: taint or `terraform apply -replace` are the
 // idiomatic answer.)
 package serviceaccount
 
@@ -160,7 +160,7 @@ func (r *serviceAccountResource) Configure(_ context.Context, req resource.Confi
 	r.client = c
 }
 
-// applySAToModel maps an API ServiceAccount onto the model — WITHOUT touching
+// applySAToModel maps an API ServiceAccount onto the model, WITHOUT touching
 // state.Token. Callers must pose Token themselves (Create reveals it once;
 // Read preserves the state value).
 func applySAToModel(m *serviceAccountResourceModel, p *client.ServiceAccount) {
@@ -357,7 +357,7 @@ func (r *serviceAccountResource) Delete(ctx context.Context, req resource.Delete
 }
 
 // ImportState rebinds an existing service account by UUID. The `token`
-// attribute will be NULL after import — the API does not re-emit it.
+// attribute will be NULL after import: the API does not re-emit it.
 func (r *serviceAccountResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }

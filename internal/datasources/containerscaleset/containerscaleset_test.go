@@ -34,7 +34,7 @@ func TestLookupByID(t *testing.T) {
 
 // ⚠️ LE test de #75 : le détail PORTE déjà les membres, le provider les jetait.
 // Sans eux, aucun chemin déclaratif ne relie un scale set à une Application
-// Gateway — `ccp_appgw_target_group_member` n'accepte qu'un `container_id`.
+// Gateway: `ccp_appgw_target_group_member` n'accepte qu'un `container_id`.
 func TestDetail_PorteLesMembres(t *testing.T) {
 	srv := testutil.NewTestServer(t, testutil.Routes{
 		{Method: "GET", Path: "/v1/container-scale-sets/ss-1", Status: http.StatusOK, Body: map[string]any{
@@ -45,7 +45,7 @@ func TestDetail_PorteLesMembres(t *testing.T) {
 			"containers": []map[string]any{
 				{"id": "c-1", "name": "edges-1", "status": "running", "ip_address": "10.0.1.11"},
 				// Un membre encore en création n'a pas d'IP : le champ doit
-				// rester null, pas devenir la chaîne vide — un backend pointé
+				// rester null, pas devenir la chaîne vide: un backend pointé
 				// sur "" serait accepté puis injoignable.
 				{"id": "c-2", "name": "edges-2", "status": "creating"},
 			},
@@ -71,7 +71,7 @@ func TestDetail_PorteLesMembres(t *testing.T) {
 }
 
 // Le témoin : la LISTE ne porte pas les membres. C'est ce qui oblige la data
-// source à relire le détail quand la recherche passe par `(name, region)` —
+// source à relire le détail quand la recherche passe par `(name, region)`:
 // sans quoi l'attribut serait vide ou plein selon la forme de la recherche.
 func TestListe_NePortePasLesMembres(t *testing.T) {
 	srv := testutil.NewTestServer(t, testutil.Routes{
@@ -100,7 +100,7 @@ func TestListe_NePortePasLesMembres(t *testing.T) {
 }
 
 // ⚠️ LE test de #75 : il pilote le `Read` de la data source, pas le client.
-// Une couverture qui s'arrête au client laisse passer la vraie régression —
+// Une couverture qui s'arrête au client laisse passer la vraie régression:
 // vérifié par mutation : retirer la projection dans `Read` ne faisait tomber
 // aucun test tant que celui-ci n'existait pas.
 func TestRead_ProjetteLesMembresDansLEtat(t *testing.T) {
@@ -211,6 +211,6 @@ func TestRead_ParNom_RelitLeDetailPourLesMembres(t *testing.T) {
 	}
 	if etat.Containers.IsNull() || len(etat.Containers.Elements()) != 1 {
 		t.Fatalf("recherche par nom : les membres manquent alors que le détail "+
-			"les porte — %#v", etat.Containers)
+			"les porte: %#v", etat.Containers)
 	}
 }

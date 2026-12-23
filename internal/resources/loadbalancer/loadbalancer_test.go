@@ -1,4 +1,4 @@
-// Unit tests for ccp_load_balancer — pure helpers that map the API onto the
+// Unit tests for ccp_load_balancer: pure helpers that map the API onto the
 // Terraform model, match backends during reconcile, and decide when an
 // immutable listener change forces replacement. No framework mocking.
 package loadbalancer
@@ -93,7 +93,7 @@ func TestStateFromAPI_MapsAcmeListener(t *testing.T) {
 	if l.AcmeDNSProvider.ValueString() != "cloudflare" {
 		t.Errorf("acme_dns_provider mismatch: %q", l.AcmeDNSProvider.ValueString())
 	}
-	// Write-only credentials must be carried over from the prior model — the
+	// Write-only credentials must be carried over from the prior model: the
 	// API never returns them.
 	if l.AcmeDNSCredentials.IsNull() {
 		t.Errorf("expected acme_dns_credentials carried over from prior, got null")

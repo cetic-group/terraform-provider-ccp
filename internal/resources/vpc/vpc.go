@@ -101,7 +101,7 @@ type vpcResourceModel struct {
 // and hyphens (length enforced separately).
 var nameValidatorPattern = regexp.MustCompile(`^[a-zA-Z0-9_-]+$`)
 
-// Polling parameters — Create waits up to 90 s for the VPC to leave the
+// Polling parameters: Create waits up to 90 s for the VPC to leave the
 // transitional state, Delete waits up to 60 s for the resource to disappear.
 const (
 	createPollInterval = 5 * time.Second

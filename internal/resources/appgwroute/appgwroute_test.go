@@ -1,4 +1,4 @@
-// Unit tests for ccp_appgw_route — covers the create/update/get loop on
+// Unit tests for ccp_appgw_route: covers the create/update/get loop on
 // the API + the helpers that translate between Terraform model and API
 // payload for nested header_match / basic_auth_user / map fields.
 package appgwroute
@@ -99,7 +99,7 @@ func TestCreateRoute_SendsAllFields(t *testing.T) {
 				if strings.Contains(string(reqBody), "\"username\"") {
 					t.Errorf("legacy `username` key leaked into wire payload: %s", string(reqBody))
 				}
-				// Server doesn't echo passwords back — we do.
+				// Server doesn't echo passwords back: we do.
 				return http.StatusCreated, map[string]any{
 					"id":              routeID,
 					"appgw_id":        appgwID,

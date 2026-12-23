@@ -1,25 +1,25 @@
-// Package schedule implements the ccp_schedule Terraform resource — a
+// Package schedule implements the ccp_schedule Terraform resource: a
 // start/stop planner that powers a resource off during declared weekly
 // windows and back on outside of them (cost saver for non-production
 // workloads: turn a VM, container, scale set, Kubernetes node pool or
 // database instance off nights and week-ends).
 //
 // The target is addressed polymorphically by (resource_type, resource_id).
-// Both are immutable — re-pointing a schedule at a different resource forces
+// Both are immutable: re-pointing a schedule at a different resource forces
 // a replace (destroy + create). Everything else (name, timezone, enabled,
 // windows) is mutable in place via PATCH.
 //
 // Powering off never destroys the target: it is stopped, not deleted. For a
-// database instance the storage is kept — only the compute is scaled to zero.
+// database instance the storage is kept, only the compute is scaled to zero.
 //
 // CRUD semantics :
-//   - Create : POST /v1/schedules — the platform validates the windows and
+//   - Create : POST /v1/schedules: the platform validates the windows and
 //     rejects flapping schedules with a business 422 (message surfaced as-is).
 //   - Read   : GET /v1/schedules/{id}. 404 ⇒ removed from state.
 //   - Update : PATCH /v1/schedules/{id} (name / timezone / enabled / windows /
 //     starts_on / ends_on). Removing a bound from the configuration sends an
 //     explicit null so the platform clears it.
-//   - Delete : DELETE /v1/schedules/{id} — powers the target back on. 404 ⇒
+//   - Delete : DELETE /v1/schedules/{id}: powers the target back on. 404 ⇒
 //     idempotent no-op.
 package schedule
 

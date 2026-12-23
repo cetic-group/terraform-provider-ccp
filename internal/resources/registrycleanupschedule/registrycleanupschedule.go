@@ -7,7 +7,7 @@
 // recycle bin, purged after the grace period. Up to 4 schedules per registry.
 //
 // Simulations and immediate runs (`…/simulate`, `…/run`) are actions, not
-// state: they are deliberately NOT modelled — applying a configuration never
+// state: they are deliberately NOT modelled: applying a configuration never
 // triggers a run.
 //
 // PATCH semantics on the platform: an absent field is "unchanged",

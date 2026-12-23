@@ -110,7 +110,7 @@ type credsModel struct {
 	URI      types.String `tfsdk:"uri"`
 }
 
-// API response — all fields optional so the same struct works for the 4
+// API response: all fields optional so the same struct works for the 4
 // engines (Valkey omits username + database).
 type apiResponse struct {
 	Username string `json:"username"`

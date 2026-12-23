@@ -1,4 +1,4 @@
-// Package k8scluster implements the ccp_k8s_cluster data source — look up
+// Package k8scluster implements the ccp_k8s_cluster data source: look up
 // an existing CETIC Cloud Kubernetes (CCKS) cluster by `id` or by the
 // unique `(name, region)` pair.
 //

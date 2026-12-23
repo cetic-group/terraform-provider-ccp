@@ -1,7 +1,7 @@
 // Package client wraps the CETIC Cloud REST API.
 //
 // All endpoints accept a Bearer API key (ccp_live_*) or JWT. Resources are
-// scoped server-side via the auth context (org_id) — there is no tenant_id
+// scoped server-side via the auth context (org_id): there is no tenant_id
 // in request bodies.
 //
 // Errors from the API follow FastAPI convention: `{"detail": "message"}`.
@@ -203,7 +203,7 @@ func parseAPIError(resp *http.Response, method, path string) error {
 		Method:     method,
 		Path:       path,
 	}
-	// FastAPI: {"detail": "..."} — but detail can also be a structured error
+	// FastAPI: {"detail": "..."}, but detail can also be a structured error
 	// object {"code","message","action_url"} (unified error contract, backend
 	// #618) or a list of validation errors.
 	var parsed struct {
@@ -321,7 +321,7 @@ func (c *Client) DeleteVPNGateway(ctx context.Context, id string) error {
 // ─── VPN peers ───────────────────────────────────────────────────────────────
 
 // CreateVPNPeer registers a peer on the given gateway. The returned VPNPeer
-// carries `config` (and, in Model B, an embedded private key) — this is the
+// carries `config` (and, in Model B, an embedded private key): this is the
 // only call that returns it, so the caller must persist it in state.
 func (c *Client) CreateVPNPeer(ctx context.Context, gatewayID string, req VPNPeerCreateRequest) (*VPNPeer, error) {
 	var out VPNPeer
@@ -459,7 +459,7 @@ func (c *Client) GetVNet(ctx context.Context, vpcID, vnetID string) (*VNet, erro
 // parent vpc_id). Scans all VPCs of the authenticated tenant. Used at
 // plan-time by compute resources whose schema only exposes `vnet_id`, to
 // validate constraints like `snat=true` against the target VNet before
-// apply. Slow path (O(num_vpcs) API calls) — acceptable for plan-time.
+// apply. Slow path (O(num_vpcs) API calls): acceptable for plan-time.
 func (c *Client) FindVNetByID(ctx context.Context, vnetID string) (*VNet, error) {
 	if vnetID == "" {
 		return nil, &APIError{StatusCode: http.StatusBadRequest, Detail: "empty vnetID"}
@@ -566,7 +566,7 @@ func (c *Client) ContainerAction(ctx context.Context, id, action string) error {
 		ContainerActionRequest{Action: action}, nil)
 }
 
-// ResizeContainerDisk grows the container's root disk. Grow-only — the API
+// ResizeContainerDisk grows the container's root disk. Grow-only: the API
 // rejects a diskGB smaller than the current size (#577).
 func (c *Client) ResizeContainerDisk(ctx context.Context, id string, diskGB int) (*Container, error) {
 	var out Container
@@ -646,7 +646,7 @@ func (c *Client) ListPublicIPs(ctx context.Context) ([]PublicIP, error) {
 	return out, nil
 }
 
-// GetPublicIP — list+filter (no GET single endpoint).
+// GetPublicIP: list+filter (no GET single endpoint).
 func (c *Client) GetPublicIP(ctx context.Context, id string) (*PublicIP, error) {
 	ips, err := c.ListPublicIPs(ctx)
 	if err != nil {
@@ -663,7 +663,7 @@ func (c *Client) GetPublicIP(ctx context.Context, id string) (*PublicIP, error) 
 // PlatformKnowsPublicIPTypes dit si l'API connaît les types d'IP publique
 // (cetic-cloud-platform#1612). Une API plus ancienne ignore le champ `type` à
 // l'allocation et servirait une IP d'un autre type sans erreur : ses pools ne
-// portent pas la clé `type`. Une région sans pool ne permet pas de trancher —
+// portent pas la clé `type`. Une région sans pool ne permet pas de trancher:
 // l'allocation échouera de toute façon.
 func (c *Client) PlatformKnowsPublicIPTypes(ctx context.Context, region string) (bool, error) {
 	var pools []map[string]any
@@ -690,7 +690,7 @@ func (c *Client) AllocatePublicIP(ctx context.Context, req PublicIPAllocateReque
 }
 
 // UpdatePublicIP patches the client-facing annotations (label + description)
-// of an allocated public IP. Both fields are sent explicitly — a nil pointer
+// of an allocated public IP. Both fields are sent explicitly: a nil pointer
 // clears the corresponding annotation server-side.
 func (c *Client) UpdatePublicIP(ctx context.Context, id string, req PublicIPUpdateRequest) (*PublicIP, error) {
 	var out PublicIP
@@ -839,7 +839,7 @@ func (c *Client) PutBucketVersioning(ctx context.Context, id string, req BucketV
 
 // GetObjectBucketCredentials returns the master S3 credentials for the
 // tenant in the bucket's region (covers all buckets in that region).
-// Requires bucket status == active. Sensitive — handle with care.
+// Requires bucket status == active. Sensitive: handle with care.
 func (c *Client) GetObjectBucketCredentials(ctx context.Context, id string) (*ObjectBucketCredentials, error) {
 	var out ObjectBucketCredentials
 	if err := c.do(ctx, http.MethodGet, "/v1/buckets/"+id+"/credentials", nil, &out); err != nil {
@@ -890,13 +890,13 @@ func (c *Client) DeleteVMInstance(ctx context.Context, id string) error {
 	return c.do(ctx, http.MethodDelete, "/v1/vm-instances/"+id, nil, nil)
 }
 
-// VMInstanceAction — action ∈ {start, stop, shutdown, reboot}.
+// VMInstanceAction: action ∈ {start, stop, shutdown, reboot}.
 func (c *Client) VMInstanceAction(ctx context.Context, id, action string) error {
 	return c.do(ctx, http.MethodPost, "/v1/vm-instances/"+id+"/actions",
 		VMActionRequest{Action: action}, nil)
 }
 
-// ResizeVMInstanceDisk grows the VM's root disk. Grow-only — the API
+// ResizeVMInstanceDisk grows the VM's root disk. Grow-only: the API
 // rejects a diskGB smaller than the current size (#577).
 func (c *Client) ResizeVMInstanceDisk(ctx context.Context, id string, diskGB int) (*VMInstance, error) {
 	var out VMInstance
@@ -911,7 +911,7 @@ func (c *Client) ResizeVMInstanceDisk(ctx context.Context, id string, diskGB int
 
 // ListOrganizations returns all organizations accessible to the current
 // auth context (owned + invited). For an API key, this lists every org the
-// key's tenant has access to — but the active org is determined server-side
+// key's tenant has access to, but the active org is determined server-side
 // by `api_keys.org_id`.
 func (c *Client) ListOrganizations(ctx context.Context) ([]Organization, error) {
 	var out []Organization
@@ -980,7 +980,7 @@ func (c *Client) DetachLoadBalancerPublicIP(ctx context.Context, id string) (*Lo
 }
 
 // AddLBBackend adds a backend to an existing listener. Listeners themselves
-// can only be created in the initial POST /v1/load-balancers — there is no
+// can only be created in the initial POST /v1/load-balancers: there is no
 // endpoint to create/patch/delete a listener after the LB exists.
 func (c *Client) AddLBBackend(ctx context.Context, lbID, listenerID string, req LBBackendCreateRequest) (*LBBackend, error) {
 	var out LBBackend
@@ -999,7 +999,7 @@ func (c *Client) UpdateLBBackend(ctx context.Context, lbID, listenerID, backendI
 }
 
 // RotateLBListenerCert pose un nouveau certificat client sur un listener HTTPS
-// existant (#1579) — rotation en place : recréer le listener couperait le trafic.
+// existant (#1579): rotation en place : recréer le listener couperait le trafic.
 func (c *Client) RotateLBListenerCert(ctx context.Context, lbID, listenerID string, body ListenerCertificateUpload) (*LoadBalancer, error) {
 	var out LoadBalancer
 	if err := c.do(ctx, http.MethodPost, "/v1/load-balancers/"+lbID+"/listeners/"+listenerID+"/acme/retry", body, &out); err != nil {
@@ -1193,7 +1193,7 @@ func (c *Client) DetachIPFromK8sCluster(ctx context.Context, id string) (*K8sClu
 	return &out, nil
 }
 
-// ListK8sClusterUpgrades — `GET /v1/k8s/clusters/{id}/upgrades`: upgrade
+// ListK8sClusterUpgrades: `GET /v1/k8s/clusters/{id}/upgrades`: upgrade
 // history, newest first, finished ones included (#2143).
 func (c *Client) ListK8sClusterUpgrades(ctx context.Context, id string, limit int) ([]K8sUpgradeOperation, error) {
 	var out []K8sUpgradeOperation
@@ -1204,7 +1204,7 @@ func (c *Client) ListK8sClusterUpgrades(ctx context.Context, id string, limit in
 	return out, nil
 }
 
-// GetK8sClusterMaintenance — automatic update settings (#2143). Platform
+// GetK8sClusterMaintenance: automatic update settings (#2143). Platform
 // defaults when the cluster was never configured.
 func (c *Client) GetK8sClusterMaintenance(ctx context.Context, id string) (*K8sMaintenance, error) {
 	var out K8sMaintenance
@@ -1214,7 +1214,7 @@ func (c *Client) GetK8sClusterMaintenance(ctx context.Context, id string) (*K8sM
 	return &out, nil
 }
 
-// UpdateK8sClusterMaintenance — partial PUT of the automatic update settings.
+// UpdateK8sClusterMaintenance: partial PUT of the automatic update settings.
 func (c *Client) UpdateK8sClusterMaintenance(ctx context.Context, id string, req K8sMaintenanceUpdateRequest) (*K8sMaintenance, error) {
 	var out K8sMaintenance
 	if err := c.do(ctx, http.MethodPut, "/v1/k8s/clusters/"+id+"/maintenance", req, &out); err != nil {
@@ -1223,7 +1223,7 @@ func (c *Client) UpdateK8sClusterMaintenance(ctx context.Context, id string, req
 	return &out, nil
 }
 
-// PutK8sClusterOIDC — configure the SSO OIDC of the apiserver. A changed
+// PutK8sClusterOIDC: configure the SSO OIDC of the apiserver. A changed
 // configuration restarts the apiserver: callers send it only on a change.
 func (c *Client) PutK8sClusterOIDC(ctx context.Context, id string, req K8sClusterOIDC) (*K8sCluster, error) {
 	var out K8sCluster
@@ -1233,7 +1233,7 @@ func (c *Client) PutK8sClusterOIDC(ctx context.Context, id string, req K8sCluste
 	return &out, nil
 }
 
-// DeleteK8sClusterOIDC — remove the SSO OIDC (idempotent).
+// DeleteK8sClusterOIDC: remove the SSO OIDC (idempotent).
 func (c *Client) DeleteK8sClusterOIDC(ctx context.Context, id string) (*K8sCluster, error) {
 	var out K8sCluster
 	if err := c.do(ctx, http.MethodDelete, "/v1/k8s/clusters/"+id+"/oidc", nil, &out); err != nil {
@@ -1242,7 +1242,7 @@ func (c *Client) DeleteK8sClusterOIDC(ctx context.Context, id string) (*K8sClust
 	return &out, nil
 }
 
-// PutK8sClusterCustomDNS — replace the custom DNS of the cluster (empty list:
+// PutK8sClusterCustomDNS: replace the custom DNS of the cluster (empty list:
 // removal). No restart: CoreDNS reloads it within 2 minutes.
 func (c *Client) PutK8sClusterCustomDNS(ctx context.Context, id string, entries []K8sCustomDNSEntry) (*K8sCluster, error) {
 	if entries == nil {
@@ -1290,7 +1290,7 @@ func (c *Client) UpdateK8sNodePool(ctx context.Context, clusterID, poolID string
 	return &out, nil
 }
 
-// UpgradeK8sNodePool — `POST …/node-pools/{pool_id}/upgrade` (#2143):
+// UpgradeK8sNodePool: `POST …/node-pools/{pool_id}/upgrade` (#2143):
 // rolling upgrade of this pool's nodes only, tracked as an upgrade operation.
 // The target must be above the pool version, <= the control plane and of the
 // same minor (422 otherwise).
@@ -1531,7 +1531,7 @@ func (c *Client) CreateOrgMember(ctx context.Context, req OrgMemberCreateRequest
 		return nil, err
 	}
 	if len(out.Memberships) == 0 {
-		return nil, fmt.Errorf("invitation of %s: response without a membership", req.Email)
+		return nil, fmt.Errorf("invitation for %s: response contains no membership", req.Email)
 	}
 	return &out.Memberships[0], nil
 }
@@ -1844,7 +1844,7 @@ func Poll(ctx context.Context, interval, timeout time.Duration, fn PollFunc) err
 }
 
 // ListLxcTemplates returns the container template catalog (active templates only).
-// GET /v1/templates — no auth required (public catalog).
+// GET /v1/templates: no auth required (public catalog).
 func (c *Client) ListLxcTemplates(ctx context.Context) ([]LxcTemplate, error) {
 	var out []LxcTemplate
 	if err := c.do(ctx, http.MethodGet, "/v1/templates", nil, &out); err != nil {
@@ -1855,7 +1855,7 @@ func (c *Client) ListLxcTemplates(ctx context.Context) ([]LxcTemplate, error) {
 
 // ListQemuTemplates returns the VM template catalog (filtered to client-usable
 // templates, excludes ccks-* internal kubernetes images).
-// GET /v1/qemu-templates — no auth required.
+// GET /v1/qemu-templates: no auth required.
 func (c *Client) ListQemuTemplates(ctx context.Context) ([]QemuTemplate, error) {
 	var out []QemuTemplate
 	if err := c.do(ctx, http.MethodGet, "/v1/qemu-templates", nil, &out); err != nil {
@@ -1988,7 +1988,7 @@ func (c *Client) UpdateBucketKey(ctx context.Context, bucketID, keyID string, re
 }
 
 // DeleteBucketKey révoque la clé. L'API ne la supprime pas : elle pose
-// `revoked_at`, et la clé reste listée. C'est voulu — une trace d'audit — mais
+// `revoked_at`, et la clé reste listée. C'est voulu (une trace d'audit) mais
 // cela veut dire qu'un `GET` après suppression réussit encore.
 func (c *Client) DeleteBucketKey(ctx context.Context, bucketID, keyID string) error {
 	return c.do(ctx, http.MethodDelete, "/v1/buckets/"+bucketID+"/keys/"+keyID, nil, nil)

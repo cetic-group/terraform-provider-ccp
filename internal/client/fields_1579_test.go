@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// #1579 (issue #87) — champs réseau et page d'indisponibilité relus depuis
+// #1579 (issue #87): champs réseau et page d'indisponibilité relus depuis
 // l'API, et `null` explicite au PATCH.
 func TestDecode1579Fields(t *testing.T) {
 	var lb LoadBalancer

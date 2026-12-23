@@ -23,7 +23,12 @@ import (
 	"testing"
 )
 
-const emDash = "—"
+const emDash = "\u2014"
+
+// frenchWords are frequent French words that are not English words.
+//
+// "par" is left out on purpose: it is also the region code `PAR`.
+const frenchWords = "le|la|les|une|des|du|pour|avec|est|veuillez|pas|dans|sur|aucun|aucune|doit|ou|et|au|aux|cette|sont|peut|lors|depuis|qui|que|il|elle|erreur|requis|introuvable|valeur|attendu|champ|fichier|ressource|protocole|adresse|impossible|ce|se|ne|mais|selon|vers|si"
 
 // frenchHint is a heuristic: French accented letters, elided articles
 // (d'un, l'API, qu'à...), the French space before a colon, and frequent
@@ -32,14 +37,14 @@ var frenchHint = regexp.MustCompile(`(?i)` +
 	`[àâçéèêëîïôûùüÿœ]` +
 	`|\b(d|l|qu|n|c|j|s)'[a-zàâéèêîôû]` +
 	`|[a-z)\x60] : ` +
-	`|\b(le|la|les|une|des|du|pour|avec|est|veuillez|pas|dans|sur|aucun|aucune|doit|ou|et|au|aux|cette|sont|peut|lors|depuis|qui|que|il|elle|erreur|requis|introuvable|valeur|attendu|champ|fichier|ressource|protocole|adresse|impossible)\b`)
+	`|\b(` + frenchWords + `)\b`)
 
 // frenchHintDocs is the same heuristic without the colon rule, which HCL
 // `for` expressions (`for x in y : x.name`) would trip in the documentation.
 var frenchHintDocs = regexp.MustCompile(`(?i)` +
 	`[àâçéèêëîïôûùüÿœ]` +
 	`|\b(d|l|qu|n|c|j|s)'[a-zàâéèêîôû]` +
-	`|\b(le|la|les|une|des|du|pour|avec|est|veuillez|pas|dans|sur|aucun|aucune|doit|ou|et|au|aux|cette|sont|peut|lors|depuis|qui|que|il|elle|erreur|requis|introuvable|valeur|attendu|champ|fichier|ressource|protocole|adresse|impossible)\b`)
+	`|\b(` + frenchWords + `)\b`)
 
 // allowedFrench lists the only legitimate matches: proper names.
 var allowedFrench = []string{"Côte d'Ivoire"}
@@ -218,6 +223,9 @@ func TestHeuristicCatchesFrench(t *testing.T) {
 		"Protocole : `tcp`",
 		"1 (dev) ou 3 (prod, HA).",
 		"membre introuvable",
+		"ce cluster ne se supprime pas",
+		"mais selon la région",
+		"bascule vers si besoin",
 	} {
 		if !frenchHint.MatchString(s) {
 			t.Errorf("not flagged as French: %q", s)
@@ -227,6 +235,7 @@ func TestHeuristicCatchesFrench(t *testing.T) {
 		"Immutable: any change forces replacement.",
 		"A quota is changed, never un-set.",
 		"must be a non-empty string",
+		"Region identifier (e.g. RNN, PAR, ABJ).",
 		"`PAR` (Paris, France), or `ABJ` (Abidjan, " + "Côte d'Ivoire" + ").",
 	} {
 		if m := frenchHint.FindString(stripAllowed(s)); m != "" {

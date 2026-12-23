@@ -1,4 +1,4 @@
-// Package vpc implements the ccp_vpc data source — look up an existing
+// Package vpc implements the ccp_vpc data source: look up an existing
 // VPC by `id`, or by the unique `(name, region)` pair.
 package vpc
 

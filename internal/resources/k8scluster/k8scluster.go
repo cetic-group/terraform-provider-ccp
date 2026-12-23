@@ -1,6 +1,6 @@
 // Package k8scluster implements the ccp_k8s_cluster Terraform resource.
 //
-// CCKS (CETIC Cloud Kubernetes Service) — cluster K8s tenant managé par
+// CCKS (CETIC Cloud Kubernetes Service): cluster K8s tenant managé par
 // la plateforme. Le pool de workers initial est créé en même temps que le
 // cluster (`initial_pool` block, défaut: 1× small worker `default`).
 // Pour gérer des pools additionnels, utiliser `ccp_k8s_node_pool`.
@@ -536,7 +536,7 @@ func (r *k8sResource) Configure(_ context.Context, req resource.ConfigureRequest
 //   - `k8s_version`, the desired version (ccks.Floor: kept while the cluster
 //     runs it or higher);
 //   - `os_template_key`, rewritten by the platform on every version upgrade
-//     (`kube-vX-Y-Z`) — read back, it would force a replacement;
+//     (`kube-vX-Y-Z`): read back, it would force a replacement;
 //   - `oidc`, kept in the configured spelling when it is the same
 //     configuration;
 //   - `maintenance`, copied here and set by the caller from its own route.
@@ -720,7 +720,7 @@ func (r *k8sResource) applyMaintenance(ctx context.Context, id string, m *k8sRes
 }
 
 // applyOIDC reconciles the SSO: DELETE when removed, PUT when the
-// configuration differs from prior once canonical — never otherwise (a PUT
+// configuration differs from prior once canonical: never otherwise (a PUT
 // of a new configuration restarts the apiserver). Returns the cluster read
 // after the call, nil when nothing was sent.
 func (r *k8sResource) applyOIDC(ctx context.Context, id string, planned, prior types.Object, activeTimeout time.Duration) (*client.K8sCluster, diag.Diagnostics) {

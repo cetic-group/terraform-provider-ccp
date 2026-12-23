@@ -1,5 +1,5 @@
 // Package serviceaccount implements the ccp_service_account data source.
-// Token is NEVER exposed by the datasource — only at create time on the resource.
+// Token is NEVER exposed by the datasource, only at create time on the resource.
 package serviceaccount
 
 import (

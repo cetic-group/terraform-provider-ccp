@@ -11,7 +11,7 @@
 // CRUD semantics:
 //   - Create : POST   /v1/monitor/workspaces/{ws}/alert-rules
 //   - Read   : GET    …/alert-rules/{id}. 404 ⇒ removed from state.
-//   - Update : PATCH  …/alert-rules/{id} — every managed field is sent;
+//   - Update : PATCH  …/alert-rules/{id}: every managed field is sent;
 //     `action_group_ids` and `labels` replace the previous values.
 //   - Delete : DELETE …/alert-rules/{id}. 404 ⇒ no-op.
 //   - Import : `<workspace_id>/<rule_id>`.
@@ -292,7 +292,7 @@ func (r *alertRuleResource) ValidateConfig(ctx context.Context, req resource.Val
 // state read back from disk holds the decimal parsed at a higher precision:
 // the framework sees two different numbers, marks every computed attribute
 // unknown and plans a perpetual in-place update. When every configurable
-// attribute matches the state — `threshold` compared as float64 — the prior
+// attribute matches the state (`threshold` compared as float64) the prior
 // state is kept as the plan (threshold taken from the configuration).
 func (r *alertRuleResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {

@@ -1,4 +1,4 @@
-// Application Gateway v1 types — L7 routing with TLS termination,
+// Application Gateway v1 types: L7 routing with TLS termination,
 // rate limiting, IP allow/deny, CORS, basic auth and WAF presets.
 //
 // Mirrors the API schemas. The Terraform
@@ -47,7 +47,7 @@ type ApplicationGateway struct {
 	VpcName  *string `json:"vpc_name,omitempty"`
 	VnetName *string `json:"vnet_name,omitempty"`
 	VnetCIDR *string `json:"vnet_cidr,omitempty"`
-	// Page d'indisponibilité du client (#1579) — nil = page standard.
+	// Page d'indisponibilité du client (#1579): nil = page standard.
 	CustomErrorPageHTML *string `json:"custom_error_page_html,omitempty"`
 
 	// Optionally embedded by the API on GET (nested lists for datasource use).
@@ -103,8 +103,8 @@ type ApplicationGatewayAttachIPRequest struct {
 	PublicIPID string `json:"public_ip_id"`
 }
 
-// AppGw status enum — kept in sync with `AppGwStatus` on the backend.
-// Valid values: creating | active | error | deleting (NO "updating" —
+// AppGw status enum: kept in sync with `AppGwStatus` on the backend.
+// Valid values: creating | active | error | deleting (NO "updating":
 // removed server-side in v1.8.x after pipeline rework).
 const (
 	AppGWStatusCreating = "creating"
@@ -139,7 +139,7 @@ type AppGWListener struct {
 	AcmeRenewAfter    *string        `json:"acme_renew_after,omitempty"`
 	AcmeLastError     *string        `json:"acme_last_error,omitempty"`
 	CertPath          *string        `json:"cert_path,omitempty"`
-	// Certificat fourni par le client (#1579) — métadonnées seulement.
+	// Certificat fourni par le client (#1579): métadonnées seulement.
 	TLSCertNotAfter *string `json:"tls_cert_not_after,omitempty"`
 	TLSCertNames    *string `json:"tls_cert_names,omitempty"`
 	TLSCertIssuer   *string `json:"tls_cert_issuer,omitempty"`

@@ -1,4 +1,4 @@
-// Tests for ccp_ssh_key — focuses on the v0.20 scope contract:
+// Tests for ccp_ssh_key: focuses on the v0.20 scope contract:
 // `scope` is Optional+Default("user"), and `created_by_tenant_id` is
 // Computed and may be empty on legacy rows. Schema-level RequiresReplace
 // on `scope` is verified by reading the planmodifiers from the schema.
@@ -49,7 +49,7 @@ func TestCreate_DefaultScopeUser(t *testing.T) {
 		t.Fatalf("expected created_by_tenant_id=tnt-1, got %q", got.CreatedByTenantID)
 	}
 
-	// The body must NOT include scope when the caller omits it — the
+	// The body must NOT include scope when the caller omits it: the
 	// server is then free to apply its default.
 	calls := srv.Calls()
 	if len(calls) != 1 {
@@ -131,7 +131,7 @@ func TestCreate_ScopeTenant(t *testing.T) {
 }
 
 // TestList_LegacyKeyMissingScope verifies that older keys returned by the
-// API without a `scope` field don't cause the client to barf — Go's JSON
+// API without a `scope` field don't cause the client to barf: Go's JSON
 // decoder will leave the field empty, and the resource Read collapses it
 // to "user" (verified by inspection of the resource code).
 func TestList_LegacyKeyMissingScope(t *testing.T) {
@@ -185,7 +185,7 @@ func TestSchema_ScopeForceNew(t *testing.T) {
 	}
 	// The framework's RequiresReplace() returns a planmodifier whose
 	// Description is "If the value of this attribute changes, Terraform
-	// will destroy and recreate the resource." — match on "destroy and
+	// will destroy and recreate the resource.": match on "destroy and
 	// recreate" rather than "replace" because the canonical phrasing
 	// doesn't use the word "replace" itself.
 	foundRequiresReplace := false
@@ -197,7 +197,7 @@ func TestSchema_ScopeForceNew(t *testing.T) {
 		}
 	}
 	if !foundRequiresReplace {
-		t.Errorf("scope should carry RequiresReplace() — backend cannot mutate scope on an existing row")
+		t.Errorf("scope should carry RequiresReplace(): backend cannot mutate scope on an existing row")
 	}
 }
 

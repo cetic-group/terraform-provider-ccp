@@ -7,7 +7,7 @@
 // ⚠️ **Le secret n'est rendu qu'UNE FOIS, à la création.** L'API expose bien
 // `GET /v1/buckets/{b}/keys/{k}/credentials`, mais il est à **usage unique** :
 // il pose `revealed_at` et le second appel rend 410 pour toujours. Ce provider
-// ne l'appelle donc JAMAIS — ni en lecture, ni à l'import. Il conserve ce qu'il
+// ne l'appelle donc JAMAIS: ni en lecture, ni à l'import. Il conserve ce qu'il
 // a reçu à la création, et un import laisse `secret_key` nul.
 package bucketkey
 

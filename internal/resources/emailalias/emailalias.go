@@ -1,4 +1,4 @@
-// Package emailalias implements the ccp_email_alias resource — one source
+// Package emailalias implements the ccp_email_alias resource: one source
 // address rewritten to N destinations at delivery time.
 //
 // An alias stores nothing and costs nothing: it is also the group mechanism
@@ -37,14 +37,14 @@ func New() resource.Resource { return &emailAliasResource{} }
 
 type emailAliasResource struct{ client *client.Client }
 
-// Deliberately loose — one shape check, `local@domain`, and nothing more.
+// Deliberately loose: one shape check, `local@domain`, and nothing more.
 //
 // Destinations very often point OUTSIDE the platform, at addresses whose local
 // part is perfectly legal and looks exotic (`a+b`, `x!y`, `f/g`). A stricter
 // pattern here would refuse an address the platform itself accepts, and the
 // operator would have no way to tell which of the two was wrong. The platform
 // is the authority on what a valid address is; the provider only catches the
-// mistake worth catching at plan time — a value that is not an address at all.
+// mistake worth catching at plan time: a value that is not an address at all.
 //
 // It also accepts a `*` local part, which is what a catch-all source looks
 // like. Whether that is allowed HERE is not a regex question: see

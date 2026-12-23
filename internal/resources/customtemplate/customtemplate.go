@@ -2,7 +2,7 @@
 //
 // Custom templates are tenant-owned reusable images, created from a snapshot of
 // either an existing container or VM. Exactly one of `source_container_id` /
-// `source_vm_id` must be set at create time (forces replacement on change —
+// `source_vm_id` must be set at create time (forces replacement on change:
 // changing the source effectively means re-creating the template).
 //
 // Creation is asynchronous on the API side (HTTP 202) but the resource Read

@@ -127,17 +127,17 @@ func TestValidateDNS01(t *testing.T) {
 		wantError bool
 	}{
 		{
-			name:      "challenge null — no validation",
+			name:      "challenge null: no validation",
 			model:     listenerResourceModel{AcmeChallenge: types.StringNull()},
 			wantError: false,
 		},
 		{
-			name:      "challenge unknown — early return",
+			name:      "challenge unknown: early return",
 			model:     listenerResourceModel{AcmeChallenge: types.StringUnknown()},
 			wantError: false,
 		},
 		{
-			name: "http01 — provider/credentials not required",
+			name: "http01: provider/credentials not required",
 			model: listenerResourceModel{
 				AcmeChallenge:      types.StringValue("http01"),
 				AcmeDNSProvider:    types.StringNull(),

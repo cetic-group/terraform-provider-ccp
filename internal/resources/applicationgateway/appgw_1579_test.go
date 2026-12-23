@@ -1,5 +1,5 @@
 // Tests #1579 (issue #87) : page d'indisponibilité et champs réseau de
-// ccp_application_gateway — le vrai Update du framework contre un serveur
+// ccp_application_gateway: le vrai Update du framework contre un serveur
 // simulé, en vérifiant ce qui est ENVOYÉ.
 package applicationgateway
 

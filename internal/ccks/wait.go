@@ -36,7 +36,7 @@ func errMsg(p *string) string {
 
 // ClusterRunning is the version the control plane actually runs:
 // `k8s_version_effective` (cetic-cloud-platform#2146) when the API reports it,
-// otherwise `k8s_version` — which is the TARGET from the start of an upgrade,
+// otherwise `k8s_version`, which is the TARGET from the start of an upgrade,
 // also when it failed.
 func ClusterRunning(cl *client.K8sCluster) string {
 	if cl.K8sVersionEffective != nil && *cl.K8sVersionEffective != "" {
@@ -66,7 +66,7 @@ func statusCode(err error) int {
 }
 
 // WaitClusterSettled waits until no upgrade runs on the cluster and it is
-// `active`, or `error` (returned without error: the caller decides — a failed
+// `active`, or `error` (returned without error: the caller decides: a failed
 // upgrade is relaunched). An upgrade PAUSED until the next maintenance window
 // is not waited for (it may last days): it is an error naming it.
 func WaitClusterSettled(ctx context.Context, c *client.Client, id string, timeout time.Duration) (*client.K8sCluster, error) {
@@ -315,8 +315,8 @@ func waitPool(ctx context.Context, c *client.Client, clusterID, poolID string, t
 }
 
 // upgradeConflictRetries bounds the retries of a pool upgrade answered 409
-// while NO other upgrade runs (a refusal that lasts — images guard, pool
-// switched off by the scheduler — must surface). A 409 caused by another
+// while NO other upgrade runs (a refusal that lasts: images guard, pool
+// switched off by the scheduler: must surface). A 409 caused by another
 // upgrade running (another pool of the same apply, an automatic patch) is
 // not counted: it is waited for, within the Settle timeout.
 const upgradeConflictRetries = 3
@@ -417,7 +417,7 @@ func EnsurePool(ctx context.Context, c *client.Client, clusterID, poolID, target
 
 // WatchPlanChange watches a plan change applied by PATCH: the platform
 // applies it asynchronously and may CANCEL it (node IP block that can no
-// longer be extended) — the plan then reverts with the reason in
+// longer be extended): the plan then reverts with the reason in
 // `error_message`. The change is watched at least PlanSettlePolls reads;
 // while the plan read back differs from the requested one WITHOUT a reason
 // (not applied yet), the watch goes on, up to timeout.

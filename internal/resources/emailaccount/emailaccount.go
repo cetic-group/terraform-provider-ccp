@@ -1,4 +1,4 @@
-// Package emailaccount implements the ccp_email_account resource — a mailbox
+// Package emailaccount implements the ccp_email_account resource: a mailbox
 // on a hosted mail domain.
 //
 // Two things about this resource do not follow from its schema:
@@ -10,7 +10,7 @@
 //     changed elsewhere.
 //   - The quota is written in gigabytes and read back in bytes. They are two
 //     different attributes here on purpose: `quota_gb` is the intent, and
-//     `quota_bytes` is what the platform reserved — and bills.
+//     `quota_bytes` is what the platform reserved, and bills.
 package emailaccount
 
 import (
@@ -55,18 +55,18 @@ const (
 	passwordMaxLength = 128
 	// The platform stores `quota_gb * gibibyte` exactly, and bills on the
 	// result. The two units are not interchangeable, which is why they are two
-	// attributes here — and why converting between them needs a stated rule.
+	// attributes here, and why converting between them needs a stated rule.
 	gibibyte = 1024 * 1024 * 1024
 )
 
-// Deliberately loose — one shape check, `local@domain`, and nothing more.
+// Deliberately loose: one shape check, `local@domain`, and nothing more.
 //
 // Forwarding destinations very often point OUTSIDE the platform, at addresses
 // whose local part is perfectly legal and looks exotic (`a+b`, `x!y`, `f/g`). A
 // stricter pattern would refuse an address the platform itself accepts, and the
 // operator would have no way to tell which of the two was wrong. The platform
 // is the authority on what a valid address is; this only catches the mistake
-// worth catching at plan time — a value that is not an address at all.
+// worth catching at plan time: a value that is not an address at all.
 var addressPattern = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
 
 type emailAccountModel struct {
@@ -327,7 +327,7 @@ func (r *emailAccountResource) Configure(_ context.Context, req resource.Configu
 // gigabytes.
 //
 // The configured value wins when it matches to the byte: it is what the
-// operator wrote, and rewriting it would be churn — worse, on a Required-like
+// operator wrote, and rewriting it would be churn: worse, on a Required-like
 // value it is what raises "inconsistent result after apply".
 //
 // Otherwise the RESERVED space is reported, rounded UP. Rounding up is the
@@ -349,7 +349,7 @@ func quotaGBFrom(quotaBytes int64, configured types.Int64) types.Int64 {
 //
 // `password` is carried over from the configuration, not from the response: no
 // response of this API carries one, and writing it from the response would
-// blank the only copy Terraform holds — the shape of provider pitfall #5, with
+// blank the only copy Terraform holds: the shape of provider pitfall #5, with
 // a secret at stake.
 //
 // `quota_gb` is NOT carried over blindly. The API answers in bytes, and the
@@ -619,7 +619,7 @@ func addWriteError(diags *diag.Diagnostics, summary string, err error) {
 
 // ImportState takes the mailbox UUID.
 //
-// `password` cannot be imported — the platform does not hold it. The first
+// `password` cannot be imported: the platform does not hold it. The first
 // plan after an import therefore shows a change on that attribute, and
 // applying it resets the mailbox password to the configured value. That is
 // deliberate: the alternative would be a state claiming to know a secret it

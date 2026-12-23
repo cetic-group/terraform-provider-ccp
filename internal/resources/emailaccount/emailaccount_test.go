@@ -2,8 +2,8 @@
 //
 // The defect this file exists to prevent is a SILENT one: the platform's update
 // route reads an omitted quota as "leave it alone", so a `quota_gb` removed from
-// the configuration used to record `null` over a mailbox still reserved — and
-// still billed — at its previous size. Nothing failed, and the next plan
+// the configuration used to record `null` over a mailbox still reserved, and
+// still billed: at its previous size. Nothing failed, and the next plan
 // converged on that null, so the gap never surfaced again.
 //
 // The tests therefore run Create and Update for real, against a mocked API, and
@@ -72,7 +72,7 @@ func accountBody(quotaBytes int64, displayed string) map[string]any {
 // ─── The fix, exercised end to end ───────────────────────────────────────────
 
 // Removing `quota_gb` from the configuration must NOT record null over a
-// mailbox that is still reserved — and billed — at its previous size.
+// mailbox that is still reserved (and billed) at its previous size.
 //
 // With `quota_gb` Optional AND Computed, `UseStateForUnknown` pins the prior
 // value at plan time, so this is what the framework hands Update: a plan that
@@ -123,7 +123,7 @@ func TestUpdate_RemovingTheQuotaKeepsWhatIsReserved(t *testing.T) {
 		t.Errorf("the actual change was not sent: %s", srv.Calls()[0].Body)
 	}
 
-	// 2. State must say what is really reserved — never null.
+	// 2. State must say what is really reserved: never null.
 	if got.QuotaGB.IsNull() {
 		t.Fatal("quota_gb recorded as null while 20 GiB stay reserved and billed")
 	}
@@ -135,8 +135,8 @@ func TestUpdate_RemovingTheQuotaKeepsWhatIsReserved(t *testing.T) {
 	}
 }
 
-// Belt and braces: even if the plan reaches Update with the quota unresolved —
-// which is what a plain `Optional` attribute would produce — the state must
+// Belt and braces: even if the plan reaches Update with the quota unresolved:
+// which is what a plain `Optional` attribute would produce: the state must
 // still record what is reserved, never null.
 func TestUpdate_AnUnresolvedQuotaNeverRecordsNull(t *testing.T) {
 	const twentyGiB = int64(20) * gibibyte
@@ -217,7 +217,7 @@ func TestUpdate_AChangedQuotaIsSent(t *testing.T) {
 }
 
 // Changing the password goes through its own route: the platform does not hold
-// it, so there is nothing to update — only to reset.
+// it, so there is nothing to update, only to reset.
 func TestUpdate_PasswordChangeGoesThroughItsOwnRoute(t *testing.T) {
 	const oneGiB = int64(1) * gibibyte
 	srv := testutil.NewTestServer(t, testutil.Routes{
@@ -349,12 +349,12 @@ func TestQuotaGBFrom(t *testing.T) {
 		want       types.Int64
 	}{
 		{"configured value matches to the byte", 20 * gibibyte, types.Int64Value(20), types.Int64Value(20)},
-		{"nothing configured — report what is reserved", 20 * gibibyte, types.Int64Null(), types.Int64Value(20)},
-		{"plan not resolved yet — report what is reserved", 5 * gibibyte, types.Int64Unknown(), types.Int64Value(5)},
+		{"nothing configured: report what is reserved", 20 * gibibyte, types.Int64Null(), types.Int64Value(20)},
+		{"plan not resolved yet: report what is reserved", 5 * gibibyte, types.Int64Unknown(), types.Int64Value(5)},
 		// A platform default that is not a whole number of gigabytes: rounding
 		// DOWN would understate a quota that is billed in full, and invite the
 		// operator to write back a smaller number the platform would apply.
-		{"not a whole number of gigabytes — round up", 3 * gibibyte / 2, types.Int64Null(), types.Int64Value(2)},
+		{"not a whole number of gigabytes: round up", 3 * gibibyte / 2, types.Int64Null(), types.Int64Value(2)},
 		// A configured value the platform did not honour must not be echoed
 		// back: the reserved space is the truth.
 		{"configured value not honoured", 20 * gibibyte, types.Int64Value(50), types.Int64Value(20)},
@@ -446,6 +446,6 @@ func TestStateFrom_NullableFieldsStayNull(t *testing.T) {
 		t.Error("the list shape carries no client config: it must stay null, not become zeroes")
 	}
 	if m.Password.ValueString() != "secret" {
-		t.Error("the password is the only copy Terraform has — it must survive the mapping")
+		t.Error("the password is the only copy Terraform has: it must survive the mapping")
 	}
 }

@@ -1,11 +1,11 @@
 // Package appgwlistener implements the ccp_appgw_listener Terraform
-// resource — a hostname served by an Application Gateway with its
+// resource: a hostname served by an Application Gateway with its
 // optional Let's Encrypt certificate.
 //
 // Listeners are immutable except for the client-provided certificate
 // (#1579): every other user-facing attribute carries a RequiresReplace plan
 // modifier. Changing `tls_certificate_pem` / `tls_private_key_pem` rotates
-// the certificate IN PLACE (POST .../renew-cert with the new PEMs) —
+// the certificate IN PLACE (POST .../renew-cert with the new PEMs):
 // recreating the listener would cut the traffic for its hostname.
 package appgwlistener
 

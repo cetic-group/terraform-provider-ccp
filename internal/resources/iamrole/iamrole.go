@@ -3,7 +3,7 @@
 // A role groups one or more policy statements (Allow/Deny on action × resource
 // ARN) that can be assigned to principals (org members, API keys, service
 // accounts, CCKS workloads) via `ccp_iam_role_assignment`. Custom tenant-scoped
-// roles only — the 10 platform built-ins are seeded server-side and exposed
+// roles only: the 10 platform built-ins are seeded server-side and exposed
 // via the `ccp_iam_role` data source.
 //
 // `policy_document_json` is a raw JSON string (single attribute, JSON-encoded
@@ -135,7 +135,7 @@ func (r *iamRoleResource) Configure(_ context.Context, req resource.ConfigureReq
 // setStateFromAPI maps an API Role onto the model. policy_document_json is
 // overwritten with the canonical JSON returned by the API, but the plan
 // modifier JSONNormalizeEqual will preserve the state value when they are
-// semantically equal — preventing perma-diffs from key reordering.
+// semantically equal: preventing perma-diffs from key reordering.
 func setStateFromAPI(m *iamRoleResourceModel, p *client.Role) {
 	m.ID = types.StringValue(p.ID)
 	m.Name = types.StringValue(p.Name)

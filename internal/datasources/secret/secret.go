@@ -1,7 +1,7 @@
 // Package secret implements the ccp_secret data source (Secret Manager v1).
 //
-// Looks up a secret by `id` or by `name` (exclusive — exactly one must be
-// provided). Returns metadata only — `data` (plaintext values) is NEVER
+// Looks up a secret by `id` or by `name` (exclusive: exactly one must be
+// provided). Returns metadata only: `data` (plaintext values) is NEVER
 // exposed by a data source on the platform. To consume plaintext from
 // Terraform, use the resource (`ccp_secret`) and reference its `data`
 // attribute, or fetch via the CLI / API outside of Terraform.

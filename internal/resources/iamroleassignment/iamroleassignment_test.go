@@ -1,4 +1,4 @@
-// Tests for ccp_iam_role_assignment — focuses on the immutable
+// Tests for ccp_iam_role_assignment: focuses on the immutable
 // (RequiresReplace) lifecycle: Create, Read, Delete, idempotent 404
 // behavior on Delete, plus the setStateFromAPI helper and the composite
 // import ID validator path.

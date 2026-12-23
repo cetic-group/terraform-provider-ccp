@@ -6,7 +6,7 @@
 // here against a mocked API:
 //
 //   - a domain still waiting for its proof of ownership is a WARNING, not a
-//     failure — failing would throw away the records to publish;
+//     failure: failing would throw away the records to publish;
 //   - the state is written even when activation fails, because the name is
 //     taken from the POST onwards. Returning without it would leave a domain
 //     nothing references, that the next apply could neither create (409) nor
@@ -131,7 +131,7 @@ func TestCreate_PendingIsAWarningAndTheRecordsLandInState(t *testing.T) {
 		t.Fatalf("state not written: %+v", got)
 	}
 	if got.Verification.IsNull() {
-		t.Fatal("the record that blocks activation is missing from state — the apply produced nothing usable")
+		t.Fatal("the record that blocks activation is missing from state: the apply produced nothing usable")
 	}
 	if v := got.Verification.Attributes()["value"].(types.String).ValueString(); v != "ccp-verify=abc" {
 		t.Errorf("verification value lost: %q", v)
@@ -169,7 +169,7 @@ func TestCreate_StateIsWrittenEvenWhenActivationFails(t *testing.T) {
 	var got emailDomainModel
 	resp.State.Get(context.Background(), &got)
 	if got.ID.ValueString() != "d-1" {
-		t.Fatal("the domain exists and its name is taken, but nothing was recorded — " +
+		t.Fatal("the domain exists and its name is taken, but nothing was recorded: " +
 			"the next apply can neither create it (409) nor destroy it")
 	}
 	if got.Verification.IsNull() {
@@ -215,7 +215,7 @@ func TestStateFrom_MXKeepsItsSplitFieldsAsAPair(t *testing.T) {
 	}
 	mx := m.DNSRecords.Elements()[0].(types.Object).Attributes()
 	if mx["hostname"].(types.String).ValueString() != host {
-		t.Error("the MX server is dropped — control panels ask for it separately, " +
+		t.Error("the MX server is dropped: control panels ask for it separately, " +
 			"and pasting the whole line into their server field breaks delivery")
 	}
 	if mx["priority"].(types.Int64).ValueInt64() != prio {

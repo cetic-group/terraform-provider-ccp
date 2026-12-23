@@ -1,4 +1,4 @@
-// Tests for ccp_email_alias — the catch-all guard.
+// Tests for ccp_email_alias: the catch-all guard.
 //
 // `*@domain` with `wildcard = false` is a contradiction the platform and the
 // mail server would read differently: the operator would believe the catch-all
@@ -72,7 +72,7 @@ func TestPreciseAddressIsUnaffected(t *testing.T) {
 
 // At `terraform validate` the default has not been applied yet and `wildcard`
 // is UNKNOWN, not false. Treating unknown as a concrete false would raise the
-// error on a configuration that is perfectly fine — provider pitfall #4, which
+// error on a configuration that is perfectly fine: provider pitfall #4, which
 // once broke every consumer's `make validate`.
 func TestUnknownWildcardDoesNotFireTheGuard(t *testing.T) {
 	unknown := tftypes.NewValue(tftypes.Bool, tftypes.UnknownValue)

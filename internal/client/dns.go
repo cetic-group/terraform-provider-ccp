@@ -53,7 +53,7 @@ func (c *Client) VerifyDNSZone(ctx context.Context, id string) (*DNSZone, error)
 }
 
 // DeleteDNSZone removes the zone. The API refuses (409) while the zone still
-// carries records — deletion is not a cascade.
+// carries records: deletion is not a cascade.
 func (c *Client) DeleteDNSZone(ctx context.Context, id string) error {
 	return c.do(ctx, http.MethodDelete, "/v1/dns/zones/"+url.PathEscape(id), nil, nil)
 }
@@ -73,7 +73,7 @@ func (c *Client) ListDNSRecordSets(ctx context.Context, zoneID string) ([]DNSRec
 
 // GetDNSRecordSet fetches a single record set.
 //
-// The API exposes no `GET /records/{id}` — only the collection. This is
+// The API exposes no `GET /records/{id}`, only the collection. This is
 // provider pitfall #6: assuming the individual GET exists yields a 405 on
 // the FIRST refresh, long after Create looked fine. So: list + filter, and
 // synthesise the 404 the caller's Read expects.
@@ -95,7 +95,7 @@ func (c *Client) GetDNSRecordSet(ctx context.Context, zoneID, recordSetID string
 	}
 }
 
-// FindDNSRecordSet locates a record set by its identity — the (name, type)
+// FindDNSRecordSet locates a record set by its identity: the (name, type)
 // couple. `name` is matched on the fully-qualified form the API returns, so
 // the caller must qualify a relative name first. Used by ImportState.
 func (c *Client) FindDNSRecordSet(ctx context.Context, zoneID, fqdn, recordType string) (*DNSRecordSet, error) {

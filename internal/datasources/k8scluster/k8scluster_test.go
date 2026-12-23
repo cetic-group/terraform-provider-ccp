@@ -18,7 +18,7 @@ import (
 )
 
 // clusterFixture mirrors the JSON shape returned by `GET /v1/k8s/clusters/{id}`
-// and `GET /v1/k8s/clusters` — keep aligned with `client.K8sCluster`.
+// and `GET /v1/k8s/clusters`: keep aligned with `client.K8sCluster`.
 func clusterFixture(id, name, region, tier string) map[string]any {
 	fx := map[string]any{
 		"id":                                    id,
@@ -162,7 +162,7 @@ func TestDatasourceMultipleMatches(t *testing.T) {
 			Method: "GET", Path: "/v1/k8s/clusters",
 			Status: http.StatusOK,
 			Body: []map[string]any{
-				// Two clusters share (name, region) — only possible if the
+				// Two clusters share (name, region), only possible if the
 				// backend uniqueness constraint is bypassed, but the data
 				// source must still surface a clear error rather than
 				// silently picking the first row.

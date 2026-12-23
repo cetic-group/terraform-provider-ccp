@@ -13,7 +13,7 @@ import (
 
 // ⚠️ Ce test EXÉCUTE les validateurs du schéma réel sur des clés du catalogue.
 // Une assertion « il n'y a pas de `OneOf` dans le fichier » resterait verte sur
-// une liste figée réintroduite autrement — et c'est précisément la forme du
+// une liste figée réintroduite autrement: et c'est précisément la forme du
 // défaut : l'erreur tombait à la validation du schéma, AVANT tout appel à
 // l'API, donc aucun plan ajouté au catalogue n'était atteignable sans une
 // release du provider.
@@ -34,7 +34,7 @@ func TestPlan_AccepteLesFamillesDuCatalogue(t *testing.T) {
 		"tiny",       // équilibrée, ajoutée après la liste figée
 		"small-plus", //     idem
 		"xxxlarge",   //     idem
-		"c-nano",     // famille CPU — le plan voulu par ocohi-proj/iaas
+		"c-nano",     // famille CPU: le plan voulu par ocohi-proj/iaas
 		"c-xxlarge",  //     idem
 		"m-medium",   // famille mémoire
 	} {

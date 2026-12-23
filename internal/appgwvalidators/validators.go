@@ -1,5 +1,5 @@
 // Package appgwvalidators provides shared validators for Application
-// Gateway resources — hostname (RFC 1123), CIDR (IPv4/IPv6 with mask),
+// Gateway resources: hostname (RFC 1123), CIDR (IPv4/IPv6 with mask),
 // algorithm/path-match-type/WAF-preset enums.
 //
 // We use the framework's `validator.String` / `validator.List` interfaces;

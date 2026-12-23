@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// #1612 — `type` est lu sur l'API et projeté tel quel dans l'état.
+// #1612: `type` est lu sur l'API et projeté tel quel dans l'état.
 func TestApplyPublicIPToModelType(t *testing.T) {
 	fw := "firewall"
 	var dst publicIPResourceModel
@@ -26,8 +26,8 @@ func TestApplyPublicIPToModelType(t *testing.T) {
 }
 
 // API antérieure à #1612 : pas de `type` rendu. Une valeur encore inconnue
-// (création sans `type` configuré) doit devenir null — un inconnu après apply
-// ferait échouer Terraform —, et un type déjà connu ne doit pas être effacé.
+// (création sans `type` configuré) doit devenir null: un inconnu après apply
+// ferait échouer Terraform: , et un type déjà connu ne doit pas être effacé.
 func TestApplyPublicIPToModelTypeAbsent(t *testing.T) {
 	unknown := publicIPResourceModel{Type: types.StringUnknown()}
 	applyPublicIPToModel(&client.PublicIP{ID: "pip-1"}, &unknown)
@@ -44,7 +44,7 @@ func TestApplyPublicIPToModelTypeAbsent(t *testing.T) {
 
 // Le piège de la montée de version : l'état des IP déjà allouées n'a pas de
 // `type` (null) et, l'attribut n'étant pas configuré, le plan vaut « inconnu ».
-// Avec RequiresReplace, chaque IP existante serait détruite puis réallouée —
+// Avec RequiresReplace, chaque IP existante serait détruite puis réallouée:
 // donc perdue. Seul un type CONFIGURÉ et différent doit forcer le remplacement.
 func TestTypeChangeReplacesOnlyWhenConfigured(t *testing.T) {
 	var sch resource.SchemaResponse

@@ -1,7 +1,7 @@
 // Package testutil provides shared helpers for unit-testing the CETIC Cloud
 // Platform provider against a mocked HTTP backend.
 //
-// The first consumer is the CCR (CETIC Container Registry) test suite —
+// The first consumer is the CCR (CETIC Container Registry) test suite:
 // `internal/resources/registry`, `registryuser`, `registryacl` and the
 // `internal/datasources/registry` data source. Future tests for other
 // resources should reuse the same fixture pattern :
@@ -37,12 +37,12 @@ type Route struct {
 }
 
 // Routes is a list of Route. When multiple Routes match the same
-// (method, path) the server consumes them in declaration order — which
+// (method, path) the server consumes them in declaration order, which
 // lets tests express step transitions like
 // `provisioning -> provisioning -> active`.
 type Routes []Route
 
-// RecordedRequest captures one inbound request — useful to assert on the
+// RecordedRequest captures one inbound request: useful to assert on the
 // body the provider sent (e.g. that PublicIPID was forwarded).
 type RecordedRequest struct {
 	Method string

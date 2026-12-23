@@ -1,6 +1,6 @@
 // Package vpnpolicy implements the ccp_vpn_policy Terraform resource.
 //
-// A VPN policy is the access policy of a single ccp_vpn_gateway — a SINGLETON
+// A VPN policy is the access policy of a single ccp_vpn_gateway: a SINGLETON
 // per gateway (one policy per gateway, keyed by gateway_id). It maps peer
 // client names to logical groups (`groups`) and lists firewall rules (`rules`)
 // gating which groups may reach which CIDRs on which ports/protocols.
@@ -17,7 +17,7 @@
 //   - Create : PUT the policy.
 //   - Read   : GET the policy and map groups + rules back. 404 ⇒ the gateway is
 //     gone, remove from state. An empty server-side policy is reflected as-is.
-//   - Update : PUT the policy (groups/rules are mutable in place — only
+//   - Update : PUT the policy (groups/rules are mutable in place, only
 //     gateway_id is ForceNew).
 //   - Delete : PUT an empty policy.
 //
@@ -349,7 +349,7 @@ func (r *vpnPolicyResource) Update(ctx context.Context, req resource.UpdateReque
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
-// Delete clears the policy by PUTing an empty body — there is no DELETE endpoint
+// Delete clears the policy by PUTing an empty body: there is no DELETE endpoint
 // and clearing the policy returns the gateway to default full access.
 func (r *vpnPolicyResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state vpnPolicyResourceModel
