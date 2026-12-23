@@ -44,10 +44,21 @@ func TestApplyToModelBucketAndLegacy(t *testing.T) {
 	}
 }
 
+// The platform always answers hc_enabled=false for a bucket target, and an
+// older platform leaves the field out: both must create the group.
 func TestCreateBucketSendsOnlyBucketFields(t *testing.T) {
+	off := false
+	for name, hc := range map[string]*bool{"hc_enabled omitted": nil, "hc_enabled false": &off} {
+		t.Run(name, func(t *testing.T) { testCreateBucket(t, hc) })
+	}
+}
+
+func testCreateBucket(t *testing.T, hc *bool) {
 	ctx := context.Background()
+	api := bucketAPI("site/assets", strp("ok"), nil)
+	api.HCEnabled = hc
 	server := testutil.NewTestServer(t, testutil.Routes{
-		{Method: "POST", Path: "/v1/app-gateways/gw/target-groups", Status: http.StatusCreated, Body: bucketAPI("site/assets", strp("ok"), nil)},
+		{Method: "POST", Path: "/v1/app-gateways/gw/target-groups", Status: http.StatusCreated, Body: api},
 	})
 	defer server.Close()
 	r := &tgResource{client: client.New(server.URL, "test", "test")}
@@ -57,7 +68,7 @@ func TestCreateBucketSendsOnlyBucketFields(t *testing.T) {
 		Algorithm: types.StringValue("roundrobin"), HCProtocol: types.StringValue("http"), HCMethod: types.StringValue("GET"),
 		HCPath: types.StringValue("/"), HCExpectStatus: types.Int64Value(200), HCIntervalSec: types.Int64Value(5),
 		HCTimeoutSec: types.Int64Value(3), HCHealthyThreshold: types.Int64Value(2), HCUnhealthyThreshold: types.Int64Value(3),
-		StickyEnabled: types.BoolValue(false), StickyCookieName: types.StringUnknown(),
+		StickyEnabled: types.BoolValue(false), StickyCookieName: types.StringUnknown(), HCEnabled: types.BoolValue(false),
 		Kind: types.StringValue("bucket"), BucketID: types.StringValue("bkt"), BucketPrefix: types.StringValue("site/assets"),
 		OriginStatus: types.StringUnknown(), OriginError: types.StringUnknown(),
 	}
@@ -88,7 +99,7 @@ func TestCreateBucketSendsOnlyBucketFields(t *testing.T) {
 	}
 	var got tgResourceModel
 	resp.State.Get(ctx, &got)
-	if got.OriginStatus.ValueString() != "ok" || got.Kind.ValueString() != "bucket" {
+	if got.OriginStatus.ValueString() != "ok" || got.Kind.ValueString() != "bucket" || !got.HCEnabled.Equal(types.BoolValue(false)) {
 		t.Fatalf("state not filled from the response: %+v", got)
 	}
 }
@@ -105,7 +116,7 @@ func TestCreateUpstreamPayloadUnchanged(t *testing.T) {
 	sch := schemaOf(t, r)
 	plan := tgResourceModel{
 		ID: types.StringUnknown(), AppGWID: types.StringValue("gw"), Name: types.StringValue("pool"),
-		Algorithm: types.StringValue("leastconn"), HCProtocol: types.StringValue("http"), HCMethod: types.StringValue("GET"),
+		Algorithm: types.StringValue("leastconn"), HCEnabled: types.BoolValue(true), HCProtocol: types.StringValue("http"), HCMethod: types.StringValue("GET"),
 		HCPath: types.StringValue("/"), HCExpectStatus: types.Int64Value(200), HCIntervalSec: types.Int64Value(5),
 		HCTimeoutSec: types.Int64Value(3), HCHealthyThreshold: types.Int64Value(2), HCUnhealthyThreshold: types.Int64Value(3),
 		StickyEnabled: types.BoolValue(false), StickyCookieName: types.StringUnknown(),
