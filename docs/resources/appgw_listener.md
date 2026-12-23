@@ -13,8 +13,7 @@ Manages a listener (a hostname served by a [`ccp_application_gateway`](applicati
 Changing `appgw_id`, `hostname`, `acme_challenge`, `acme_dns_provider` or
 `acme_dns_credentials` plans a destroy and create of the listener, which can
 interrupt traffic for its hostname. The CCP API offers a staged validation
-change (`POST /v1/app-gateways/{appgw_id}/listeners/{listener_id}/validation-change`,
-[AppGW #2054](https://github.com/cetic-group/cetic-cloud-platform/issues/2054))
+change (`POST /v1/app-gateways/{appgw_id}/listeners/{listener_id}/validation-change`)
 that keeps the current certificate in service until the new one is issued,
 but this provider does not use it yet. The API accepts it only on an active
 gateway, for a listener whose certificate is issued, when no replacement
