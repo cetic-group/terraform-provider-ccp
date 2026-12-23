@@ -9,9 +9,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// ACME validation changes still require replacement until the staged API is
-// enabled and the provider has a tested in-place lifecycle. The API endpoint
-// alone is not sufficient to remove these plan modifiers safely.
+// ACME validation changes still require replacement until the provider uses
+// the staged validation-change endpoint with a tested in-place lifecycle. The
+// endpoint being available in the API is not enough to remove these plan
+// modifiers safely.
 func TestAppGWListenerACMEChangesStillRequireReplacement(t *testing.T) {
 	ctx := context.Background()
 	srv, err := providerserver.NewProtocol6WithError(New("test")())()

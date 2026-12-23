@@ -15,10 +15,10 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Documentation
 
-- `ccp_appgw_listener`: changing `hostname`, `acme_challenge`,
+- `ccp_appgw_listener`: changing `appgw_id`, `hostname`, `acme_challenge`,
   `acme_dns_provider` or `acme_dns_credentials` still replaces the listener.
-  The docs now say so up front, mention the staged validation change of the
-  API that this provider does not use yet, and explain what to check on an
+  The docs now say so up front, describe the staged validation change of the
+  API that this provider does not use yet, with its conditions, and explain what to check on an
   imported listener before changing its ACME settings. A plan test keeps
   these replacements in place until the provider supports the staged change.
 
