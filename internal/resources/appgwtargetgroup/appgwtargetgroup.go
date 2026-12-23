@@ -433,14 +433,20 @@ func (r *tgResource) finishCreate(ctx context.Context, plan *tgResourceModel, cr
 		resp.Diagnostics.AddError("Failed to create AppGW target group", err.Error())
 		return
 	}
-	if !plan.isBucket() && !healthCheckConfirmed(created.HCEnabled, plan.HCEnabled.ValueBool(), true) {
-		resp.Diagnostics.AddError("Health check state not confirmed",
-			fmt.Sprintf("The API created target group %s but did not confirm hc_enabled=%t. Verify the group before retrying or import it using %s/%s.",
-				created.ID, plan.HCEnabled.ValueBool(), plan.AppGWID.ValueString(), created.ID))
-		return
-	}
+	confirmed := plan.isBucket() || healthCheckConfirmed(created.HCEnabled, plan.HCEnabled.ValueBool(), true)
+	wanted := plan.HCEnabled.ValueBool()
+	// The group exists on the platform either way: record what the API
+	// returned, so that an unconfirmed creation is kept in the state. Terraform
+	// then marks it tainted and replaces it at the next apply, instead of
+	// losing track of it and failing on a name already taken.
 	applyToModel(created, plan)
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
+	if !confirmed {
+		resp.Diagnostics.AddError("Health check state not confirmed",
+			fmt.Sprintf("The API created target group %s but did not confirm hc_enabled=%t. "+
+				"The group is kept in the state as tainted: the next apply replaces it.",
+				created.ID, wanted))
+	}
 }
 
 func (r *tgResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {

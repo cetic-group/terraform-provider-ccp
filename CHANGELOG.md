@@ -16,7 +16,9 @@ the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `ccp_appgw_target_group`: new `hc_enabled` argument (default `true`). Set
   `false` to leave the members of a pool unmonitored. The provider checks that
   the API confirms the new value, and an API that omits the field keeps the
-  historical enabled health check. A `bucket` target group has no health
+  historical enabled health check. When the API does not confirm the value
+  at creation, the apply fails and the group is kept in the state as tainted,
+  so the next apply replaces it. A `bucket` target group has no health
   check: the argument is rejected there and the provider records `false`.
 
 ### Documentation

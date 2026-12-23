@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
@@ -103,5 +104,43 @@ func TestExistingBucketTargetGroupRefreshPlanWithHCDisabled(t *testing.T) {
 		if c != "GET "+tgListPath {
 			t.Fatalf("refresh and plan must only read, got %v", api.calls)
 		}
+	}
+}
+
+// When the API does not confirm hc_enabled at creation, the group exists on
+// the platform: the provider keeps it in the state with its id before
+// returning the error, so Terraform marks it tainted and replaces it.
+func TestCreateUnconfirmedHealthCheckKeepsTheGroupInState(t *testing.T) {
+	api := newTGFakeAPI(tgAPIBody("upstream", true))
+	ts := httptest.NewServer(api)
+	defer ts.Close()
+	h := newHarness117(t, ts.URL, "ccp_appgw_target_group")
+	cfg := h.tgConfig(map[string]tftypes.Value{"appgw_id": tfs("gw"), "name": tfs("assets"), "hc_enabled": tfb(false)})
+	null := tftypes.NewValue(h.typ, nil)
+	planned := h.plan(null, cfg)
+	r, err := h.srv.ApplyResourceChange(h.ctx, &tfprotov6.ApplyResourceChangeRequest{TypeName: h.typeName,
+		PriorState: h.enc(null), PlannedState: h.enc(planned), Config: h.enc(cfg)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var summaries []string
+	for _, d := range r.Diagnostics {
+		if d.Severity == tfprotov6.DiagnosticSeverityError {
+			summaries = append(summaries, d.Summary)
+		}
+	}
+	if len(summaries) != 1 || summaries[0] != "Health check state not confirmed" {
+		t.Fatalf("expected the unconfirmed health check error, got %v", summaries)
+	}
+	got := h.dec(r.NewState)
+	if got.IsNull() {
+		t.Fatal("the created group must stay in the state")
+	}
+	a := attrsOf(got)
+	if !a["id"].Equal(tfs("tg-1")) || !a["appgw_id"].Equal(tfs("gw")) {
+		t.Fatalf("id and appgw_id must be recorded for the replacement: %v", got)
+	}
+	if !got.IsFullyKnown() {
+		t.Fatalf("the state returned with the error must be fully known: %v", got)
 	}
 }
