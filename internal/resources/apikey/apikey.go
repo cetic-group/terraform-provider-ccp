@@ -61,12 +61,14 @@ func (r *apiKeyResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"scopes": schema.ListAttribute{
-				MarkdownDescription: "List of: read, write, billing, admin.",
-				ElementType:         types.StringType,
-				Required:            true,
+				MarkdownDescription: "List of: read, write, billing, admin. `admin` already grants every " +
+					"permission and cannot be combined with `read` or `write` (rejected at plan).",
+				ElementType: types.StringType,
+				Required:    true,
 				Validators: []validator.List{
 					listvalidator.SizeAtLeast(1),
 					listvalidator.ValueStringsAre(stringvalidator.OneOf("read", "write", "billing", "admin")),
+					adminExclusif{},
 				},
 				PlanModifiers: []planmodifier.List{listplanmodifier.RequiresReplace()},
 			},
