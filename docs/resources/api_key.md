@@ -41,7 +41,7 @@ output "ci_api_key_token" {
 ### Required
 
 - `name` - (Required) Human-readable label for the API key.
-- `scopes` - (Required) List of permission scopes. One or more of: `read`, `write`, `billing`, `admin`. Note: `write` implies `read`; `admin` already grants every permission and cannot be combined with `read` or `write` (rejected at plan: combined with `admin`, they would deny access to secrets, kubeconfigs, credentials and VPN configurations, and the API rejects them with a 422). An existing key holding this combination keeps working with its current rights; recreate it with `admin` alone.
+- `scopes` - (Required) List of permission scopes. One or more of: `read`, `write`, `billing`, `admin`. Note: `write` implies `read`; `admin` already grants every permission and cannot be combined with `read` or `write`: combined with `admin`, they deny access to secrets, kubeconfigs, credentials and VPN configurations, and the API rejects them with a 422. The plan fails for a new key or a replacement (so the old key is never destroyed first). An existing key holding this combination only gets a warning and keeps working with its current rights; recreate it with `admin` alone.
 
 ### Optional
 
