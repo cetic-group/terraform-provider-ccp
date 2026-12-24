@@ -30,6 +30,8 @@ var (
 
 func New() resource.Resource { return &apiKeyResource{} }
 
+var scopesPath = path.Root("scopes")
+
 type apiKeyResource struct{ client *client.Client }
 
 type apiKeyResourceModel struct {
@@ -61,9 +63,10 @@ func (r *apiKeyResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"scopes": schema.ListAttribute{
-				MarkdownDescription: "List of: read, write, billing, admin.",
-				ElementType:         types.StringType,
-				Required:            true,
+				MarkdownDescription: "List of: read, write, billing, admin. `admin` already grants every " +
+					"permission and cannot be combined with `read` or `write`: rejected at plan for a new or replaced key, warning for an existing one.",
+				ElementType: types.StringType,
+				Required:    true,
 				Validators: []validator.List{
 					listvalidator.SizeAtLeast(1),
 					listvalidator.ValueStringsAre(stringvalidator.OneOf("read", "write", "billing", "admin")),
